@@ -66,8 +66,8 @@
         return;
       }
       if (!validate(step2)) return;
-      PQ.forms.sendToWhatsApp(form, 'Quote request: ' + summaryOut.textContent);
-      showStatus(form, 'Thank you. WhatsApp has opened with your request. Press send and we will come back with options and a written quote.');
+      showStatus(form, PQ.forms.deliver(form, 'Quote request: ' + summaryOut.textContent,
+        'Thank you. WhatsApp has opened with your request. Press send and we will come back with options and a written quote.'));
     });
   }
 

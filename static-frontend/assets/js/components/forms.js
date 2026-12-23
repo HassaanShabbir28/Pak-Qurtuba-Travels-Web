@@ -99,6 +99,26 @@
     window.open(`${base}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   }
 
+  /** True when the customer chose to be phoned (a "contact" choice such as "Phone call"). */
+  function wantsCall(form) {
+    const choice = form.querySelector('[name="contact"]:checked, select[name="contact"]');
+    return !!choice && /phone|call/i.test(choice.value);
+  }
+
+  /**
+   * Sends the enquiry the way the customer asked: a phone call starts a call to the office,
+   * anything else opens WhatsApp with the details filled in. Returns the message to show.
+   */
+  function deliver(form, heading, whatsappMessage) {
+    if (wantsCall(form)) {
+      const tel = document.body.dataset.phone;
+      if (tel) window.location.href = tel;
+      return `Calling our team now. If the call does not start, please dial ${document.body.dataset.phoneDisplay || 'our office'}.`;
+    }
+    sendToWhatsApp(form, heading);
+    return whatsappMessage;
+  }
+
   function initDemoForm(form) {
     if (form.dataset.formReady) return;
     form.dataset.formReady = '1';
@@ -107,8 +127,7 @@
       e.preventDefault();
       if (!validate(form)) return;
       try {
-        sendToWhatsApp(form);
-        showStatus(form, 'Thank you. WhatsApp has opened with your details. Press send and our team will reply during office hours.');
+        showStatus(form, deliver(form, null, 'Thank you. WhatsApp has opened with your details. Press send and our team will reply during office hours.'));
       } catch {
         showStatus(form, 'Something went wrong. Please call or WhatsApp us instead.', 'error');
       }
@@ -119,5 +138,5 @@
     root.querySelectorAll('[data-demo-form]').forEach(initDemoForm);
   }
 
-  PQ.forms = { validate, liveValidate, showStatus, sendToWhatsApp, initDemoForm, initDemoForms };
+  PQ.forms = { validate, liveValidate, showStatus, sendToWhatsApp, deliver, initDemoForm, initDemoForms };
 })(window.PQ);
