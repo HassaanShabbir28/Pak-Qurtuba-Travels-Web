@@ -153,10 +153,6 @@
   color: var(--white);
 }
 
-.footer-preview-note {
-  color: var(--gold-300);
-}
-
 .footer-watermark {
   position: absolute;
   right: -2vw;

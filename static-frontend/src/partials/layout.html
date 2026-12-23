@@ -14,7 +14,7 @@
   <meta property="og:title" content="{{ page.title }}">
   <meta property="og:description" content="{{ page.description }}">
   <meta property="og:url" content="{{ page.canonical }}">
-  <meta property="og:image" content="{{ root }}assets/img/brand/og-image.jpg">
+  <meta property="og:image" content="{{ site.url }}/assets/img/brand/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" type="image/png" sizes="32x32" href="{{ root }}assets/img/brand/favicon-32.png">
@@ -39,7 +39,8 @@
     "@type": "TravelAgency",
     "name": "{{ site.name }}",
     "foundingDate": "{{ site.founded }}",
-    "logo": "{{ root }}assets/img/brand/icon-512.png",
+    "url": "{{ site.url }}/",
+    "logo": "{{ site.url }}/assets/img/brand/icon-512.png",
     "areaServed": ["Pakistan", "United Kingdom", "United States", "United Arab Emirates", "Turkey"]
   }
   </script>

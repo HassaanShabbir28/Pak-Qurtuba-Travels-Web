@@ -1183,22 +1183,6 @@
 }
 
 /* ================= TESTIMONIALS ================= */
-.testimonials__notice {
-  display: flex;
-  gap: 0.75rem;
-  padding: 1rem 1.2rem;
-  font-size: var(--fs-sm);
-  color: #5c3d00;
-  background: var(--gold-100);
-  border: 1px solid #f0d9a6;
-  border-radius: var(--radius);
-}
-
-.testimonials__notice .icon {
-  flex: none;
-  margin-top: 0.15rem;
-}
-
 .t-slider__track {
   display: grid;
   grid-auto-flow: column;

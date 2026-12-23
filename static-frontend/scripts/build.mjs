@@ -216,7 +216,7 @@ async function build() {
     const rel = path.relative(PAGES, file).replace(/\\/g, '/');
     const { data, body } = parseFrontMatter(await readFile(file, 'utf8'));
     const depth = rel.split('/').length - 1;
-    const urlPath = data.path || '/' + rel.replace(/(index)?\.html$/, '');
+    const urlPath = data.path || '/' + rel.replace(/(^|\/)index\.html$/, '$1'); // keeps .html: the host serves files as they are
     const page = {
       ...data,
       path: urlPath,

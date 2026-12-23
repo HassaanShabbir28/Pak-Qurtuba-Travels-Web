@@ -175,10 +175,10 @@
   margin-top: 0.1rem;
 }
 
-.form-status--demo {
-  background: var(--gold-100);
-  border: 1px solid #f0d9a6;
-  color: #5c3d00;
+.form-status--success {
+  background: #e9f7ef;
+  border: 1px solid #b9e2c8;
+  color: #14532d;
 }
 
 .form-status--error {

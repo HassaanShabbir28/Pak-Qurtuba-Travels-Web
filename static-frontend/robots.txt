@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://pak-qurtuba-travels-web.vercel.app/sitemap.xml

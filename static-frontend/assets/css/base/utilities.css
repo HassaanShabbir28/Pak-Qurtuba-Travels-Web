@@ -65,21 +65,6 @@
 }
 
 /* Demo marker used on any temporary content or interaction */
-.demo-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.55rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #7a4f00;
-  background: var(--gold-100);
-  border: 1px solid #f0d9a6;
-  border-radius: var(--radius-pill);
-}
-
 /* <picture> wrappers inside cover-fit media containers must fill them */
 .hero__slide picture,
 .sx__img picture,
