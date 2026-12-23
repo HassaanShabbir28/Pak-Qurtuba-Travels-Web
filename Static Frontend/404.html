@@ -28,7 +28,7 @@
       document.head.appendChild(l);
     });
   </script>
-  <link rel="stylesheet" href="assets/build/site.css?v=6c6732bbed">
+  <link rel="stylesheet" href="assets/build/site.css?v=ec3d58cb39">
   <script src="assets/build/site.js?v=4a2dbd148e" defer></script>
 
   <script type="application/ld+json">
@@ -301,7 +301,7 @@ noindex: true
 absolute: true
 bodyClass: page-error
 --->
-<script data-source-only>/* Source template: if opened directly, show the built page instead. Removed by the build. */location.replace(location.href.replace(/\/src\/pages\/([^\/?#]*)/, '/$1'));</script>
+<script data-source-only>/* Source template: if opened directly, show the built page instead. Removed by the build. */if (/\/src\/pages\//.test(location.pathname)) location.replace(location.href.replace(/\/src\/pages\//, '/'));</script>
 <section class="error-page">
   <div class="container error-page__inner">
     <div class="error-page__art" aria-hidden="true">

@@ -1,0 +1,84 @@
+<footer class="site-footer on-dark">
+  <div class="container footer-top">
+    <div class="footer-brand">
+      <img class="footer-brand__badge" src="{{ root }}assets/img/brand/badge-160.webp" srcset="{{ root }}assets/img/brand/badge-320.webp 2x" width="160" height="160" alt="{{ site.name }} logo" loading="lazy">
+      <p>Hajj, Umrah, flights, visas, hotels and holidays, arranged by our team since {{ site.founded }}.</p>
+      <div class="social">
+        <a href="{{ site.social.facebook }}" aria-label="Facebook"><svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg></a>
+        <a href="{{ site.social.instagram }}" aria-label="Instagram"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg></a>
+        <a href="{{ site.social.youtube }}" aria-label="YouTube"><svg class="icon" aria-hidden="true"><use href="#i-youtube"/></svg></a>
+        <a href="{{ site.social.tiktok }}" aria-label="TikTok"><svg class="icon" aria-hidden="true"><use href="#i-tiktok"/></svg></a>
+      </div>
+    </div>
+
+    <nav class="footer-col" aria-labelledby="f-packages">
+      <h2 id="f-packages">Packages</h2>
+      <ul role="list">
+        <li><a href="{{ root }}umrah-packages.html">Umrah packages</a></li>
+        <li><a href="{{ root }}hajj-packages.html">Hajj packages</a></li>
+        <li><a href="{{ root }}holiday-packages.html">Holiday and tour packages</a></li>
+        <li><a href="{{ root }}services.html#group-travel">Group travel</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-labelledby="f-services">
+      <h2 id="f-services">Services</h2>
+      <ul role="list">
+        <li><a href="{{ root }}international-flights.html">International flights</a></li>
+        <li><a href="{{ root }}domestic-flights.html">Domestic flights</a></li>
+        <li><a href="{{ root }}visa-services.html">Visa services</a></li>
+        <li><a href="{{ root }}hotel-reservations.html">Hotel reservations</a></li>
+        <li><a href="{{ root }}transportation.html">Transportation</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-labelledby="f-company">
+      <h2 id="f-company">Company</h2>
+      <ul role="list">
+        <li><a href="{{ root }}about.html">About us</a></li>
+        <li><a href="{{ root }}testimonials.html">Testimonials</a></li>
+        <li><a href="{{ root }}gallery.html">Gallery</a></li>
+        <li><a href="{{ root }}blog.html">Travel guides</a></li>
+        <li><a href="{{ root }}faq.html">FAQs</a></li>
+        <li><a href="{{ root }}contact.html">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="footer-col footer-contact">
+      <h2>Get in touch</h2>
+      <div class="footer-contact__item">
+        <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+        <div><a href="{{ site.phone.href }}">{{ site.phone.display }}</a><br><span>{{ site.hours }}</span></div>
+      </div>
+      <div class="footer-contact__item">
+        <svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+        <div><a href="{{ site.whatsapp.href }}" target="_blank" rel="noopener">WhatsApp {{ site.whatsapp.display }}</a></div>
+      </div>
+      <div class="footer-contact__item">
+        <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+        <div><a href="{{ site.email.href }}">{{ site.email.display }}</a></div>
+      </div>
+      <div class="footer-contact__item">
+        <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+        <div>{{ site.address.line1 }}, {{ site.address.city }}</div>
+      </div>
+      <div class="footer-markets" aria-label="Countries we serve">
+        <span>Pakistan</span><span>United Kingdom</span><span>United States</span><span>UAE</span><span>Turkey</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container footer-bottom__inner">
+      <p>&copy; {{ year }} {{ site.name }}. All rights reserved.</p>
+      <p class="footer-preview-note">Design preview. Forms, sign in and the assistant are demonstrations only.</p>
+      <nav aria-label="Legal">
+        <ul role="list">
+          <li><a href="{{ root }}privacy-policy.html">Privacy policy</a></li>
+          <li><a href="{{ root }}terms-and-conditions.html">Terms and conditions</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+  <div class="footer-watermark" aria-hidden="true">Qurtuba</div>
+</footer>
