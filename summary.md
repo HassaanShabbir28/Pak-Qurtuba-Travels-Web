@@ -268,3 +268,4 @@ Last updated: 23 December 2026
   - **Separate dashboards:** WordPress can give each role its own (Admin, Auto Leads, Team Member, Customer).
   - **Hosting:** if everything is WordPress, Hostinger Business or Cloud Startup shared hosting (with a free domain and server cron) is enough to start, and cheaper than a VPS. Upgrade later if needed. Hold the VPS purchase until the owner decides.
   - **Automation:** runs on the server around the clock even when office PCs are off. Lead finding is limited to legal sources: forms, Meta lead ads and comment-to-DM, WhatsApp, Google lead forms. No scraping.
+- **Confirmed to the owner:** automation keeps running on shared hosting with the laptop off, through an hPanel cron job every 5 minutes, with work done in small batches.
