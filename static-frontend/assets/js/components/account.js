@@ -1,44 +1,20 @@
 /**
- * Customer account preview (sign in / create account / my bookings).
- * The real portal arrives in Phase 3; this only demonstrates the entry point.
+ * "My bookings": asks for booking details and sends them to the team on WhatsApp.
+ * When the customer portal is built, open the portal sign-in from here instead.
  */
 (function (PQ) {
   'use strict';
 
-  const { initTabs } = PQ.tabs;
-  const { initDemoForms } = PQ.forms;
+  let dialog;
 
-  let api;
-
-  function setup() {
-    const dialog = document.getElementById('account-modal');
-    const tabsRoot = dialog.querySelector('[data-tabs]');
-    const tabs = initTabs(tabsRoot);
-    initDemoForms(dialog);
-
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog || e.target.closest('[data-modal-close]')) dialog.close();
-    });
-
-    return {
-      open(mode = 'signin') {
-        const title = dialog.querySelector('#account-title');
-        const intro = dialog.querySelector('.modal__head p');
-        if (mode === 'bookings') {
-          title.textContent = 'My bookings';
-          intro.textContent = 'Sign in to track your booking requests, tickets, invoices and payment status.';
-        } else {
-          title.textContent = 'Your Pak Qurtuba account';
-          intro.textContent = 'Sign in to see your bookings, documents and payment status in one place.';
-        }
-        tabs?.select(dialog.querySelector(mode === 'signup' ? '#acc-tab-signup' : '#acc-tab-signin'));
-        dialog.showModal();
-      },
-    };
-  }
-
-  PQ.openAccount = function openAccount(mode) {
-    api ??= setup();
-    api.open(mode);
-  }
+  PQ.openAccount = function openAccount() {
+    if (!dialog) {
+      dialog = document.getElementById('account-modal');
+      PQ.forms.initDemoForms(dialog);
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog || e.target.closest('[data-modal-close]')) dialog.close();
+      });
+    }
+    dialog.showModal();
+  };
 })(window.PQ);

@@ -1,6 +1,6 @@
 /**
  * Hero quick enquiry: tabbed trip details (step 1), then contact details (step 2).
- * Demonstration only. See forms.js for where the real submission plugs in.
+ * Sends the request to the team on WhatsApp (see forms.js).
  */
 (function (PQ) {
   'use strict';
@@ -66,11 +66,8 @@
         return;
       }
       if (!validate(step2)) return;
-      const btn = step2.querySelector('[type="submit"]');
-      btn.classList.add('is-loading');
-      await wait(900);
-      btn.classList.remove('is-loading');
-      showStatus(form, 'Thank you. This is a design preview, so your enquiry has not been sent. When the website is live, our team will receive it and contact you. For now, please call or WhatsApp us.');
+      PQ.forms.sendToWhatsApp(form, 'Quote request: ' + summaryOut.textContent);
+      showStatus(form, 'Thank you. WhatsApp has opened with your request. Press send and we will come back with options and a written quote.');
     });
   }
 

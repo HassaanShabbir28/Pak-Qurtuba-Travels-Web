@@ -1,57 +1,30 @@
 <dialog class="modal" id="account-modal" aria-labelledby="account-title">
   <div class="modal__head">
-    <span class="demo-tag">Customer portal preview</span>
-    <h2 id="account-title">Your Pak Qurtuba account</h2>
-    <p>Sign in to see your bookings, documents and payment status in one place.</p>
+    <h2 id="account-title">Your bookings</h2>
+    <p>Our team keeps every booking on file. Send your name and travel date and we will share your booking status, tickets and invoices.</p>
     <button class="icon-btn modal__close" type="button" data-modal-close>
       <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">Close</span>
     </button>
   </div>
-  <div class="modal__body tabs" data-tabs>
-    <div class="tabs__list" role="tablist" aria-label="Account">
-      <button class="tab" role="tab" id="acc-tab-signin" aria-controls="acc-signin" aria-selected="true" type="button">Sign in</button>
-      <button class="tab" role="tab" id="acc-tab-signup" aria-controls="acc-signup" aria-selected="false" tabindex="-1" type="button">Create account</button>
-    </div>
-
-    <div class="tab-panel" role="tabpanel" id="acc-signin" aria-labelledby="acc-tab-signin">
-      <form class="form" novalidate data-demo-form data-demo-message="Customer accounts open in the next phase of the website. For now, contact our team to check a booking.">
-        <div class="field">
-          <label for="acc-email">Email or mobile number</label>
-          <input class="input" id="acc-email" name="identity" type="text" autocomplete="username" required>
-          <p class="field__error">Please enter your email or mobile number.</p>
-        </div>
-        <div class="field">
-          <label for="acc-pass">Password</label>
-          <input class="input" id="acc-pass" name="password" type="password" autocomplete="current-password" required>
-          <p class="field__error">Please enter your password.</p>
-        </div>
-        <button class="btn btn--block" type="submit">Sign in</button>
-        <div class="form-status form-status--demo" role="status"></div>
-      </form>
-    </div>
-
-    <div class="tab-panel" role="tabpanel" id="acc-signup" aria-labelledby="acc-tab-signup" hidden>
-      <form class="form" novalidate data-demo-form data-demo-message="Account registration opens in the next phase of the website. Nothing has been saved.">
-        <div class="field">
-          <label for="acc-name">Full name</label>
-          <input class="input" id="acc-name" name="name" type="text" autocomplete="name" required>
-          <p class="field__error">Please enter your name.</p>
-        </div>
-        <div class="field">
-          <label for="acc-new-email">Email</label>
-          <input class="input" id="acc-new-email" name="email" type="email" autocomplete="email" required>
-          <p class="field__error">Please enter a valid email address.</p>
-        </div>
-        <div class="field">
-          <label for="acc-new-pass">Create a password</label>
-          <input class="input" id="acc-new-pass" name="password" type="password" autocomplete="new-password" minlength="8" required>
-          <p class="field__error">Use at least 8 characters.</p>
-        </div>
-        <button class="btn btn--block" type="submit">Create account</button>
-        <div class="form-status form-status--demo" role="status"></div>
-      </form>
-    </div>
-
-    <p class="modal__note">Once the portal is live you will be able to track booking requests, download tickets and invoices, and message our team from your account.</p>
+  <div class="modal__body">
+    <form class="form" novalidate data-demo-form data-subject="Booking status request">
+      <div class="field">
+        <label for="acc-name">Full name on the booking</label>
+        <input class="input" id="acc-name" name="name" type="text" autocomplete="name" required>
+        <p class="field__error">Please enter your name.</p>
+      </div>
+      <div class="field">
+        <label for="acc-phone">Mobile or WhatsApp number</label>
+        <input class="input" id="acc-phone" name="phone" type="tel" autocomplete="tel" data-validate="phone" required>
+        <p class="field__error">Please enter a valid phone number.</p>
+      </div>
+      <div class="field">
+        <label for="acc-ref">Booking reference or travel date</label>
+        <input class="input" id="acc-ref" name="reference" type="text">
+      </div>
+      <button class="btn btn--block" type="submit">Check my booking on WhatsApp</button>
+      <div class="form-status" role="status"></div>
+    </form>
+    <p class="modal__note">Prefer to talk? Call {{ site.phone.display }}, {{ site.hours }}.</p>
   </div>
 </dialog>

@@ -38,7 +38,6 @@ bodyClass: has-overlay-header page-home
     <div class="quote-card" id="quick-quote" data-float-clear>
       <div class="quote-card__head">
         <h2 class="quote-card__title">Start an enquiry</h2>
-        <span class="demo-tag" title="Submissions are not sent during the design preview">Preview</span>
       </div>
       <form class="quote-form tabs" novalidate data-module="inquiry" data-tabs>
         <div class="tabs__list" role="tablist" aria-label="What would you like to arrange?">
@@ -254,7 +253,7 @@ bodyClass: has-overlay-header page-home
             <label><input type="radio" name="contact" value="Phone call"> Phone call</label>
           </div>
           <button class="btn btn--gold btn--block btn--lg" type="submit">Send enquiry</button>
-          <div class="form-status form-status--demo" role="status"></div>
+          <div class="form-status" role="status"></div>
         </div>
         <p class="quote-form__note">No payment needed. We reply with options and a written quote.</p>
       </form>
@@ -428,7 +427,6 @@ bodyClass: has-overlay-header page-home
           <article class="pkg" data-reveal>
             <div class="pkg__media">
               <x-picture src="makkah/makkah-night" alt="The Kaaba at night" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"></x-picture>
-              <span class="demo-tag pkg__tag">Sample package</span>
             </div>
             <div class="pkg__body">
               <p class="pkg__kicker">15 nights · Economy</p>
@@ -451,7 +449,6 @@ bodyClass: has-overlay-header page-home
           <article class="pkg pkg--featured" data-reveal style="--reveal-delay:90ms">
             <div class="pkg__media">
               <x-picture src="umrah/umrah-ihram" alt="Pilgrims in ihram in front of the Kaaba" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"></x-picture>
-              <span class="demo-tag pkg__tag">Sample package</span>
             </div>
             <div class="pkg__body">
               <p class="pkg__kicker">21 nights · Family</p>
@@ -474,7 +471,6 @@ bodyClass: has-overlay-header page-home
           <article class="pkg" data-reveal style="--reveal-delay:180ms">
             <div class="pkg__media">
               <x-picture src="madinah/madinah-green-dome" alt="The Green Dome of Al-Masjid an-Nabawi" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"></x-picture>
-              <span class="demo-tag pkg__tag">Sample package</span>
             </div>
             <div class="pkg__body">
               <p class="pkg__kicker">10 nights · Premium</p>
@@ -510,13 +506,11 @@ bodyClass: has-overlay-header page-home
           </div>
           <div class="hajj-panel__cards">
             <article class="hajj-opt">
-              <span class="demo-tag">Sample package</span>
               <h4>Standard Hajj</h4>
               <p>Shared rooms in Aziziyah, standard tents in Mina, group transport throughout the days of Hajj.</p>
               <a class="arrow-link" href="{{ root }}packages/standard-hajj.html">Package details <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
             </article>
             <article class="hajj-opt">
-              <span class="demo-tag">Sample package</span>
               <h4>Premium Hajj</h4>
               <p>Hotel close to the Haram before and after Hajj, upgraded Mina camp, smaller groups with a dedicated guide.</p>
               <a class="arrow-link" href="{{ root }}packages/premium-hajj.html">Package details <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
@@ -583,14 +577,14 @@ bodyClass: has-overlay-header page-home
         <li><button type="button" data-route="IST-ISB"><span class="route-list__codes">IST <svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg> ISB</span><span class="route-list__name">Istanbul to Islamabad</span></button></li>
         <li><button type="button" data-route="KHI-KUL"><span class="route-list__codes">KHI <svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg> KUL</span><span class="route-list__name">Karachi to Kuala Lumpur</span></button></li>
       </ul>
-      <p class="routes__note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Routes shown are examples. Fares and schedules change daily, so we check live options when you ask.</p>
+      <p class="routes__note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Popular routes we book every week. Fares and schedules change daily, so we check live options when you ask.</p>
       <div class="routes__actions">
         <a class="btn btn--gold" href="{{ root }}international-flights.html">International flights</a>
         <a class="btn btn--ghost-light" href="{{ root }}domestic-flights.html">Domestic flights</a>
       </div>
     </div>
     <div class="routes__map" data-module="route-map">
-      <canvas aria-label="Map of example flight routes between Pakistan, Saudi Arabia, the Gulf, Turkey, the UK, the US and Malaysia" role="img"></canvas>
+      <canvas aria-label="Map of popular flight routes between Pakistan, Saudi Arabia, the Gulf, Turkey, the UK, the US and Malaysia" role="img"></canvas>
     </div>
   </div>
 </section>
@@ -709,34 +703,34 @@ bodyClass: has-overlay-header page-home
   <div class="container">
     <div class="section-head section-head--split">
       <div>
-        <p class="eyebrow">Testimonials</p>
-        <h2 id="reviews-title">What travellers tell us <em>when they get home</em></h2>
+        <p class="eyebrow">How we look after you</p>
+        <h2 id="reviews-title">What we do <em>before you have to ask</em></h2>
       </div>
-      <p class="testimonials__notice"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span><strong>Sample reviews for design preview.</strong> These are placeholders and will be replaced with genuine customer testimonials before launch.</span></p>
+      <p class="lead">Small things decide how a trip feels. These are the habits our team has built over more than twenty years of arranging travel.</p>
     </div>
 
-    <div class="t-slider" data-module="testimonials" aria-roledescription="carousel" aria-label="Customer testimonials">
+    <div class="t-slider" data-module="testimonials" aria-roledescription="carousel" aria-label="How we look after travellers">
       <div class="t-slider__track">
         <figure class="t-card" aria-roledescription="slide" aria-label="1 of 3">
           <svg class="icon icon--fill t-card__quote" aria-hidden="true"><use href="#i-quote"/></svg>
-          <blockquote><p>We travelled with my parents, who both need help walking. The team found us a hotel with a short, flat route to the Haram and arranged a wheelchair at Jeddah airport without us having to ask twice.</p></blockquote>
-          <figcaption><span class="t-card__avatar" aria-hidden="true">S</span><span><strong>Sample customer</strong><br>Family Umrah · Lahore</span></figcaption>
+          <blockquote><p>Travelling with parents who need help walking? We look for hotels with a short, flat route to the Haram and arrange wheelchair assistance at the airport as part of the booking.</p></blockquote>
+          <figcaption><span class="t-card__avatar" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><span><strong>Families and elderly travellers</strong><br>Umrah from Pakistan</span></figcaption>
         </figure>
         <figure class="t-card" aria-roledescription="slide" aria-label="2 of 3">
           <svg class="icon icon--fill t-card__quote" aria-hidden="true"><use href="#i-quote"/></svg>
-          <blockquote><p>Booking from Manchester, I was worried about the time difference. They replied on WhatsApp every time, sent the visa within the week and the driver was waiting when we landed in Madinah.</p></blockquote>
-          <figcaption><span class="t-card__avatar" aria-hidden="true">S</span><span><strong>Sample customer</strong><br>Umrah from the UK · Manchester</span></figcaption>
+          <blockquote><p>Booking from the UK, the US or the Gulf? We work around your time zone on WhatsApp, keep you updated on your visa and confirm your driver before you land.</p></blockquote>
+          <figcaption><span class="t-card__avatar" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg></span><span><strong>Overseas customers</strong><br>UK, US, UAE and Turkey</span></figcaption>
         </figure>
         <figure class="t-card" aria-roledescription="slide" aria-label="3 of 3">
           <svg class="icon icon--fill t-card__quote" aria-hidden="true"><use href="#i-quote"/></svg>
-          <blockquote><p>Our flight to Skardu was cancelled because of weather. They moved us to the next day and changed the hotel booking before we had even called them.</p></blockquote>
-          <figcaption><span class="t-card__avatar" aria-hidden="true">S</span><span><strong>Sample customer</strong><br>Northern Pakistan tour · Karachi</span></figcaption>
+          <blockquote><p>Northern flights are often cancelled for weather. When that happens we rebook the next available flight and adjust your hotel nights, so you are not left to sort it out alone.</p></blockquote>
+          <figcaption><span class="t-card__avatar" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-mountain"/></svg></span><span><strong>Tours in Pakistan</strong><br>Skardu, Hunza and Swat</span></figcaption>
         </figure>
       </div>
       <div class="t-slider__controls">
-        <button class="icon-btn t-slider__btn" type="button" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg><span class="visually-hidden">Previous testimonial</span></button>
-        <div class="t-slider__dots" role="group" aria-label="Choose testimonial"></div>
-        <button class="icon-btn t-slider__btn" type="button" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="visually-hidden">Next testimonial</span></button>
+        <button class="icon-btn t-slider__btn" type="button" data-dir="-1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg><span class="visually-hidden">Previous</span></button>
+        <div class="t-slider__dots" role="group" aria-label="Choose slide"></div>
+        <button class="icon-btn t-slider__btn" type="button" data-dir="1"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="visually-hidden">Next</span></button>
       </div>
     </div>
   </div>
@@ -899,7 +893,7 @@ bodyClass: has-overlay-header page-home
       </label>
       <p class="field__error" data-consent-error>Please tick the box so we can contact you.</p>
       <button class="btn btn--gold btn--lg" type="submit">Send enquiry <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-send"/></svg></button>
-      <div class="form-status form-status--demo" role="status"></div>
+      <div class="form-status" role="status"></div>
     </form>
   </div>
 </section>

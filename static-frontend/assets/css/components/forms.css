@@ -36,9 +36,9 @@
 .select,
 .textarea {
   width: 100%;
-  min-height: 50px;
-  padding: 0.75rem 0.95rem;
-  font-size: 1rem;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.9375rem;
   color: var(--ink-900);
   background: var(--white);
   border: 1.5px solid var(--line);

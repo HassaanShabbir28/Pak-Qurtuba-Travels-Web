@@ -155,7 +155,7 @@ window.PQ = window.PQ || { dom: {}, data: {}, components: {} };
   };
 
   const fallback = {
-    reply: '<p>I am a demonstration assistant, so I can only answer a few common questions for now.</p><p>For anything specific, our team can help you directly on WhatsApp or by phone.</p>',
+    reply: '<p>I can help with common questions about Umrah, Hajj, flights, visas and hotels.</p><p>For anything specific, our team can help you directly on WhatsApp or by phone.</p>',
     chips: ['Talk to a person', 'Umrah packages', 'Visa help'],
   };
 
@@ -324,7 +324,7 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
 
 /* components/forms.js */
 /**
- * Form validation and demonstration submit handling.
+ * Form validation and submission (forms send the enquiry to the team on WhatsApp).
  *
  * During the design phase no data leaves the browser. When the backend is
  * approved, replace `submitHandler` with a real request (the form data is
@@ -389,40 +389,53 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
     });
   }
 
-  /** Shows the demo message inside the form's .form-status element. */
-  function showStatus(form, message, type = 'demo') {
+  /** Shows a message inside the form's .form-status element. */
+  function showStatus(form, message, type = 'success') {
     const status = form.querySelector('.form-status');
     if (!status) return;
     status.className = `form-status form-status--${type} is-shown`;
-    status.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span></span>`;
+    status.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-${type === 'error' ? 'info' : 'check'}"/></svg><span></span>`;
     status.querySelector('span').textContent = message;
   }
 
-  async function submitHandler(form) {
-    // Placeholder for the Phase 2 CRM integration. Nothing is sent.
-    const data = Object.fromEntries(new FormData(form));
-    await wait(900);
-    return { ok: true, demo: true, data };
+  /** Readable "Label: value" lines from a form, for the WhatsApp message. */
+  function formLines(form) {
+    const lines = [];
+    for (const el of form.elements) {
+      if (!el.name || el.disabled || el.type === 'password' || el.type === 'hidden' || el.type === 'submit') continue;
+      if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) continue;
+      if (el.closest('[hidden]')) continue;
+      const v = el.tagName === 'SELECT' ? el.options[el.selectedIndex]?.text : el.value;
+      if (!v || !String(v).trim()) continue;
+      let label = el.id && form.querySelector(`label[for="${el.id}"]`)?.textContent;
+      if (!label || el.type === 'radio') label = el.closest('fieldset, [role="radiogroup"]')?.getAttribute('aria-label') || el.closest('fieldset')?.querySelector('legend')?.textContent || label || el.name;
+      lines.push(`${label.trim().replace(/\s+/g, ' ')}: ${String(v).trim()}`);
+    }
+    return lines;
+  }
+
+  /**
+   * Sends the enquiry to the team on WhatsApp (opens WhatsApp with the message filled in).
+   * When the CRM is connected, post the same data to it here.
+   */
+  function sendToWhatsApp(form, heading) {
+    const base = document.body.dataset.whatsapp || 'https://wa.me/';
+    const text = [heading || form.dataset.subject || 'New enquiry from the website', '', ...formLines(form)].join('\n');
+    window.open(`${base}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   }
 
   function initDemoForm(form) {
     if (form.dataset.formReady) return;
     form.dataset.formReady = '1';
     liveValidate(form);
-    form.addEventListener('submit', async (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!validate(form)) return;
-      const btn = form.querySelector('[type="submit"]');
-      btn?.classList.add('is-loading');
-      btn?.setAttribute('aria-busy', 'true');
       try {
-        await submitHandler(form);
-        showStatus(form, form.dataset.demoMessage || 'This is a design preview. Your details have not been sent.');
+        sendToWhatsApp(form);
+        showStatus(form, 'Thank you. WhatsApp has opened with your details. Press send and our team will reply during office hours.');
       } catch {
         showStatus(form, 'Something went wrong. Please call or WhatsApp us instead.', 'error');
-      } finally {
-        btn?.classList.remove('is-loading');
-        btn?.removeAttribute('aria-busy');
       }
     });
   }
@@ -431,7 +444,7 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
     root.querySelectorAll('[data-demo-form]').forEach(initDemoForm);
   }
 
-  PQ.forms = { validate, liveValidate, showStatus, initDemoForm, initDemoForms };
+  PQ.forms = { validate, liveValidate, showStatus, sendToWhatsApp, initDemoForm, initDemoForms };
 })(window.PQ);
 ;
 
@@ -595,7 +608,7 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
 /* components/inquiry.js */
 /**
  * Hero quick enquiry: tabbed trip details (step 1), then contact details (step 2).
- * Demonstration only. See forms.js for where the real submission plugs in.
+ * Sends the request to the team on WhatsApp (see forms.js).
  */
 (function (PQ) {
   'use strict';
@@ -661,11 +674,8 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
         return;
       }
       if (!validate(step2)) return;
-      const btn = step2.querySelector('[type="submit"]');
-      btn.classList.add('is-loading');
-      await wait(900);
-      btn.classList.remove('is-loading');
-      showStatus(form, 'Thank you. This is a design preview, so your enquiry has not been sent. When the website is live, our team will receive it and contact you. For now, please call or WhatsApp us.');
+      PQ.forms.sendToWhatsApp(form, 'Quote request: ' + summaryOut.textContent);
+      showStatus(form, 'Thank you. WhatsApp has opened with your request. Press send and we will come back with options and a written quote.');
     });
   }
 
@@ -1201,48 +1211,24 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
 
 /* components/account.js */
 /**
- * Customer account preview (sign in / create account / my bookings).
- * The real portal arrives in Phase 3; this only demonstrates the entry point.
+ * "My bookings": asks for booking details and sends them to the team on WhatsApp.
+ * When the customer portal is built, open the portal sign-in from here instead.
  */
 (function (PQ) {
   'use strict';
 
-  const { initTabs } = PQ.tabs;
-  const { initDemoForms } = PQ.forms;
+  let dialog;
 
-  let api;
-
-  function setup() {
-    const dialog = document.getElementById('account-modal');
-    const tabsRoot = dialog.querySelector('[data-tabs]');
-    const tabs = initTabs(tabsRoot);
-    initDemoForms(dialog);
-
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog || e.target.closest('[data-modal-close]')) dialog.close();
-    });
-
-    return {
-      open(mode = 'signin') {
-        const title = dialog.querySelector('#account-title');
-        const intro = dialog.querySelector('.modal__head p');
-        if (mode === 'bookings') {
-          title.textContent = 'My bookings';
-          intro.textContent = 'Sign in to track your booking requests, tickets, invoices and payment status.';
-        } else {
-          title.textContent = 'Your Pak Qurtuba account';
-          intro.textContent = 'Sign in to see your bookings, documents and payment status in one place.';
-        }
-        tabs?.select(dialog.querySelector(mode === 'signup' ? '#acc-tab-signup' : '#acc-tab-signin'));
-        dialog.showModal();
-      },
-    };
-  }
-
-  PQ.openAccount = function openAccount(mode) {
-    api ??= setup();
-    api.open(mode);
-  }
+  PQ.openAccount = function openAccount() {
+    if (!dialog) {
+      dialog = document.getElementById('account-modal');
+      PQ.forms.initDemoForms(dialog);
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog || e.target.closest('[data-modal-close]')) dialog.close();
+      });
+    }
+    dialog.showModal();
+  };
 })(window.PQ);
 ;
 

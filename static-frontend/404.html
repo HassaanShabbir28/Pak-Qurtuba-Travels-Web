@@ -28,8 +28,8 @@
       document.head.appendChild(l);
     });
   </script>
-  <link rel="stylesheet" href="/assets/build/site.css?v=ec3d58cb39">
-  <script src="/assets/build/site.js?v=4a2dbd148e" defer></script>
+  <link rel="stylesheet" href="/assets/build/site.css?v=83874f8c93">
+  <script src="/assets/build/site.js?v=8536ffb049" defer></script>
 
   <script type="application/ld+json">
   {
@@ -42,7 +42,7 @@
   }
   </script>
 </head>
-<body class="page-error">
+<body class="page-error" data-whatsapp="https://wa.me/923000000000">
   <a class="skip-link" href="#main">Skip to main content</a>
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
@@ -101,7 +101,6 @@
         <a href="https://wa.me/923000000000" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a>
         <a href="mailto:info@example.com"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>info@example.com</a>
         <span class="topbar__sep" aria-hidden="true"></span>
-        <button type="button" data-account-open="signin"><svg class="icon" aria-hidden="true"><use href="#i-login"/></svg>Sign in</button>
         <button type="button" data-account-open="bookings"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>My bookings</button>
       </div>
     </div>
@@ -285,7 +284,6 @@
       <a class="btn btn--whatsapp btn--block" href="https://wa.me/923000000000" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp us</a>
       <a class="btn btn--ghost btn--block" href="tel:+923000000000"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>+92 300 0000000</a>
       <div class="drawer__account">
-        <button class="btn btn--ghost btn--sm" type="button" data-account-open="signin">Sign in</button>
         <button class="btn btn--ghost btn--sm" type="button" data-account-open="bookings">My bookings</button>
       </div>
     </div>
@@ -304,7 +302,7 @@
     </div>
     <p class="eyebrow">Error 404</p>
     <h1>This page has <em>not landed yet</em></h1>
-    <p class="lead">The link may be old, or the page may still be in design. During this preview only the homepage is complete. The remaining pages are being built next.</p>
+    <p class="lead">The link may be old or mistyped. Try one of the pages below, or message us and we will point you the right way.</p>
     <div class="error-page__actions">
       <a class="btn btn--lg" href="/index.html">Back to the homepage</a>
       <a class="btn btn--ghost btn--lg" href="https://wa.me/923000000000" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>Ask us on WhatsApp</a>
@@ -394,7 +392,6 @@
   <div class="footer-bottom">
     <div class="container footer-bottom__inner">
       <p>&copy; 2026 Pak Qurtuba Travels. All rights reserved.</p>
-      <p class="footer-preview-note">Design preview. Forms, sign in and the assistant are demonstrations only.</p>
       <nav aria-label="Legal">
         <ul role="list">
           <li><a href="/privacy-policy.html">Privacy policy</a></li>
@@ -417,7 +414,7 @@
       <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">Close assistant</span>
     </button>
   </div>
-  <p class="chat__notice">Demo: replies are pre-written examples. Nothing you type is sent or stored.</p>
+  <p class="chat__notice">Quick answers to common questions. For a quote, our team replies on WhatsApp.</p>
   <div class="chat__log" role="log" aria-live="polite" aria-relevant="additions"></div>
   <form class="chat__form" autocomplete="off">
     <label class="visually-hidden" for="chat-input">Type your question</label>
@@ -440,59 +437,32 @@
 
   <dialog class="modal" id="account-modal" aria-labelledby="account-title">
   <div class="modal__head">
-    <span class="demo-tag">Customer portal preview</span>
-    <h2 id="account-title">Your Pak Qurtuba account</h2>
-    <p>Sign in to see your bookings, documents and payment status in one place.</p>
+    <h2 id="account-title">Your bookings</h2>
+    <p>Our team keeps every booking on file. Send your name and travel date and we will share your booking status, tickets and invoices.</p>
     <button class="icon-btn modal__close" type="button" data-modal-close>
       <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">Close</span>
     </button>
   </div>
-  <div class="modal__body tabs" data-tabs>
-    <div class="tabs__list" role="tablist" aria-label="Account">
-      <button class="tab" role="tab" id="acc-tab-signin" aria-controls="acc-signin" aria-selected="true" type="button">Sign in</button>
-      <button class="tab" role="tab" id="acc-tab-signup" aria-controls="acc-signup" aria-selected="false" tabindex="-1" type="button">Create account</button>
-    </div>
-
-    <div class="tab-panel" role="tabpanel" id="acc-signin" aria-labelledby="acc-tab-signin">
-      <form class="form" novalidate data-demo-form data-demo-message="Customer accounts open in the next phase of the website. For now, contact our team to check a booking.">
-        <div class="field">
-          <label for="acc-email">Email or mobile number</label>
-          <input class="input" id="acc-email" name="identity" type="text" autocomplete="username" required>
-          <p class="field__error">Please enter your email or mobile number.</p>
-        </div>
-        <div class="field">
-          <label for="acc-pass">Password</label>
-          <input class="input" id="acc-pass" name="password" type="password" autocomplete="current-password" required>
-          <p class="field__error">Please enter your password.</p>
-        </div>
-        <button class="btn btn--block" type="submit">Sign in</button>
-        <div class="form-status form-status--demo" role="status"></div>
-      </form>
-    </div>
-
-    <div class="tab-panel" role="tabpanel" id="acc-signup" aria-labelledby="acc-tab-signup" hidden>
-      <form class="form" novalidate data-demo-form data-demo-message="Account registration opens in the next phase of the website. Nothing has been saved.">
-        <div class="field">
-          <label for="acc-name">Full name</label>
-          <input class="input" id="acc-name" name="name" type="text" autocomplete="name" required>
-          <p class="field__error">Please enter your name.</p>
-        </div>
-        <div class="field">
-          <label for="acc-new-email">Email</label>
-          <input class="input" id="acc-new-email" name="email" type="email" autocomplete="email" required>
-          <p class="field__error">Please enter a valid email address.</p>
-        </div>
-        <div class="field">
-          <label for="acc-new-pass">Create a password</label>
-          <input class="input" id="acc-new-pass" name="password" type="password" autocomplete="new-password" minlength="8" required>
-          <p class="field__error">Use at least 8 characters.</p>
-        </div>
-        <button class="btn btn--block" type="submit">Create account</button>
-        <div class="form-status form-status--demo" role="status"></div>
-      </form>
-    </div>
-
-    <p class="modal__note">Once the portal is live you will be able to track booking requests, download tickets and invoices, and message our team from your account.</p>
+  <div class="modal__body">
+    <form class="form" novalidate data-demo-form data-subject="Booking status request">
+      <div class="field">
+        <label for="acc-name">Full name on the booking</label>
+        <input class="input" id="acc-name" name="name" type="text" autocomplete="name" required>
+        <p class="field__error">Please enter your name.</p>
+      </div>
+      <div class="field">
+        <label for="acc-phone">Mobile or WhatsApp number</label>
+        <input class="input" id="acc-phone" name="phone" type="tel" autocomplete="tel" data-validate="phone" required>
+        <p class="field__error">Please enter a valid phone number.</p>
+      </div>
+      <div class="field">
+        <label for="acc-ref">Booking reference or travel date</label>
+        <input class="input" id="acc-ref" name="reference" type="text">
+      </div>
+      <button class="btn btn--block" type="submit">Check my booking on WhatsApp</button>
+      <div class="form-status" role="status"></div>
+    </form>
+    <p class="modal__note">Prefer to talk? Call +92 300 0000000, Monday to Saturday, 10:00 to 19:00 (PKT).</p>
   </div>
 </dialog>
 

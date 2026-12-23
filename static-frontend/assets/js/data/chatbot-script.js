@@ -12,7 +12,7 @@
   };
 
   const fallback = {
-    reply: '<p>I am a demonstration assistant, so I can only answer a few common questions for now.</p><p>For anything specific, our team can help you directly on WhatsApp or by phone.</p>',
+    reply: '<p>I can help with common questions about Umrah, Hajj, flights, visas and hotels.</p><p>For anything specific, our team can help you directly on WhatsApp or by phone.</p>',
     chips: ['Talk to a person', 'Umrah packages', 'Visa help'],
   };
 

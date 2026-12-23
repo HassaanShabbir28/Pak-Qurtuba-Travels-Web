@@ -1,5 +1,5 @@
 /**
- * Form validation and demonstration submit handling.
+ * Form validation and submission (forms send the enquiry to the team on WhatsApp).
  *
  * During the design phase no data leaves the browser. When the backend is
  * approved, replace `submitHandler` with a real request (the form data is
@@ -64,40 +64,53 @@
     });
   }
 
-  /** Shows the demo message inside the form's .form-status element. */
-  function showStatus(form, message, type = 'demo') {
+  /** Shows a message inside the form's .form-status element. */
+  function showStatus(form, message, type = 'success') {
     const status = form.querySelector('.form-status');
     if (!status) return;
     status.className = `form-status form-status--${type} is-shown`;
-    status.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span></span>`;
+    status.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-${type === 'error' ? 'info' : 'check'}"/></svg><span></span>`;
     status.querySelector('span').textContent = message;
   }
 
-  async function submitHandler(form) {
-    // Placeholder for the Phase 2 CRM integration. Nothing is sent.
-    const data = Object.fromEntries(new FormData(form));
-    await wait(900);
-    return { ok: true, demo: true, data };
+  /** Readable "Label: value" lines from a form, for the WhatsApp message. */
+  function formLines(form) {
+    const lines = [];
+    for (const el of form.elements) {
+      if (!el.name || el.disabled || el.type === 'password' || el.type === 'hidden' || el.type === 'submit') continue;
+      if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) continue;
+      if (el.closest('[hidden]')) continue;
+      const v = el.tagName === 'SELECT' ? el.options[el.selectedIndex]?.text : el.value;
+      if (!v || !String(v).trim()) continue;
+      let label = el.id && form.querySelector(`label[for="${el.id}"]`)?.textContent;
+      if (!label || el.type === 'radio') label = el.closest('fieldset, [role="radiogroup"]')?.getAttribute('aria-label') || el.closest('fieldset')?.querySelector('legend')?.textContent || label || el.name;
+      lines.push(`${label.trim().replace(/\s+/g, ' ')}: ${String(v).trim()}`);
+    }
+    return lines;
+  }
+
+  /**
+   * Sends the enquiry to the team on WhatsApp (opens WhatsApp with the message filled in).
+   * When the CRM is connected, post the same data to it here.
+   */
+  function sendToWhatsApp(form, heading) {
+    const base = document.body.dataset.whatsapp || 'https://wa.me/';
+    const text = [heading || form.dataset.subject || 'New enquiry from the website', '', ...formLines(form)].join('\n');
+    window.open(`${base}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   }
 
   function initDemoForm(form) {
     if (form.dataset.formReady) return;
     form.dataset.formReady = '1';
     liveValidate(form);
-    form.addEventListener('submit', async (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!validate(form)) return;
-      const btn = form.querySelector('[type="submit"]');
-      btn?.classList.add('is-loading');
-      btn?.setAttribute('aria-busy', 'true');
       try {
-        await submitHandler(form);
-        showStatus(form, form.dataset.demoMessage || 'This is a design preview. Your details have not been sent.');
+        sendToWhatsApp(form);
+        showStatus(form, 'Thank you. WhatsApp has opened with your details. Press send and our team will reply during office hours.');
       } catch {
         showStatus(form, 'Something went wrong. Please call or WhatsApp us instead.', 'error');
-      } finally {
-        btn?.classList.remove('is-loading');
-        btn?.removeAttribute('aria-busy');
       }
     });
   }
@@ -106,5 +119,5 @@
     root.querySelectorAll('[data-demo-form]').forEach(initDemoForm);
   }
 
-  PQ.forms = { validate, liveValidate, showStatus, initDemoForm, initDemoForms };
+  PQ.forms = { validate, liveValidate, showStatus, sendToWhatsApp, initDemoForm, initDemoForms };
 })(window.PQ);
