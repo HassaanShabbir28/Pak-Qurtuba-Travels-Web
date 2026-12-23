@@ -264,3 +264,7 @@ Last updated: 23 December 2026
 - **Architecture question (23 December 2026):** the owner asked about doing all three phases in WordPress instead of MERN.
   - Advice given: this is workable at this scale, as one custom plugin (`pqt-crm`) with its own database tables, roles and front-end dashboards, plus real server cron for automation.
   - Awaiting the owner's final decision.
+- **Follow-up Q&A (23 December 2026):**
+  - **Separate dashboards:** WordPress can give each role its own (Admin, Auto Leads, Team Member, Customer).
+  - **Hosting:** if everything is WordPress, Hostinger Business or Cloud Startup shared hosting (with a free domain and server cron) is enough to start, and cheaper than a VPS. Upgrade later if needed. Hold the VPS purchase until the owner decides.
+  - **Automation:** runs on the server around the clock even when office PCs are off. Lead finding is limited to legal sources: forms, Meta lead ads and comment-to-DM, WhatsApp, Google lead forms. No scraping.
