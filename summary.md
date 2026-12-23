@@ -261,3 +261,6 @@ Last updated: 23 December 2026
   - It includes a free domain for one year (chosen after purchase) and free domain privacy.
   - Advised: leave Daily auto-backup ($6/mo) off, choose a France/Netherlands or India server, choose plain Ubuntu 24.04.
   - The owner is purchasing it themselves.
+- **Architecture question (23 December 2026):** the owner asked about doing all three phases in WordPress instead of MERN.
+  - Advice given: this is workable at this scale, as one custom plugin (`pqt-crm`) with its own database tables, roles and front-end dashboards, plus real server cron for automation.
+  - Awaiting the owner's final decision.
