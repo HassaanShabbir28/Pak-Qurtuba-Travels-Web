@@ -248,3 +248,8 @@ Last updated: 23 December 2026
   - The 1 January 2027 target is not realistic for all three phases if every purchase waits until the end.
   - Awaiting the owner's decision.
 - **Owner decision (23 December 2026):** the VPS and domain will be bought only after the Phase 2 and 3 UI is built and tested locally. Not now.
+- **Database question (23 December 2026):**
+  - Recommended MongoDB Community Server (free): installed locally now, and on the same Hostinger VPS later.
+  - Daily backups (`mongodump`) are to be kept off the server.
+  - WordPress keeps its own MySQL database.
+  - Awaiting the owner's OK.
