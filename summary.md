@@ -247,3 +247,4 @@ Last updated: 23 December 2026
   - The VPS can be bought just before Phase 2 testing, because WhatsApp API webhooks and lead sources need a public HTTPS address.
   - The 1 January 2027 target is not realistic for all three phases if every purchase waits until the end.
   - Awaiting the owner's decision.
+- **Owner decision (23 December 2026):** the VPS and domain will be bought only after the Phase 2 and 3 UI is built and tested locally. Not now.
