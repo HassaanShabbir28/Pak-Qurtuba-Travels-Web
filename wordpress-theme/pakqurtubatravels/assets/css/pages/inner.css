@@ -558,6 +558,11 @@
   font-size: var(--fs-sm);
 }
 
+/* Space between a note and the content above it */
+* + .note {
+  margin-top: 1.5rem;
+}
+
 .note .icon {
   flex: none;
   margin-top: 0.15rem;
