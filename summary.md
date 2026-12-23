@@ -274,3 +274,7 @@ Last updated: 23 December 2026
   - Cloud Startup only if more power is needed.
   - Do not buy the VPS; if it was already paid, use the 30-day refund.
   - The owner is buying it now, which replaces the earlier decision to buy later.
+- **Plan choice (23 December 2026):**
+  - Hostinger now names its plans Premium, Unlimited and Pro.
+  - Recommended **Unlimited** ($3.99/mo on the 48-month plan): daily backups, CDN, free domain, unlimited mailboxes.
+  - Upgrade to Pro when the CRM goes live with staff, if resources get tight.
