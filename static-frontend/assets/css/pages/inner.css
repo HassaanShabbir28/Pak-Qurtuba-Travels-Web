@@ -779,7 +779,7 @@ main :is(.toc, .legal-toc, .faq-jump) ul {
   gap: 2px;
 }
 
-main :is(.toc, .legal-toc, .faq-jump) li a:not([class]) {
+main :is(.toc, .legal-toc, .faq-jump) li a {
   display: block;
   min-height: 0;
   padding: 0.5rem 0.8rem;
@@ -794,7 +794,7 @@ main :is(.toc, .legal-toc, .faq-jump) li a:not([class]) {
   transition: color var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast);
 }
 
-main :is(.toc, .legal-toc, .faq-jump) li a:not([class]):hover {
+main :is(.toc, .legal-toc, .faq-jump) li a:hover {
   color: var(--navy-900);
   background: var(--gold-100);
   border-left-color: var(--gold-300);
@@ -894,4 +894,42 @@ main .exp-review figcaption {
 /* The closing call to action sits closer to the footer */
 main .section:has(> .container > .cta-band):last-child {
   padding-bottom: clamp(3rem, 2rem + 3vw, 4.5rem);
+}
+
+/* Touch screens: every tap target is at least 48px tall (SEO and accessibility requirement) */
+@media (max-width: 1023px), (pointer: coarse) {
+  .arrow-link,
+  .site-footer a,
+  .contact-lines a,
+  .card__body .arrow-link,
+  main :is(.toc, .legal-toc, .faq-jump) li a,
+  .exp-review figcaption a {
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  main :is(.toc, .legal-toc, .faq-jump) li a {
+    display: flex;
+  }
+
+  .site-footer ul a {
+    padding-block: 0.35rem;
+  }
+
+  .checkbox {
+    min-height: 48px;
+    align-items: center;
+  }
+
+  .checkbox input {
+    width: 24px;
+    height: 24px;
+    flex: none;
+  }
+
+  main .text-link,
+  main :is(p, li, td) a:not([class]) {
+    padding-block: 0.6rem;
+  }
 }

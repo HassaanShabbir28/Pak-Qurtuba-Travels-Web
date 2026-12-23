@@ -155,13 +155,38 @@
 
 .footer-watermark {
   position: absolute;
-  right: -2vw;
+  left: 0;
+  right: 0;
   bottom: -0.18em;
+  overflow: hidden;
   font-family: var(--font-serif);
   font-size: clamp(6rem, 18vw, 16rem);
   font-weight: 600;
   line-height: 1;
-  color: rgb(255 255 255 / 0.025);
+  color: rgb(255 255 255 / 0.03);
   pointer-events: none;
   user-select: none;
+  white-space: nowrap;
+}
+
+.footer-watermark__track {
+  display: inline-flex;
+  width: max-content;
+  animation: footer-marquee 60s linear infinite;
+}
+
+.footer-watermark__track span {
+  padding-right: 0.5em;
+}
+
+@keyframes footer-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-watermark__track {
+    animation: none;
+  }
 }
