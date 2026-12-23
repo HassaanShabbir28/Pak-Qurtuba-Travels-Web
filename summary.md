@@ -269,3 +269,8 @@ Last updated: 23 December 2026
   - **Hosting:** if everything is WordPress, Hostinger Business or Cloud Startup shared hosting (with a free domain and server cron) is enough to start, and cheaper than a VPS. Upgrade later if needed. Hold the VPS purchase until the owner decides.
   - **Automation:** runs on the server around the clock even when office PCs are off. Lead finding is limited to legal sources: forms, Meta lead ads and comment-to-DM, WhatsApp, Google lead forms. No scraping.
 - **Confirmed to the owner:** automation keeps running on shared hosting with the laptop off, through an hPanel cron job every 5 minutes, with work done in small batches.
+- **Hosting recommendation (23 December 2026):**
+  - Hostinger **Business Web Hosting**, 24 or 48 months, with the free domain. It has daily backups, cron and SSL.
+  - Cloud Startup only if more power is needed.
+  - Do not buy the VPS; if it was already paid, use the 30-day refund.
+  - The owner is buying it now, which replaces the earlier decision to buy later.
