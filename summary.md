@@ -278,3 +278,6 @@ Last updated: 23 December 2026
   - Hostinger now names its plans Premium, Unlimited and Pro.
   - Recommended **Unlimited** ($3.99/mo on the 48-month plan): daily backups, CDN, free domain, unlimited mailboxes.
   - Upgrade to Pro when the CRM goes live with staff, if resources get tight.
+- **Domain and period (23 December 2026):**
+  - Recommended domain: `pakqurtubatravels.com`. Backups: `pakqurtuba.com`, then `qurtubatravels.com`. No hyphens; .com over .pk.
+  - Recommended period: 48 months (lowest rate, locked longest), or 24 months if the budget is tight.
