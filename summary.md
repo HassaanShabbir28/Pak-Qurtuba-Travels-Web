@@ -253,3 +253,7 @@ Last updated: 23 December 2026
   - Daily backups (`mongodump`) are to be kept off the server.
   - WordPress keeps its own MySQL database.
   - Awaiting the owner's OK.
+- **VPS plan question (23 December 2026):**
+  - Recommended Hostinger KVM 2: 2 vCPU, 8GB RAM, 100GB NVMe. On the screenshot it was $8.99/mo, or $215.76 for 24 months, renewing at $14.99/mo.
+  - The VPS does not include a domain; the .com is bought separately for about $10 to $15 a year.
+  - Purchase is still deferred until the Phase 2 and 3 UI is tested.
