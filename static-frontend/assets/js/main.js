@@ -7,6 +7,7 @@
   PQ.initReveal();
   PQ.initModules();
   PQ.forms.initDemoForms();
+  PQ.initToc();
 
   // Assistant: created on first use.
   const chatToggle = document.querySelector('[data-chat-toggle]');

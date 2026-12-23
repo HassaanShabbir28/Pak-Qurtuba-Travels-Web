@@ -61,6 +61,7 @@ const JS_FILES = [
   'components/testimonials.js',
   'components/chatbot.js',
   'components/account.js',
+  'components/toc.js',
   'main.js',
 ];
 

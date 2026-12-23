@@ -44,7 +44,11 @@
 .page-hero__inner {
   display: grid;
   gap: 1.1rem;
-  max-width: 760px;
+  justify-items: start;
+}
+
+.page-hero__inner > * {
+  max-width: 780px;
 }
 
 .page-hero h1 {
@@ -557,4 +561,292 @@
 .note .icon {
   flex: none;
   margin-top: 0.15rem;
+}
+
+/* =====================================================================
+   Consistency layer for every inner page
+   ===================================================================== */
+
+/* Lists that carry a component class never show browser bullets or numbers */
+main ul[class],
+main ol[class] {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+
+/* Inline links inside running text */
+main p a:not([class]),
+main li a:not([class]),
+main td a:not([class]),
+.text-link {
+  color: var(--navy-700);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(226 157 17 / 0.55);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  transition: color var(--dur-fast), text-decoration-color var(--dur-fast);
+}
+
+main p a:not([class]):hover,
+main li a:not([class]):hover,
+main td a:not([class]):hover,
+.text-link:hover {
+  color: var(--gold-600);
+  text-decoration-color: var(--gold-600);
+}
+
+.on-dark p a:not([class]),
+.on-dark li a:not([class]),
+.side-card--dark a:not([class]),
+.cta-band a:not([class]),
+.page-hero p a:not([class]),
+.on-dark .text-link,
+.side-card--dark .text-link,
+.cta-band .text-link {
+  color: var(--gold-300);
+  text-decoration-color: rgb(243 205 124 / 0.5);
+}
+
+.on-dark p a:not([class]):hover,
+.side-card--dark a:not([class]):hover,
+.cta-band a:not([class]):hover,
+.cta-band .text-link:hover,
+.side-card--dark .text-link:hover {
+  color: var(--white);
+  text-decoration-color: var(--white);
+}
+
+/* Section heads keep the same rhythm as the homepage everywhere */
+main .section-head {
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+}
+
+main .section-head > * {
+  margin: 0;
+}
+
+/* Text blocks inside grids keep breathing room */
+.split__body > * {
+  margin-top: 0;
+}
+
+/* Three column "good to know" blocks become cards */
+.info-cols {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .info-cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.info-col {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.info-col h3 {
+  font-size: var(--fs-xl);
+  margin: 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--gold-300);
+}
+
+.info-col p {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+/* FAQ blocks match the homepage FAQ */
+.faq-block {
+  align-items: start;
+}
+
+.faq-block > :first-child {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+@media (min-width: 900px) {
+  .faq-block > :first-child {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+}
+
+.faq-block > :first-child > * {
+  margin: 0;
+}
+
+.faq-block h2 {
+  font-size: var(--fs-3xl);
+}
+
+/* Tick lists */
+.ticks {
+  margin-block: 0.5rem 0;
+}
+
+.ticks--cols {
+  margin-top: 1rem;
+}
+
+/* Side cards: no stray list styling, comfortable lines */
+.side-card ul,
+.side-card ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.side-card > * {
+  margin: 0;
+}
+
+/* Tables never push the page sideways */
+main table {
+  max-width: 100%;
+}
+
+/* Table of contents (legal pages and guides) with the current section highlighted */
+.toc a,
+.legal-toc a {
+  display: block;
+  padding: 0.45rem 0.75rem;
+  border-left: 2px solid var(--line);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: var(--fs-sm);
+  transition: color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
+}
+
+.toc a:hover,
+.legal-toc a:hover {
+  color: var(--navy-900);
+  border-left-color: var(--gold-500);
+}
+
+.toc a.is-active,
+.legal-toc a.is-active {
+  color: var(--navy-900);
+  font-weight: 700;
+  border-left-color: var(--gold-500);
+  background: var(--gold-100);
+}
+
+.toc {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.toc__title {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-600);
+}
+
+[id] {
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+
+/* Small screens: nothing wider than the viewport */
+@media (max-width: 640px) {
+  .page-hero h1 {
+    font-size: clamp(1.9rem, 1.4rem + 3vw, 2.4rem);
+  }
+
+  .page-hero__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .cta-band__actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+.toc ol,
+.legal-toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+/* Grids never grow wider than the screen because of wide content (tables, long words) */
+.layout-aside {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .layout-aside {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+/* Navigation style links keep their own look (not the running text underline) */
+main .breadcrumbs a,
+main .toc a,
+main .legal-toc a,
+main .faq-jump a,
+main nav a {
+  text-decoration: none;
+  font-weight: inherit;
+}
+
+main .breadcrumbs a {
+  color: rgb(255 255 255 / 0.85);
+}
+
+main .breadcrumbs a:hover {
+  color: var(--gold-300);
+}
+
+main .toc a,
+main .legal-toc a {
+  color: var(--text-muted);
+}
+
+main .toc a:hover,
+main .legal-toc a:hover,
+main .toc a.is-active,
+main .legal-toc a.is-active {
+  color: var(--navy-900);
+}
+
+main .toc ol,
+main .legal-toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Text blocks (eyebrow, heading, lists, paragraphs) get the same vertical rhythm everywhere */
+main div:has(> .eyebrow + h2):not(.section-head):not(.split__body):not(.faq-block > div) > * + * {
+  margin-top: 1rem;
+}
+
+main div:has(> .eyebrow + h2):not(.section-head) > .eyebrow + h2 {
+  margin-top: 0.75rem;
+}
+
+main div:has(> .eyebrow + h2) > h2 + .ticks,
+main div:has(> .eyebrow + h2) > h2 + p {
+  margin-top: 1.25rem;
 }

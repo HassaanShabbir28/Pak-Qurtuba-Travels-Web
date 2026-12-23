@@ -28,19 +28,6 @@
   font-size: var(--fs-sm);
 }
 
-.legal-toc a {
-  display: inline-block;
-  padding: 0.3rem 0;
-  color: var(--ink-700);
-  text-decoration: none;
-}
-
-.legal-toc a:hover,
-.legal-toc a:focus-visible {
-  color: var(--gold-600);
-  text-decoration: underline;
-}
-
 @media (max-width: 1023px) {
   .legal .layout-aside__side {
     order: -1;

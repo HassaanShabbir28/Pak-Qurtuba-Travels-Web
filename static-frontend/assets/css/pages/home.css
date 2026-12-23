@@ -1517,3 +1517,13 @@
 .enquire__form .btn {
   justify-self: start;
 }
+
+/* Quote form tabs scroll sideways on very small screens instead of being cut */
+.quote-form .tabs__list {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.quote-form .tabs__list::-webkit-scrollbar {
+  display: none;
+}
