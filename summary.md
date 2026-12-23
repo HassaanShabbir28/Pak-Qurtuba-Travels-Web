@@ -237,3 +237,8 @@ Last updated: 23 December 2026
   - The rule is in `static-frontend/assets/css/pages/inner.css`, copied to the theme and minified.
   - Vercel will update after the push.
 - **SMTP:** the owner must enter the Gmail App Password in WP Mail SMTP themselves. Claude does not handle passwords.
+- **Spacing fixes (23 December 2026):**
+  - Added space after card grids and lists when text, a link or a note follows (for example the Umrah page "Read our guide" link and the Holiday page).
+  - Added space between the stacked sidebar cards on blog guides.
+  - An automatic check of all 26 pages at 1366px and 390px now finds no blocks sitting with no space between them.
+  - Rules are in `inner.css`, in static and the theme.

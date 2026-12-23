@@ -937,3 +937,14 @@ main .section:has(> .container > .cta-band):last-child {
     padding-block: 0.6rem;
   }
 }
+
+/* ---------- Spacing between stacked blocks ---------- */
+/* Text, links or notes that follow a card grid or list get breathing room */
+:is(.features, .pk-tiers, .pk-days, .ticks, .cards, .visa-grid) + :is(p, .note, .btn-row) {
+  margin-top: 1.5rem;
+}
+
+/* Cards stacked in a sidebar */
+.layout-aside__side > * + * {
+  margin-top: 1.25rem;
+}
