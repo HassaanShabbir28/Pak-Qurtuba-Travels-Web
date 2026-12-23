@@ -1,0 +1,1220 @@
+{
+    "key": "group_pq_page_faq",
+    "title": "Page: FAQ",
+    "fields": [
+        {
+            "key": "field_e76632e775093",
+            "label": "Hero",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_2175ca1c13422",
+            "label": "Show Hero Section",
+            "name": "show_hero_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_fd2c923e5d365",
+            "label": "Hero Image",
+            "name": "hero_image",
+            "aria-label": "",
+            "type": "image",
+            "instructions": "Image for this spot. Upload WebP, compressed. Alt text is taken from the Media Library.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "id",
+            "preview_size": "medium",
+            "library": "all",
+            "mime_types": "webp, jpg, jpeg, png, svg",
+            "min_width": 0,
+            "min_height": 0,
+            "min_size": 0,
+            "max_width": 0,
+            "max_height": 0,
+            "max_size": 0
+        },
+        {
+            "key": "field_2b08954397b79",
+            "label": "Hero Title",
+            "name": "hero_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_365d7c2adb187",
+            "label": "Hero Intro",
+            "name": "hero_intro",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Introduction paragraph shown under the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_eac2184563c39",
+            "label": "Hero Button",
+            "name": "hero_button",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Button text and link. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_1164c17b796fa",
+            "label": "Hero Button 2",
+            "name": "hero_button_2",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Button text and link. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_49f0dd7358ee7",
+            "label": "Browse By Topic",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_9478d6f16d4c7",
+            "label": "Show Browse By Topic Section",
+            "name": "show_browse_by_topic_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_4f1ce57ab2733",
+            "label": "Browse By Topic Jump Title",
+            "name": "browse_by_topic_jump_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_20e021ca542e8",
+            "label": "Browse By Topic Items",
+            "name": "browse_by_topic_items",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_d781c1ffc120a",
+                    "label": "Item",
+                    "name": "item",
+                    "aria-label": "",
+                    "type": "link",
+                    "instructions": "Text of this list item. Bold (&lt;strong&gt;) and links are allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "array",
+                    "parent_repeater": "field_20e021ca542e8"
+                }
+            ]
+        },
+        {
+            "key": "field_a86afd42bd80b",
+            "label": "Browse By Topic Title",
+            "name": "browse_by_topic_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_db996940b0b91",
+            "label": "Browse By Topic Items",
+            "name": "browse_by_topic_items_2",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_b5a53a0068c0e",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_b5a53a0068c0e",
+                    "label": "Item Question",
+                    "name": "question",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "The question, as the customer would ask it.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_db996940b0b91"
+                },
+                {
+                    "key": "field_4db5252246ca2",
+                    "label": "Item Accordion Body",
+                    "name": "accordion_body",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "rows": 3,
+                    "new_lines": "",
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_db996940b0b91"
+                }
+            ]
+        },
+        {
+            "key": "field_0eff8fdeb81fc",
+            "label": "Browse By Topic Title 2",
+            "name": "browse_by_topic_title_2",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_01ef55509774e",
+            "label": "Browse By Topic Items",
+            "name": "browse_by_topic_items_3",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_e6ea8693399b6",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_e6ea8693399b6",
+                    "label": "Item Question",
+                    "name": "question",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "The question, as the customer would ask it.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_01ef55509774e"
+                },
+                {
+                    "key": "field_f5a4d05e39d67",
+                    "label": "Item Accordion Body",
+                    "name": "accordion_body",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "rows": 3,
+                    "new_lines": "",
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_01ef55509774e"
+                }
+            ]
+        },
+        {
+            "key": "field_3812e26687a90",
+            "label": "Browse By Topic Title 3",
+            "name": "browse_by_topic_title_3",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_5940129a25181",
+            "label": "Browse By Topic Items",
+            "name": "browse_by_topic_items_4",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_1d7ac1aaf164b",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_1d7ac1aaf164b",
+                    "label": "Item Question",
+                    "name": "question",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "The question, as the customer would ask it.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_5940129a25181"
+                },
+                {
+                    "key": "field_8b396c7cd4c27",
+                    "label": "Item Accordion Body",
+                    "name": "accordion_body",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "rows": 3,
+                    "new_lines": "",
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_5940129a25181"
+                }
+            ]
+        },
+        {
+            "key": "field_fbf61ae58d189",
+            "label": "Browse By Topic Title 4",
+            "name": "browse_by_topic_title_4",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_5a759152ca0be",
+            "label": "Browse By Topic Items",
+            "name": "browse_by_topic_items_5",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_6b77dbfa4a704",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_6b77dbfa4a704",
+                    "label": "Item Question",
+                    "name": "question",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "The question, as the customer would ask it.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_5a759152ca0be"
+                },
+                {
+                    "key": "field_fc15f30bd63c1",
+                    "label": "Item Accordion Body",
+                    "name": "accordion_body",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "rows": 3,
+                    "new_lines": "",
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_5a759152ca0be"
+                }
+            ]
+        },
+        {
+            "key": "field_9f49f93e563b7",
+            "label": "Browse By Topic Title 5",
+            "name": "browse_by_topic_title_5",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_1a7833c402bd7",
+            "label": "Browse By Topic Items",
+            "name": "browse_by_topic_items_6",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_6cecef1d9e296",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_6cecef1d9e296",
+                    "label": "Item Question",
+                    "name": "question",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "The question, as the customer would ask it.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_1a7833c402bd7"
+                },
+                {
+                    "key": "field_bff195f9a48be",
+                    "label": "Item Accordion Body",
+                    "name": "accordion_body",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "rows": 3,
+                    "new_lines": "",
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_1a7833c402bd7"
+                }
+            ]
+        },
+        {
+            "key": "field_a321932579de4",
+            "label": "Browse By Topic Title 6",
+            "name": "browse_by_topic_title_6",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_4faa35a67a8d6",
+            "label": "Browse By Topic Items",
+            "name": "browse_by_topic_items_7",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_503fc06e97e65",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_503fc06e97e65",
+                    "label": "Item Question",
+                    "name": "question",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "The question, as the customer would ask it.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_4faa35a67a8d6"
+                },
+                {
+                    "key": "field_914fa28f36d9a",
+                    "label": "Item Accordion Body",
+                    "name": "accordion_body",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "rows": 3,
+                    "new_lines": "",
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_4faa35a67a8d6"
+                }
+            ]
+        },
+        {
+            "key": "field_09f5c62e76e4e",
+            "label": "Browse By Topic Title 7",
+            "name": "browse_by_topic_title_7",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_ca29beca468c6",
+            "label": "Browse By Topic Items",
+            "name": "browse_by_topic_items_8",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_4b6434b52dfe6",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_4b6434b52dfe6",
+                    "label": "Item Question",
+                    "name": "question",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "The question, as the customer would ask it.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_ca29beca468c6"
+                },
+                {
+                    "key": "field_3b414e3eab61e",
+                    "label": "Item Accordion Body",
+                    "name": "accordion_body",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "rows": 3,
+                    "new_lines": "",
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_ca29beca468c6"
+                }
+            ]
+        },
+        {
+            "key": "field_6ceecb8796ae2",
+            "label": "Read More",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_8a888207b4dc4",
+            "label": "Show Read More Section",
+            "name": "show_read_more_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_dc978b6e6e190",
+            "label": "Read More Eyebrow",
+            "name": "read_more_eyebrow",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Small label shown above the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_41485b2a419c6",
+            "label": "Read More Title",
+            "name": "read_more_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_3c1642c064cdc",
+            "label": "Read More Items",
+            "name": "read_more_items",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_8171da98fac70",
+                    "label": "Item Link",
+                    "name": "link",
+                    "aria-label": "",
+                    "type": "link",
+                    "instructions": "Link text and URL. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "array",
+                    "parent_repeater": "field_3c1642c064cdc"
+                }
+            ]
+        },
+        {
+            "key": "field_f69cb004bcd62",
+            "label": "Still Have A Question Ask",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_92e41b74bc232",
+            "label": "Show Still Have A Question Ask Section",
+            "name": "show_still_have_question_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_33422e5be9df9",
+            "label": "Still Have A Question Ask Title",
+            "name": "still_have_question_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_7d911bfa15f1a",
+            "label": "Still Have A Question Ask Text",
+            "name": "still_have_question_text",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_add35df0efb8e",
+            "label": "Still Have A Question Ask Btns",
+            "name": "still_have_question_btns",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add btn",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_b9fad19a09f2c",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_b9fad19a09f2c",
+                    "label": "Btn Button Class",
+                    "name": "button_class",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Design value (class). Leave as it is unless you are changing the layout.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_add35df0efb8e"
+                },
+                {
+                    "key": "field_7bf6272802f8b",
+                    "label": "Btn Button",
+                    "name": "button",
+                    "aria-label": "",
+                    "type": "link",
+                    "instructions": "Button text and link. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "array",
+                    "parent_repeater": "field_add35df0efb8e"
+                },
+                {
+                    "key": "field_f51e4a1f3bb40",
+                    "label": "Btn Icon",
+                    "name": "icon",
+                    "aria-label": "",
+                    "type": "select",
+                    "instructions": "Icon from the site icon set.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "phone": "Phone",
+                        "mail": "Mail",
+                        "arrow-right": "Arrow Right",
+                        "arrow-up-right": "Arrow Up Right",
+                        "chevron-down": "Chevron Down",
+                        "chevron-left": "Chevron Left",
+                        "chevron-right": "Chevron Right",
+                        "menu": "Menu",
+                        "close": "Close",
+                        "user": "User",
+                        "users": "Users",
+                        "ticket": "Ticket",
+                        "plane": "Plane",
+                        "kaaba": "Kaaba",
+                        "mosque": "Mosque",
+                        "passport": "Passport",
+                        "bed": "Bed",
+                        "car": "Car",
+                        "globe": "Globe",
+                        "map": "Map",
+                        "mountain": "Mountain",
+                        "chat": "Chat",
+                        "send": "Send",
+                        "check": "Check",
+                        "calendar": "Calendar",
+                        "pin": "Pin",
+                        "clock": "Clock",
+                        "shield": "Shield",
+                        "file": "File",
+                        "info": "Info",
+                        "headset": "Headset",
+                        "login": "Login",
+                        "swap": "Swap",
+                        "star": "Star",
+                        "play": "Play",
+                        "quote": "Quote",
+                        "whatsapp": "Whatsapp",
+                        "facebook": "Facebook",
+                        "instagram": "Instagram",
+                        "youtube": "Youtube",
+                        "tiktok": "Tiktok"
+                    },
+                    "return_format": "value",
+                    "ui": 1,
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "ajax": 0,
+                    "default_value": false,
+                    "placeholder": "",
+                    "create_options": 0,
+                    "save_options": 0,
+                    "parent_repeater": "field_add35df0efb8e"
+                },
+                {
+                    "key": "field_eb2bea2de129f",
+                    "label": "Btn Svg Class",
+                    "name": "svg_class",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Design value (class). Leave as it is unless you are changing the layout.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_add35df0efb8e"
+                }
+            ]
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "page_template",
+                "operator": "==",
+                "value": "templates\/page-faq.php"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": [
+        "the_content",
+        "excerpt",
+        "discussion",
+        "comments",
+        "author",
+        "format",
+        "send-trackbacks"
+    ],
+    "active": true,
+    "description": "Content of the FAQ page, one tab per section.",
+    "show_in_rest": 0,
+    "display_title": "",
+    "enable_acf_abilities": true,
+    "ai_description": "",
+    "modified": 1798022911
+}

@@ -1,0 +1,324 @@
+/* Styles for the packages page group: Umrah and Hajj listings and package details. */
+
+.pk-two {
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+}
+
+.pk-two > div {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+@media (min-width: 900px) {
+  .pk-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* At a glance */
+.pk-glance {
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  align-items: start;
+}
+
+.pk-glance__text {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .pk-glance {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+
+.pk-facts {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.pk-facts > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  font-size: var(--fs-sm);
+}
+
+.pk-facts > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.pk-facts dt {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pk-facts dd {
+  margin: 0;
+  color: var(--text);
+}
+
+.pk-facts > div:last-child dd {
+  color: var(--gold-600);
+  font-weight: 700;
+}
+
+/* Nights split bar */
+.pk-split {
+  display: flex;
+  gap: 4px;
+  max-width: 420px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.pk-split span {
+  flex: var(--n) 1 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--navy-800);
+  color: var(--white);
+}
+
+.pk-split span + span {
+  background: var(--sky-100);
+  color: var(--navy-900);
+}
+
+.pk-split b {
+  font-size: var(--fs-base);
+  margin-right: 0.25rem;
+}
+
+/* Day by day timeline */
+.pk-days {
+  display: grid;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pk-day {
+  position: relative;
+  display: grid;
+  gap: 0.35rem 2rem;
+  padding: 1.1rem 0 1.1rem 1.75rem;
+  border-left: 2px solid var(--line);
+}
+
+.pk-day::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 1.45rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold-500);
+  box-shadow: 0 0 0 4px var(--bg-alt);
+}
+
+.pk-day__when {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-600);
+}
+
+.pk-day h3 {
+  font-size: var(--fs-lg);
+  margin-bottom: 0.3rem;
+}
+
+.pk-day p:not(.pk-day__when) {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  max-width: 68ch;
+}
+
+@media (min-width: 768px) {
+  .pk-day {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+
+  .pk-day__when {
+    padding-top: 0.2rem;
+  }
+}
+
+/* Included / not included */
+.pk-inc {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .pk-inc {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+
+.pk-inc__col {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.pk-inc__col h3 {
+  font-size: var(--fs-lg);
+}
+
+.pk-inc__col--out {
+  background: var(--bg-alt);
+}
+
+.pk-out {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.pk-out li {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.pk-out .icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.2rem;
+  color: var(--text-muted);
+}
+
+/* Price box */
+.pk-price {
+  padding: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+  border-radius: var(--radius-lg);
+  background: var(--navy-900);
+  color: rgb(255 255 255 / 0.82);
+}
+
+.pk-price h3 {
+  color: var(--white);
+  font-size: var(--fs-lg);
+}
+
+.pk-price .ticks .icon {
+  color: var(--gold-300);
+}
+
+.pk-price__label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+.pk-price__value {
+  font-family: var(--font-display, inherit);
+  font-size: var(--fs-2xl);
+  color: var(--white);
+  line-height: 1.1;
+}
+
+/* Hotel distance tiers */
+.pk-tiers {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .pk-tiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pk-tier {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--navy-700);
+}
+
+.pk-tier:nth-child(2) {
+  border-top-color: var(--sky-500);
+}
+
+.pk-tier:nth-child(3) {
+  border-top-color: var(--gold-500);
+}
+
+.pk-tier h3 {
+  font-size: var(--fs-lg);
+}
+
+.pk-tier p:not(.pk-tier__dist) {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.pk-tier__dist {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold-600);
+}
+
+/* Enquiry form */
+.pk-form {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.pk-form h2 {
+  font-size: var(--fs-2xl);
+}
+
+.pk-form__intro {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  margin-top: -0.5rem;
+}
+
+.pk-side__title {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--white);
+}
+
+.side-card--dark .ticks {
+  margin-top: 1rem;
+}
+
+.side-card--dark .ticks .icon {
+  color: var(--gold-300);
+}

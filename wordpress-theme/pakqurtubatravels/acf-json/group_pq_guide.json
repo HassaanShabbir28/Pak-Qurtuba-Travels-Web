@@ -1,0 +1,308 @@
+{
+    "key": "group_pq_guide",
+    "title": "Travel Guide Details",
+    "fields": [
+        {
+            "key": "field_e5be1a94ca51f",
+            "label": "Heading",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_2bab26b1c100a",
+            "label": "Guide Heading",
+            "name": "guide_heading",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Main heading (H1). Wrap words in &lt;em&gt; and &lt;\/em&gt; for the gold italic style. Leave empty to use the post title.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_eca49661db560",
+            "label": "Guide Author",
+            "name": "guide_author",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Shown as \"By ...\" under the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_cf8470cf75c6b",
+            "label": "Card",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_19303b74ffed9",
+            "label": "Guide Card Label",
+            "name": "guide_card_kicker",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Small line on guide cards, e.g. Umrah · 7 minute read.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_86a690a6efd36",
+            "label": "Guide Card Title",
+            "name": "guide_card_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Title on guide cards. Leave empty to use the post title.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_58afadc6efc23",
+            "label": "Sidebar",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_8b06744a26f00",
+            "label": "Guide Sidebar Title",
+            "name": "guide_side_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Title of the dark contact card next to the article.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_ff49eae53034f",
+            "label": "Guide Sidebar Text",
+            "name": "guide_side_text",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Text of the contact card.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_3cb45f9e83b88",
+            "label": "Guide Sidebar Button",
+            "name": "guide_side_button",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Button at the bottom of the contact card.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_f0014e883ca48",
+            "label": "Call to Action",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_fc6aed884eca3",
+            "label": "Guide Call to Action Title",
+            "name": "guide_cta_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading of the closing band. Wrap words in &lt;em&gt; and &lt;\/em&gt; for the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_8297b994ab945",
+            "label": "Guide Call to Action Text",
+            "name": "guide_cta_text",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text of the closing band.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_7beec6adc9be5",
+            "label": "Guide Call to Action WhatsApp Button",
+            "name": "guide_cta_button",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Green WhatsApp button. Use {whatsapp} as the URL.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_739fa3474e25b",
+            "label": "Guide Call to Action Button",
+            "name": "guide_cta_button_2",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Gold button.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "post"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": [],
+    "active": true,
+    "description": "Heading, cards, sidebar and closing call to action of a travel guide. The article itself is the post content.",
+    "show_in_rest": 0,
+    "display_title": "",
+    "enable_acf_abilities": true,
+    "ai_description": "",
+    "modified": 1798022890
+}

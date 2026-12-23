@@ -1,0 +1,258 @@
+{
+    "key": "group_pq_page_terms_and_conditions",
+    "title": "Page: Terms And Conditions",
+    "fields": [
+        {
+            "key": "field_b760481057580",
+            "label": "Hero",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_045aead61fedf",
+            "label": "Show Hero Section",
+            "name": "show_hero_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_be7a152b22e13",
+            "label": "Hero Image",
+            "name": "hero_image",
+            "aria-label": "",
+            "type": "image",
+            "instructions": "Image for this spot. Upload WebP, compressed. Alt text is taken from the Media Library.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "id",
+            "preview_size": "medium",
+            "library": "all",
+            "mime_types": "webp, jpg, jpeg, png, svg",
+            "min_width": 0,
+            "min_height": 0,
+            "min_size": 0,
+            "max_width": 0,
+            "max_height": 0,
+            "max_size": 0
+        },
+        {
+            "key": "field_fdb46b56b3915",
+            "label": "Hero Title",
+            "name": "hero_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_e7c98a4915247",
+            "label": "Hero Intro",
+            "name": "hero_intro",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Introduction paragraph shown under the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_12fb41d68042a",
+            "label": "Policy Content",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_1207847d127ea",
+            "label": "Show Policy Content Section",
+            "name": "show_policy_content_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_c94806c5dccb5",
+            "label": "Policy Content Content",
+            "name": "policy_content_content",
+            "aria-label": "",
+            "type": "wysiwyg",
+            "instructions": "Main content. Use the editor toolbar for headings, lists and links.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "tabs": "all",
+            "toolbar": "full",
+            "media_upload": 1,
+            "delay": 0,
+            "default_value": ""
+        },
+        {
+            "key": "field_cc494c2d44ecc",
+            "label": "Policy Content Toc Title",
+            "name": "policy_content_toc_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_2e0a198cb5760",
+            "label": "Policy Content Items",
+            "name": "policy_content_items",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_b59fc61bc59c5",
+                    "label": "Item",
+                    "name": "item",
+                    "aria-label": "",
+                    "type": "link",
+                    "instructions": "Text of this list item. Bold (&lt;strong&gt;) and links are allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "array",
+                    "parent_repeater": "field_2e0a198cb5760"
+                }
+            ]
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "page_template",
+                "operator": "==",
+                "value": "templates\/page-terms-and-conditions.php"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": [
+        "the_content",
+        "excerpt",
+        "discussion",
+        "comments",
+        "author",
+        "format",
+        "send-trackbacks"
+    ],
+    "active": true,
+    "description": "Content of the Terms And Conditions page, one tab per section.",
+    "show_in_rest": 0,
+    "display_title": "",
+    "enable_acf_abilities": true,
+    "ai_description": "",
+    "modified": 1798022916
+}

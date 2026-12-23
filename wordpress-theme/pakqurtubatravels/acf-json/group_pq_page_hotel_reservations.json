@@ -1,0 +1,1714 @@
+{
+    "key": "group_pq_page_hotel_reservations",
+    "title": "Page: Hotel Reservations",
+    "fields": [
+        {
+            "key": "field_2fab860a1ab83",
+            "label": "Hero",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_cd6db070bf729",
+            "label": "Show Hero Section",
+            "name": "show_hero_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_a5e63e993cce0",
+            "label": "Hero Image",
+            "name": "hero_image",
+            "aria-label": "",
+            "type": "image",
+            "instructions": "Image for this spot. Upload WebP, compressed. Alt text is taken from the Media Library.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "id",
+            "preview_size": "medium",
+            "library": "all",
+            "mime_types": "webp, jpg, jpeg, png, svg",
+            "min_width": 0,
+            "min_height": 0,
+            "min_size": 0,
+            "max_width": 0,
+            "max_height": 0,
+            "max_size": 0
+        },
+        {
+            "key": "field_3aa3eb2962ee8",
+            "label": "Hero Title",
+            "name": "hero_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_d918f30050f84",
+            "label": "Hero Intro",
+            "name": "hero_intro",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Introduction paragraph shown under the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_57b8590a21698",
+            "label": "Hero Button",
+            "name": "hero_button",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Button text and link. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_a1f410e46d9f5",
+            "label": "Hero Button 2",
+            "name": "hero_button_2",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Button text and link. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_59533b08bd1e3",
+            "label": "Makkah And Madinah",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_6ea9ab2f6f0fe",
+            "label": "Show Makkah And Madinah Section",
+            "name": "show_makkah_madinah_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_d98bdd9e536af",
+            "label": "Makkah And Madinah Eyebrow",
+            "name": "makkah_madinah_eyebrow",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Small label shown above the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_7d5c7d8f99cfa",
+            "label": "Makkah And Madinah Title",
+            "name": "makkah_madinah_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_0774dc43b9e9d",
+            "label": "Makkah And Madinah Intro",
+            "name": "makkah_madinah_intro",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Introduction paragraph shown under the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_32816fdc9e400",
+            "label": "Makkah And Madinah Tiers",
+            "name": "makkah_madinah_tiers",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add tier",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_ce55e4c2b051d",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_ce55e4c2b051d",
+                    "label": "Tier Tag",
+                    "name": "tag",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_32816fdc9e400"
+                },
+                {
+                    "key": "field_4578b881abcaa",
+                    "label": "Tier Heading",
+                    "name": "heading",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Heading for this item.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_32816fdc9e400"
+                },
+                {
+                    "key": "field_94eee7304a1c2",
+                    "label": "Tier Text",
+                    "name": "text",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "rows": 3,
+                    "new_lines": "",
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_32816fdc9e400"
+                }
+            ]
+        },
+        {
+            "key": "field_01367cde685c4",
+            "label": "Makkah And Madinah Image",
+            "name": "makkah_madinah_image",
+            "aria-label": "",
+            "type": "image",
+            "instructions": "Image for this spot. Upload WebP, compressed. Alt text is taken from the Media Library.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "id",
+            "preview_size": "medium",
+            "library": "all",
+            "mime_types": "webp, jpg, jpeg, png, svg",
+            "min_width": 0,
+            "min_height": 0,
+            "min_size": 0,
+            "max_width": 0,
+            "max_height": 0,
+            "max_size": 0
+        },
+        {
+            "key": "field_b86848e3e76a8",
+            "label": "Makkah And Madinah Heading",
+            "name": "makkah_madinah_heading",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading for this item.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_f9071b0517163",
+            "label": "Makkah And Madinah Text",
+            "name": "makkah_madinah_text",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_7054d87fc41a9",
+            "label": "Makkah And Madinah Items",
+            "name": "makkah_madinah_items",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_c6f5e82d3a500",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_c6f5e82d3a500",
+                    "label": "Item",
+                    "name": "item",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Text of this list item. Bold (&lt;strong&gt;) and links are allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_7054d87fc41a9"
+                }
+            ]
+        },
+        {
+            "key": "field_cec17edca63f2",
+            "label": "Makkah And Madinah Text 2",
+            "name": "makkah_madinah_text_2",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_e0c23355fb546",
+            "label": "Makkah And Madinah Link",
+            "name": "makkah_madinah_link",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Link text and URL. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_3286d2e9be3f8",
+            "label": "Beyond The Haram",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_0608256fbd7a6",
+            "label": "Show Beyond The Haram Section",
+            "name": "show_beyond_haram_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_bd0bbe9eb93dd",
+            "label": "Beyond The Haram Eyebrow",
+            "name": "beyond_haram_eyebrow",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Small label shown above the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_d069c1a7dd574",
+            "label": "Beyond The Haram Title",
+            "name": "beyond_haram_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_bf6159f9f6ab6",
+            "label": "Beyond The Haram Intro",
+            "name": "beyond_haram_intro",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Introduction paragraph shown under the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_dc13747daf130",
+            "label": "Beyond The Haram Cards",
+            "name": "beyond_haram_cards",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add card",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_8812044a1e33e",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_0e940b11be3d6",
+                    "label": "Card Image",
+                    "name": "image",
+                    "aria-label": "",
+                    "type": "image",
+                    "instructions": "Image for this spot. Upload WebP, compressed. Alt text is taken from the Media Library.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "id",
+                    "preview_size": "medium",
+                    "library": "all",
+                    "mime_types": "webp, jpg, jpeg, png, svg",
+                    "min_width": 0,
+                    "min_height": 0,
+                    "min_size": 0,
+                    "max_width": 0,
+                    "max_height": 0,
+                    "max_size": 0,
+                    "parent_repeater": "field_dc13747daf130"
+                },
+                {
+                    "key": "field_8812044a1e33e",
+                    "label": "Card Kicker",
+                    "name": "kicker",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_dc13747daf130"
+                },
+                {
+                    "key": "field_1bc75187a72d6",
+                    "label": "Card Title",
+                    "name": "title",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_dc13747daf130"
+                },
+                {
+                    "key": "field_021b95ed5f483",
+                    "label": "Card Text",
+                    "name": "text",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "rows": 3,
+                    "new_lines": "",
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_dc13747daf130"
+                }
+            ]
+        },
+        {
+            "key": "field_e676d0de12e92",
+            "label": "How It Works",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_9ab4fe27c420f",
+            "label": "Show How It Works Section",
+            "name": "show_works_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_ae8be8916ca81",
+            "label": "How It Works Eyebrow",
+            "name": "works_eyebrow",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Small label shown above the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_4aa6b2aeb4eb9",
+            "label": "How It Works Title",
+            "name": "works_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_0e0ddfe35d62b",
+            "label": "How It Works Items",
+            "name": "works_items",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_e44a399072cd8",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_e44a399072cd8",
+                    "label": "Item Heading",
+                    "name": "heading",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Heading for this item.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_0e0ddfe35d62b"
+                },
+                {
+                    "key": "field_7c0d6d8c08b5a",
+                    "label": "Item Text",
+                    "name": "text",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "rows": 3,
+                    "new_lines": "",
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_0e0ddfe35d62b"
+                }
+            ]
+        },
+        {
+            "key": "field_2170280f36915",
+            "label": "Special Requests",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_b03d752e11101",
+            "label": "Show Special Requests Section",
+            "name": "show_special_requests_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_43e4fc8b86a0a",
+            "label": "Special Requests Eyebrow",
+            "name": "special_requests_eyebrow",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Small label shown above the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_19419b8ee0b7d",
+            "label": "Special Requests Title",
+            "name": "special_requests_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_23e8a4ee6d158",
+            "label": "Special Requests Features",
+            "name": "special_requests_features",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add feature",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_f6c1f37c5c1a6",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_cef7fab9a4b95",
+                    "label": "Feature Icon",
+                    "name": "icon",
+                    "aria-label": "",
+                    "type": "select",
+                    "instructions": "Icon from the site icon set.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "phone": "Phone",
+                        "mail": "Mail",
+                        "arrow-right": "Arrow Right",
+                        "arrow-up-right": "Arrow Up Right",
+                        "chevron-down": "Chevron Down",
+                        "chevron-left": "Chevron Left",
+                        "chevron-right": "Chevron Right",
+                        "menu": "Menu",
+                        "close": "Close",
+                        "user": "User",
+                        "users": "Users",
+                        "ticket": "Ticket",
+                        "plane": "Plane",
+                        "kaaba": "Kaaba",
+                        "mosque": "Mosque",
+                        "passport": "Passport",
+                        "bed": "Bed",
+                        "car": "Car",
+                        "globe": "Globe",
+                        "map": "Map",
+                        "mountain": "Mountain",
+                        "chat": "Chat",
+                        "send": "Send",
+                        "check": "Check",
+                        "calendar": "Calendar",
+                        "pin": "Pin",
+                        "clock": "Clock",
+                        "shield": "Shield",
+                        "file": "File",
+                        "info": "Info",
+                        "headset": "Headset",
+                        "login": "Login",
+                        "swap": "Swap",
+                        "star": "Star",
+                        "play": "Play",
+                        "quote": "Quote",
+                        "whatsapp": "Whatsapp",
+                        "facebook": "Facebook",
+                        "instagram": "Instagram",
+                        "youtube": "Youtube",
+                        "tiktok": "Tiktok"
+                    },
+                    "return_format": "value",
+                    "ui": 1,
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "ajax": 0,
+                    "default_value": false,
+                    "placeholder": "",
+                    "create_options": 0,
+                    "save_options": 0,
+                    "parent_repeater": "field_23e8a4ee6d158"
+                },
+                {
+                    "key": "field_f6c1f37c5c1a6",
+                    "label": "Feature Heading",
+                    "name": "heading",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Heading for this item.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_23e8a4ee6d158"
+                },
+                {
+                    "key": "field_46b807175a13c",
+                    "label": "Feature Text",
+                    "name": "text",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "rows": 3,
+                    "new_lines": "",
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_23e8a4ee6d158"
+                }
+            ]
+        },
+        {
+            "key": "field_fea74020fd705",
+            "label": "Special Requests Note",
+            "name": "special_requests_note",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Short note text.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_f9757c3e75246",
+            "label": "Questions",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_3a14109d679bc",
+            "label": "Show Questions Section",
+            "name": "show_questions_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_23719742e41d5",
+            "label": "Questions Eyebrow",
+            "name": "questions_eyebrow",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Small label shown above the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_7c8275e425096",
+            "label": "Questions Title",
+            "name": "questions_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_bb26305ab8374",
+            "label": "Questions Intro",
+            "name": "questions_intro",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Introduction paragraph shown under the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_cb7627fe7c021",
+            "label": "Questions Button",
+            "name": "questions_button",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Button text and link. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_d5ea8e892754b",
+            "label": "Questions Link",
+            "name": "questions_link",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Link text and URL. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_e7f37df37ebaa",
+            "label": "Questions Question",
+            "name": "questions_question",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "The question, as the customer would ask it.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_fd196b6158179",
+            "label": "Questions Accordion Body",
+            "name": "questions_accordion_body",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_8decf116b3b7b",
+            "label": "Questions Question 2",
+            "name": "questions_question_2",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "The question, as the customer would ask it.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_0db89e099123a",
+            "label": "Questions Accordion Body 2",
+            "name": "questions_accordion_body_2",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_55caef9dc3c16",
+            "label": "Questions Question 3",
+            "name": "questions_question_3",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "The question, as the customer would ask it.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_b8ffafc88d22f",
+            "label": "Questions Accordion Body 3",
+            "name": "questions_accordion_body_3",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_ea84271b58f60",
+            "label": "Questions Question 4",
+            "name": "questions_question_4",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "The question, as the customer would ask it.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_c638a9ef624b6",
+            "label": "Questions Accordion Body 4",
+            "name": "questions_accordion_body_4",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_325e573b79b46",
+            "label": "Questions Question 5",
+            "name": "questions_question_5",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "The question, as the customer would ask it.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_fe635f36c776e",
+            "label": "Questions Accordion Body 5",
+            "name": "questions_accordion_body_5",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_3658e85406152",
+            "label": "Questions Question 6",
+            "name": "questions_question_6",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "The question, as the customer would ask it.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_4775f0b8c59fd",
+            "label": "Questions Accordion Body 6",
+            "name": "questions_accordion_body_6",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Paragraph text. Basic HTML such as &lt;strong&gt;, &lt;em&gt; and links is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_06a1ada2b8f5e",
+            "label": "Hotel Enquiry",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_c03319423ea58",
+            "label": "Show Hotel Enquiry Section",
+            "name": "show_hotel_enquiry_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_cc2ee47f2803d",
+            "label": "Hotel Enquiry Eyebrow",
+            "name": "hotel_enquiry_eyebrow",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Small label shown above the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_4b15afe3f394c",
+            "label": "Hotel Enquiry Title",
+            "name": "hotel_enquiry_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_4a6d3d814b932",
+            "label": "Hotel Enquiry Intro",
+            "name": "hotel_enquiry_intro",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Introduction paragraph shown under the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_d8409a55301e9",
+            "label": "Hotel Enquiry Form Subject",
+            "name": "hotel_enquiry_form_subject",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Subject of the WhatsApp message and email for this form.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_fc222b47c5a36",
+            "label": "Hotel Enquiry Form",
+            "name": "hotel_enquiry_form",
+            "aria-label": "",
+            "type": "post_object",
+            "instructions": "Contact Form 7 form shown here. Every submission is saved under Leads in the dashboard.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "post_type": [
+                "wpcf7_contact_form"
+            ],
+            "return_format": "id",
+            "allow_null": 0,
+            "multiple": 0,
+            "ui": 1,
+            "taxonomy": "",
+            "bidirectional": 0,
+            "bidirectional_target": []
+        },
+        {
+            "key": "field_64789ec23735a",
+            "label": "Hotel Enquiry Heading",
+            "name": "hotel_enquiry_heading",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading for this item.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_b8a091fa4afa2",
+            "label": "Hotel Enquiry Text",
+            "name": "hotel_enquiry_text",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_4e3b2cf74f710",
+            "label": "Hotel Enquiry Link",
+            "name": "hotel_enquiry_link",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Link text and URL. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_578334b665b3d",
+            "label": "Hotel Enquiry Link 2",
+            "name": "hotel_enquiry_link_2",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Link text and URL. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_d80f8abb519fd",
+            "label": "Hotel Enquiry Text 2",
+            "name": "hotel_enquiry_text_2",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_db27db411fe7a",
+            "label": "Hotel Enquiry Text 3",
+            "name": "hotel_enquiry_text_3",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "page_template",
+                "operator": "==",
+                "value": "templates\/page-hotel-reservations.php"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": [
+        "the_content",
+        "excerpt",
+        "discussion",
+        "comments",
+        "author",
+        "format",
+        "send-trackbacks"
+    ],
+    "active": true,
+    "description": "Content of the Hotel Reservations page, one tab per section.",
+    "show_in_rest": 0,
+    "display_title": "",
+    "enable_acf_abilities": true,
+    "ai_description": "",
+    "modified": 1798022915
+}

@@ -1,0 +1,68 @@
+{
+    "key": "group_pq_package_card",
+    "title": "Package Card",
+    "fields": [
+        {
+            "key": "field_a897f5dff88ed",
+            "label": "Package Card Label",
+            "name": "package_card_kicker",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Small line above the package name on listing cards, e.g. 15 nights · Economy.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_2b09e9f3d4db7",
+            "label": "Package Card Text",
+            "name": "package_card_text",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Short description on the listing card.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "package"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "side",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": [],
+    "active": true,
+    "description": "Card shown on the Umrah or Hajj packages page. The card image is the Featured Image.",
+    "show_in_rest": 0,
+    "display_title": "",
+    "enable_acf_abilities": true,
+    "ai_description": "",
+    "modified": 1798022909
+}

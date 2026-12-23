@@ -1,0 +1,824 @@
+{
+    "key": "group_pq_page_gallery",
+    "title": "Page: Gallery",
+    "fields": [
+        {
+            "key": "field_816cd9bd203c4",
+            "label": "Hero",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_4249aa44bf6ef",
+            "label": "Show Hero Section",
+            "name": "show_hero_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_03cd6c0067acc",
+            "label": "Hero Image",
+            "name": "hero_image",
+            "aria-label": "",
+            "type": "image",
+            "instructions": "Image for this spot. Upload WebP, compressed. Alt text is taken from the Media Library.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "id",
+            "preview_size": "medium",
+            "library": "all",
+            "mime_types": "webp, jpg, jpeg, png, svg",
+            "min_width": 0,
+            "min_height": 0,
+            "min_size": 0,
+            "max_width": 0,
+            "max_height": 0,
+            "max_size": 0
+        },
+        {
+            "key": "field_67203255f454c",
+            "label": "Hero Title",
+            "name": "hero_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_4d6b101b77510",
+            "label": "Hero Intro",
+            "name": "hero_intro",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Introduction paragraph shown under the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_54f40ecdf0a86",
+            "label": "Hero Button",
+            "name": "hero_button",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Button text and link. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_69c52addc8ca8",
+            "label": "Photos",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_c89eba34f0af4",
+            "label": "Show Photos Section",
+            "name": "show_photos_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_9ec77f2808f68",
+            "label": "Photos Eyebrow",
+            "name": "photos_eyebrow",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Small label shown above the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_1953899f8d121",
+            "label": "Photos Title",
+            "name": "photos_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_8fba3bfe1130c",
+            "label": "Photos Intro",
+            "name": "photos_intro",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Introduction paragraph shown under the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_d0204b2e83567",
+            "label": "Photos Legend",
+            "name": "photos_legend",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_e0d4b395f6f05",
+            "label": "Photos Text",
+            "name": "photos_text",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_7dce570d8068b",
+            "label": "Photos Text 2",
+            "name": "photos_text_2",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_5bc5c5d8c99d8",
+            "label": "Photos Text 3",
+            "name": "photos_text_3",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_d6b3df42ad365",
+            "label": "Photos Text 4",
+            "name": "photos_text_4",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_e169764c5714e",
+            "label": "Photos Text 5",
+            "name": "photos_text_5",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_559c59fb19a6c",
+            "label": "Photos Items",
+            "name": "photos_items",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_8ef1c514bf649",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_8ef1c514bf649",
+                    "label": "Item Gal Item Class",
+                    "name": "gal_item_class",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Design value (class). Leave as it is unless you are changing the layout.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_559c59fb19a6c"
+                },
+                {
+                    "key": "field_55c9770aef847",
+                    "label": "Item Gal Item Cat",
+                    "name": "gal_item_cat",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Design value (data-cat). Leave as it is unless you are changing the layout.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_559c59fb19a6c"
+                },
+                {
+                    "key": "field_957cc22d3296a",
+                    "label": "Item Image",
+                    "name": "image",
+                    "aria-label": "",
+                    "type": "image",
+                    "instructions": "Image for this spot. Upload WebP, compressed. Alt text is taken from the Media Library.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "id",
+                    "preview_size": "medium",
+                    "library": "all",
+                    "mime_types": "webp, jpg, jpeg, png, svg",
+                    "min_width": 0,
+                    "min_height": 0,
+                    "min_size": 0,
+                    "max_width": 0,
+                    "max_height": 0,
+                    "max_size": 0,
+                    "parent_repeater": "field_559c59fb19a6c"
+                },
+                {
+                    "key": "field_4b7e9c86a6f1a",
+                    "label": "Item Image Sizes",
+                    "name": "image_sizes",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Image sizes setting. Leave as it is.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_559c59fb19a6c"
+                },
+                {
+                    "key": "field_082eb6b49b9a7",
+                    "label": "Item Caption",
+                    "name": "caption",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Caption text.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_559c59fb19a6c"
+                }
+            ]
+        },
+        {
+            "key": "field_0e55218a3922a",
+            "label": "Videos",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_2c7ccfa0a9cd2",
+            "label": "Show Videos Section",
+            "name": "show_videos_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_e7dc0096d4b60",
+            "label": "Videos Eyebrow",
+            "name": "videos_eyebrow",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Small label shown above the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_7da17d128619c",
+            "label": "Videos Title",
+            "name": "videos_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_9d07d6d675d84",
+            "label": "Videos Intro",
+            "name": "videos_intro",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Introduction paragraph shown under the heading.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_f96eeebc49fae",
+            "label": "Videos Items",
+            "name": "videos_items",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Add, remove or drag rows to reorder.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add item",
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_459283c79d22b",
+            "pagination": 0,
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_ffdaeb950c983",
+                    "label": "Item Link",
+                    "name": "link",
+                    "aria-label": "",
+                    "type": "link",
+                    "instructions": "Where this card links to. Only the URL and \"open in new tab\" are used.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "array",
+                    "parent_repeater": "field_f96eeebc49fae"
+                },
+                {
+                    "key": "field_f3b817e7e5bb8",
+                    "label": "Item Image",
+                    "name": "image",
+                    "aria-label": "",
+                    "type": "image",
+                    "instructions": "Image for this spot. Upload WebP, compressed. Alt text is taken from the Media Library.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "id",
+                    "preview_size": "medium",
+                    "library": "all",
+                    "mime_types": "webp, jpg, jpeg, png, svg",
+                    "min_width": 0,
+                    "min_height": 0,
+                    "min_size": 0,
+                    "max_width": 0,
+                    "max_height": 0,
+                    "max_size": 0,
+                    "parent_repeater": "field_f96eeebc49fae"
+                },
+                {
+                    "key": "field_459283c79d22b",
+                    "label": "Item Kicker",
+                    "name": "kicker",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_f96eeebc49fae"
+                },
+                {
+                    "key": "field_30b49077ff5d0",
+                    "label": "Item Video Title",
+                    "name": "video_title",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+                    "required": 0,
+                    "conditional_logic": false,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "maxlength": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_f96eeebc49fae"
+                }
+            ]
+        },
+        {
+            "key": "field_ddda13e064cb9",
+            "label": "Seen Somewhere You Would Like",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_b441a620ce0c5",
+            "label": "Show Seen Somewhere You Would Like Section",
+            "name": "show_seen_somewhere_would_section",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Turn off to hide this whole section on the page.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "ui": 1,
+            "ui_on_text": "Show",
+            "ui_off_text": "Hide"
+        },
+        {
+            "key": "field_16a2976d6c872",
+            "label": "Seen Somewhere You Would Like Title",
+            "name": "seen_somewhere_would_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Heading text. Wrap words in &lt;em&gt; and &lt;\/em&gt; to show them in the gold italic style.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_1c591a3c86ea2",
+            "label": "Seen Somewhere You Would Like Text",
+            "name": "seen_somewhere_would_text",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text shown on the page. Basic HTML such as &lt;strong&gt; and &lt;em&gt; is allowed.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_6eff4b86e04a1",
+            "label": "Seen Somewhere You Would Like Button",
+            "name": "seen_somewhere_would_button",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Button text and link. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_718d4aef8c0e9",
+            "label": "Seen Somewhere You Would Like Button 2",
+            "name": "seen_somewhere_would_button_2",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Button text and link. Use {whatsapp}, {phone} or {email} as the URL to use the details from Theme Options.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "page_template",
+                "operator": "==",
+                "value": "templates\/page-gallery.php"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": [
+        "the_content",
+        "excerpt",
+        "discussion",
+        "comments",
+        "author",
+        "format",
+        "send-trackbacks"
+    ],
+    "active": true,
+    "description": "Content of the Gallery page, one tab per section.",
+    "show_in_rest": 0,
+    "display_title": "",
+    "enable_acf_abilities": true,
+    "ai_description": "",
+    "modified": 1798022912
+}

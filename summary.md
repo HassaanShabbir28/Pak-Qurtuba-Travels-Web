@@ -137,3 +137,50 @@ Last updated: 23 December 2026
   - form behaviour
   - custom post types
   - Git for the theme
+
+### Session 2, continued (23 December 2026): WordPress conversion built
+**Read this section first if you are resuming on a new device or in a new Claude chat.**
+
+**Where things are**
+- Theme: `wordpress-theme/pakqurtubatravels/`. It is linked into local WordPress at `E:\xampp\htdocs\pakqurtubatravels\wp-content\themes\pakqurtubatravels` with a Windows junction (`mklink /J`).
+- Local site: http://localhost/pakqurtubatravels/ (XAMPP, PHP 8.3, database `pakqurtubatravels`).
+- Plugins: ACF Pro, Classic Editor, Contact Form 7, SVG Support, Yoast SEO.
+
+**Rebuild steps** (run from `wordpress-theme/`)
+1. `node tools/media.mjs` creates the WebP images and `screenshot.png`.
+2. `node tools/convert.mjs` reads the static pages and writes `templates/`, `template-parts/sections/`, `acf-json/` and `tools/data/pages.json`.
+3. `E:/xampp/php/php.exe tools/seed.php "E:/xampp/htdocs/pakqurtubatravels"` uploads the media and creates the forms, ACF groups, pages, packages, reviews, posts, Theme Options, menus and Yoast meta. It is safe to run again.
+
+**Decisions approved by the owner**
+- Yoast SEO
+- Custom post types: Packages (grouped by Package Type, Umrah and Hajj), Reviews, Leads
+- Blog uses the default Posts
+- `.html` removed from URLs, slugs unchanged; old `.html` links 301 to the new URLs
+- ACF tabs placed at the top. Every section has its own tab, a show/hide toggle and field descriptions.
+- Identical forms are shared instead of one form per page:
+  - the 5 package enquiry forms became 2 (Umrah Package Enquiry, Hajj Package Enquiry)
+  - the service pages keep separate forms because their fields differ
+- Test email for forms: mhshabbir19@gmail.com
+- Theme lives in this repo, separate from `static-frontend/`, which stays untouched
+
+**What was built**
+- Theme Options tabs: Header, Footer, Contact Details, Social Links, Floating Buttons and Chat, Bookings Popup, 404 Page.
+- Menus are managed in Appearance > Menus.
+- Forms: Contact Form 7 with the exact static markup. CF7 adds no `<p>` or `<div>` tags.
+  - `assets/wp/cf7-bridge.js` sends each submission to CF7 after the design's own JS handles it.
+  - CF7 sends the email and saves a copy under the **Leads** sidebar menu.
+- Leads dashboard: each entry stores all details, the form name, the page and the time. A repeat submission becomes a new entry. Leads can be filtered by form and exported to CSV.
+
+**Checks**
+- `<main>` markup was compared with the static build on all 26 pages.
+  - Text, structure and punctuation match.
+  - The only differences are the order of attributes inside a tag, which has no effect.
+- Header and footer differences are intentional: the footer column titles and the popup title are `<p>` instead of `<h2>`, as the SEO rule requires. They look the same.
+
+**Next**
+1. Run a browser check for JS errors and layout at every width.
+2. Submit a test form and confirm the entry appears under Leads.
+3. Owner reviews the site in the WordPress dashboard.
+4. After approval: live server, then Phase 2.
+
+**Chat history:** the Claude Code chat for this session is saved locally at `C:\Users\CP\.claude\projects\e--pak-qurtuba-all-data\` (`.jsonl` files). On the same PC, run `claude --resume` to reopen it. On a new device, open this repo and ask Claude to read `claude.md` and `summary.md`.

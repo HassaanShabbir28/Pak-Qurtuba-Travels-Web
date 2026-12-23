@@ -1,0 +1,151 @@
+{
+    "key": "group_pq_review",
+    "title": "Review Details",
+    "fields": [
+        {
+            "key": "field_ed7b263c24588",
+            "label": "Review Text",
+            "name": "review_text",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "What the customer said, exactly as they wrote it.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "rows": 3,
+            "new_lines": "",
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_d38bad85dbf56",
+            "label": "Review Service",
+            "name": "review_service",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Service the customer used, e.g. Umrah package. Shown as \"Umrah package customer\".",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_6d34226043882",
+            "label": "Review Service Link",
+            "name": "review_service_link",
+            "aria-label": "",
+            "type": "link",
+            "instructions": "Page of that service (used on the Customer Reviews page).",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_bc77997495167",
+            "label": "Review Icon",
+            "name": "review_icon",
+            "aria-label": "",
+            "type": "select",
+            "instructions": "Icon shown with the review on the homepage.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "choices": {
+                "phone": "Phone",
+                "mail": "Mail",
+                "arrow-right": "Arrow Right",
+                "arrow-up-right": "Arrow Up Right",
+                "chevron-down": "Chevron Down",
+                "chevron-left": "Chevron Left",
+                "chevron-right": "Chevron Right",
+                "menu": "Menu",
+                "close": "Close",
+                "user": "User",
+                "users": "Users",
+                "ticket": "Ticket",
+                "plane": "Plane",
+                "kaaba": "Kaaba",
+                "mosque": "Mosque",
+                "passport": "Passport",
+                "bed": "Bed",
+                "car": "Car",
+                "globe": "Globe",
+                "map": "Map",
+                "mountain": "Mountain",
+                "chat": "Chat",
+                "send": "Send",
+                "check": "Check",
+                "calendar": "Calendar",
+                "pin": "Pin",
+                "clock": "Clock",
+                "shield": "Shield",
+                "file": "File",
+                "info": "Info",
+                "headset": "Headset",
+                "login": "Login",
+                "swap": "Swap",
+                "star": "Star",
+                "play": "Play",
+                "quote": "Quote",
+                "whatsapp": "Whatsapp",
+                "facebook": "Facebook",
+                "instagram": "Instagram",
+                "youtube": "Youtube",
+                "tiktok": "Tiktok"
+            },
+            "return_format": "value",
+            "ui": 1,
+            "allow_null": 1,
+            "multiple": 0,
+            "ajax": 0,
+            "default_value": false,
+            "placeholder": "",
+            "create_options": 0,
+            "save_options": 0
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "review"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": [],
+    "active": true,
+    "description": "Customer review. Only add genuine reviews.",
+    "show_in_rest": 0,
+    "display_title": "",
+    "enable_acf_abilities": true,
+    "ai_description": "",
+    "modified": 1798022919
+}

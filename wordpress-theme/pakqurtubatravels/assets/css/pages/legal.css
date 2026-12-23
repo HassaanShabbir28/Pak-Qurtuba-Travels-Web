@@ -1,0 +1,35 @@
+/* Styles for the legal page group. */
+
+.legal__body h2 {
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+
+.legal-toc {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+}
+
+.legal-toc__title {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.legal-toc ol {
+  display: grid;
+  gap: 0.1rem;
+  list-style: decimal;
+  padding-left: 1.4rem;
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 1023px) {
+  .legal .layout-aside__side {
+    order: -1;
+  }
+}

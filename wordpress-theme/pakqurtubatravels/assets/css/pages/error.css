@@ -1,0 +1,62 @@
+.error-page {
+  padding-block: clamp(4rem, 3rem + 6vw, 8rem);
+  text-align: center;
+}
+
+.error-page__inner {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  max-width: 720px;
+}
+
+.error-page__art {
+  position: relative;
+  width: 240px;
+  color: var(--gold-500);
+  margin-bottom: 1rem;
+}
+
+.error-page__plane {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  color: var(--navy-700);
+  offset-path: path('M10 100 C 70 10, 170 10, 230 100');
+  offset-rotate: auto 45deg;
+  animation: fly 4s var(--ease-in-out) infinite alternate;
+  top: 0;
+  left: 0;
+}
+
+@keyframes fly {
+  from {
+    offset-distance: 8%;
+  }
+
+  to {
+    offset-distance: 92%;
+  }
+}
+
+.error-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.error-page__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.5rem;
+  font-size: var(--fs-sm);
+}
+
+.error-page__links a {
+  color: var(--link);
+  font-weight: 600;
+}

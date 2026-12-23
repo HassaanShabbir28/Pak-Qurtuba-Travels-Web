@@ -1,0 +1,142 @@
+/**
+ * Form validation and submission (forms send the enquiry to the team on WhatsApp).
+ *
+ * During the design phase no data leaves the browser. When the backend is
+ * approved, replace `submitHandler` with a real request (the form data is
+ * already collected) and keep the same UI states.
+ */
+(function (PQ) {
+  'use strict';
+
+  const { wait } = PQ.dom;
+
+  const PHONE = /^[+0-9 ()-]{7,20}$/;
+
+  function fieldValid(input) {
+    if (input.disabled || input.closest('fieldset:disabled')) return true;
+    const value = input.value.trim();
+    if (input.type === 'checkbox') return !input.required || input.checked;
+    if (input.required && !value) return false;
+    if (value && input.dataset.validate === 'phone' && !PHONE.test(value)) return false;
+    if (value && input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return false;
+    if (value && input.minLength > 0 && value.length < input.minLength) return false;
+    return true;
+  }
+
+  function showError(input, invalid) {
+    const field = input.closest('.field');
+    input.setAttribute('aria-invalid', String(invalid));
+    if (field) {
+      field.classList.toggle('has-error', invalid);
+      const msg = field.querySelector('.field__error');
+      if (msg) {
+        if (!msg.id) msg.id = `err-${Math.random().toString(36).slice(2, 8)}`;
+        if (invalid) input.setAttribute('aria-describedby', msg.id);
+        else input.removeAttribute('aria-describedby');
+      }
+    } else if (input.type === 'checkbox') {
+      input.closest('form')?.querySelector('[data-consent-error]')?.classList.toggle('is-shown', invalid);
+    }
+  }
+
+  /** Validates the inputs inside `scope`. Focuses the first invalid one. */
+  function validate(scope) {
+    const inputs = [...scope.querySelectorAll('input, select, textarea')];
+    let first = null;
+    for (const input of inputs) {
+      const invalid = !fieldValid(input);
+      showError(input, invalid);
+      if (invalid && !first) first = input;
+    }
+    first?.focus();
+    return !first;
+  }
+
+  /** Re-validate a field as the user corrects it. */
+  function liveValidate(form) {
+    form.addEventListener('input', (e) => {
+      const input = e.target;
+      if (input.getAttribute('aria-invalid') === 'true') showError(input, !fieldValid(input));
+    });
+    form.addEventListener('change', (e) => {
+      const input = e.target;
+      if (input.getAttribute('aria-invalid') === 'true') showError(input, !fieldValid(input));
+    });
+  }
+
+  /** Shows a message inside the form's .form-status element. */
+  function showStatus(form, message, type = 'success') {
+    const status = form.querySelector('.form-status');
+    if (!status) return;
+    status.className = `form-status form-status--${type} is-shown`;
+    status.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-${type === 'error' ? 'info' : 'check'}"/></svg><span></span>`;
+    status.querySelector('span').textContent = message;
+  }
+
+  /** Readable "Label: value" lines from a form, for the WhatsApp message. */
+  function formLines(form) {
+    const lines = [];
+    for (const el of form.elements) {
+      if (!el.name || el.disabled || el.type === 'password' || el.type === 'hidden' || el.type === 'submit') continue;
+      if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) continue;
+      if (el.closest('[hidden]')) continue;
+      const v = el.tagName === 'SELECT' ? el.options[el.selectedIndex]?.text : el.value;
+      if (!v || !String(v).trim()) continue;
+      let label = el.id && form.querySelector(`label[for="${el.id}"]`)?.textContent;
+      if (!label || el.type === 'radio') label = el.closest('fieldset, [role="radiogroup"]')?.getAttribute('aria-label') || el.closest('fieldset')?.querySelector('legend')?.textContent || label || el.name;
+      lines.push(`${label.trim().replace(/\s+/g, ' ')}: ${String(v).trim()}`);
+    }
+    return lines;
+  }
+
+  /**
+   * Sends the enquiry to the team on WhatsApp (opens WhatsApp with the message filled in).
+   * When the CRM is connected, post the same data to it here.
+   */
+  function sendToWhatsApp(form, heading) {
+    const base = document.body.dataset.whatsapp || 'https://wa.me/';
+    const text = [heading || form.dataset.subject || 'New enquiry from the website', '', ...formLines(form)].join('\n');
+    window.open(`${base}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  }
+
+  /** True when the customer chose to be phoned (a "contact" choice such as "Phone call"). */
+  function wantsCall(form) {
+    const choice = form.querySelector('[name="contact"]:checked, select[name="contact"]');
+    return !!choice && /phone|call/i.test(choice.value);
+  }
+
+  /**
+   * Sends the enquiry the way the customer asked: a phone call starts a call to the office,
+   * anything else opens WhatsApp with the details filled in. Returns the message to show.
+   */
+  function deliver(form, heading, whatsappMessage) {
+    if (wantsCall(form)) {
+      const tel = document.body.dataset.phone;
+      if (tel) window.location.href = tel;
+      return `Calling our team now. If the call does not start, please dial ${document.body.dataset.phoneDisplay || 'our office'}.`;
+    }
+    sendToWhatsApp(form, heading);
+    return whatsappMessage;
+  }
+
+  function initDemoForm(form) {
+    if (form.dataset.formReady) return;
+    form.dataset.formReady = '1';
+    liveValidate(form);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validate(form)) return;
+      try {
+        showStatus(form, deliver(form, null, 'Thank you. WhatsApp has opened with your details. Press send and our team will reply during office hours.'));
+      } catch {
+        showStatus(form, 'Something went wrong. Please call or WhatsApp us instead.', 'error');
+      }
+    });
+  }
+
+  function initDemoForms(root = document) {
+    root.querySelectorAll('[data-demo-form]').forEach(initDemoForm);
+  }
+
+  PQ.forms = { validate, liveValidate, showStatus, sendToWhatsApp, deliver, initDemoForm, initDemoForms };
+})(window.PQ);

@@ -1,0 +1,113 @@
+/* Styles for the travel page group: hotels, transport, holidays. */
+
+/* Distance tiers (hotels) */
+.tiers {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-7);
+}
+@media (min-width: 768px) {
+  .tiers { grid-template-columns: repeat(3, 1fr); }
+}
+.tier {
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  border-top: 3px solid var(--accent);
+}
+.tier__tag {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--gold-600);
+  font-weight: 600;
+  margin: 0 0 var(--space-2);
+}
+.tier h3 { margin: 0 0 var(--space-2); font-size: var(--fs-lg); }
+.tier p { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+.split__body h3 { margin-top: var(--space-4); }
+
+/* Ziyarat columns (transport) */
+.ziyarat {
+  display: grid;
+  gap: var(--space-5);
+}
+@media (min-width: 768px) {
+  .ziyarat { grid-template-columns: 1fr 1fr; }
+}
+.ziyarat__col {
+  padding: var(--space-5);
+  border-radius: var(--radius);
+  background: var(--bg-alt);
+}
+.ziyarat__col h3 { margin: 0 0 var(--space-3); }
+
+/* Destination mosaic (holidays) */
+.dest-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 768px) {
+  .dest-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .dest-grid { grid-template-columns: repeat(3, 1fr); }
+  .dest--wide { grid-column: span 2; }
+}
+.dest {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  aspect-ratio: 4 / 3;
+  background: var(--navy-900);
+  color: var(--white);
+}
+.dest--wide { aspect-ratio: auto; min-height: 100%; }
+.dest picture,
+.dest img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.dest:hover img { transform: scale(1.04); }
+.dest::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / .75), rgb(0 0 0 / 0) 60%);
+}
+.dest__body {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  padding: var(--space-5);
+}
+.dest__kicker {
+  margin: 0;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--gold-300);
+}
+.dest h3 { margin: var(--space-1) 0; color: var(--white); font-size: var(--fs-xl); }
+.dest p { margin: 0; font-size: var(--fs-sm); color: rgb(255 255 255 / .85); }
+@media (max-width: 767px) {
+  .dest--wide { aspect-ratio: 4 / 3; }
+}
+
+/* Best seasons list */
+.seasons {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.seasons dt { font-weight: 600; }
+.seasons dd { margin: 0; color: var(--text-muted); }
+
+.travel-form { margin-top: var(--space-4); }
