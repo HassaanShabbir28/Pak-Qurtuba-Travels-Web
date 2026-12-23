@@ -1,42 +1,50 @@
 {
-  "_comment": "Single source for business details. PLACEHOLDER values must be replaced with real company details before launch.",
+  "_comment": "Single source for business details. Every page reads contact details from here.",
   "name": "Pak Qurtuba Travels",
   "shortName": "Pak Qurtuba",
   "founded": 2002,
   "url": "https://pak-qurtuba-travels-web.vercel.app",
   "locale": "en",
   "phone": {
-    "display": "+92 300 0000000",
-    "href": "tel:+923000000000",
-    "placeholder": true
+    "display": "0370 1449631",
+    "href": "tel:+923701449631"
   },
   "whatsapp": {
-    "display": "+92 300 0000000",
-    "href": "https://wa.me/923000000000",
-    "placeholder": true
+    "display": "0370 1449631",
+    "href": "https://wa.me/923701449631"
   },
   "email": {
-    "display": "info@example.com",
-    "href": "mailto:info@example.com",
-    "placeholder": true
+    "display": "mhshabbir19@gmail.com",
+    "href": "mailto:mhshabbir19@gmail.com"
   },
   "hours": "Monday to Saturday, 10:00 to 19:00 (PKT)",
   "address": {
-    "line1": "Office address to be confirmed",
-    "city": "Pakistan",
-    "placeholder": true
+    "line1": "89 Tulip Commercial Plaza, Near 3rd Round About, Park View City",
+    "city": "Lahore, Pakistan"
   },
   "markets": [
-    { "code": "PK", "name": "Pakistan" },
-    { "code": "UK", "name": "United Kingdom" },
-    { "code": "US", "name": "United States" },
-    { "code": "AE", "name": "United Arab Emirates" },
-    { "code": "TR", "name": "Turkey" }
+    {
+      "code": "PK",
+      "name": "Pakistan"
+    },
+    {
+      "code": "UK",
+      "name": "United Kingdom"
+    },
+    {
+      "code": "US",
+      "name": "United States"
+    },
+    {
+      "code": "AE",
+      "name": "United Arab Emirates"
+    },
+    {
+      "code": "TR",
+      "name": "Turkey"
+    }
   ],
   "social": {
-    "facebook": "#",
-    "instagram": "#",
-    "youtube": "#",
-    "tiktok": "#"
+    "facebook": "https://www.facebook.com/pqtlhe/"
   }
 }
