@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+Static Frontend/dist/
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Vercel
+.vercel/
+
+# Claude Code local settings
+.claude/settings.local.json

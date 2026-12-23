@@ -1,0 +1,19 @@
+{
+  "name": "pak-qurtuba-travels-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pak Qurtuba Travels public website (Phase 1 static build)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch --serve",
+    "serve": "node scripts/serve.mjs",
+    "images": "node scripts/images.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.0"
+  }
+}

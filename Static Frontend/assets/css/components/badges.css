@@ -1,0 +1,51 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--navy-800);
+  background: var(--sky-100);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.chip .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.chip--gold {
+  background: var(--gold-100);
+  color: #6b4500;
+}
+
+.chip--glass {
+  background: rgb(255 255 255 / 0.14);
+  color: var(--white);
+  backdrop-filter: blur(6px);
+}
+
+.check-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.check-list li {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+}
+
+.check-list .icon {
+  margin-top: 0.2rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--success);
+  flex: none;
+}
+
+.on-dark .check-list .icon {
+  color: var(--gold-300);
+}
