@@ -14,18 +14,24 @@
   <meta property="og:title" content="{{ page.title }}">
   <meta property="og:description" content="{{ page.description }}">
   <meta property="og:url" content="{{ page.canonical }}">
-  <meta property="og:image" content="/assets/img/brand/og-image.jpg">
+  <meta property="og:image" content="{{ root }}assets/img/brand/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
-  <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ root }}assets/img/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="{{ root }}assets/img/brand/apple-touch-icon.png">
 
-  <link rel="preload" href="/assets/fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{{asset "/assets/css/main.css"}}">
-  <script>document.documentElement.classList.add('js')</script>
-  <script type="module" src="{{asset "/assets/js/main.js"}}"></script>
+  <script>
+    document.documentElement.classList.add('js');
+    /* Font preloads need CORS, which browsers refuse on file://, so add them only when served. */
+    if (location.protocol !== 'file:') ['jakarta-latin', 'fraunces-latin'].forEach(function (f) {
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous';
+      l.href = '{{ root }}assets/fonts/' + f + '.woff2';
+      document.head.appendChild(l);
+    });
+  </script>
+  <link rel="stylesheet" href="{{asset "assets/build/site.css"}}">
+  <script src="{{asset "assets/build/site.js"}}" defer></script>
 
   <script type="application/ld+json">
   {
@@ -33,7 +39,7 @@
     "@type": "TravelAgency",
     "name": "{{ site.name }}",
     "foundingDate": "{{ site.founded }}",
-    "logo": "/assets/img/brand/icon-512.png",
+    "logo": "{{ root }}assets/img/brand/icon-512.png",
     "areaServed": ["Pakistan", "United Kingdom", "United States", "United Arab Emirates", "Turkey"]
   }
   </script>

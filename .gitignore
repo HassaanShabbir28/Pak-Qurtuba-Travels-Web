@@ -1,6 +1,5 @@
 # Dependencies and build output
 node_modules/
-Static Frontend/dist/
 
 # Environment and secrets
 .env

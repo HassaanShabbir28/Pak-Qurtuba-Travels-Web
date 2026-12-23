@@ -19,8 +19,8 @@
 
   <div class="header-main">
     <div class="container container--wide header-main__inner">
-      <a class="brand" href="/" aria-label="{{ site.name }}, home">
-        <img class="brand__mark" src="/assets/img/brand/mark-96.webp" srcset="/assets/img/brand/mark-192.webp 2x" width="96" height="55" alt="">
+      <a class="brand" href="{{ root }}index.html" aria-label="{{ site.name }}, home">
+        <img class="brand__mark" src="{{ root }}assets/img/brand/mark-96.webp" srcset="{{ root }}assets/img/brand/mark-192.webp 2x" width="96" height="55" alt="">
         <span class="brand__text" aria-hidden="true">
           <span class="brand__name">PAK QURTUBA</span>
           <span class="brand__sub">TRAVELS</span>
@@ -29,19 +29,19 @@
 
       <nav class="nav" aria-label="Main">
         <ul class="nav__list" role="list">
-          <li class="nav__item"><a class="nav__link" href="/umrah-packages" data-nav="umrah">Umrah</a></li>
-          <li class="nav__item"><a class="nav__link" href="/hajj-packages" data-nav="hajj">Hajj</a></li>
+          <li class="nav__item"><a class="nav__link" href="{{ root }}umrah-packages.html" data-nav="umrah">Umrah</a></li>
+          <li class="nav__item"><a class="nav__link" href="{{ root }}hajj-packages.html" data-nav="hajj">Hajj</a></li>
           <li class="nav__item">
             <button class="nav__trigger" type="button" aria-expanded="false" aria-controls="dd-flights">
               Flights <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
             </button>
             <div class="dropdown" id="dd-flights">
-              <a class="dropdown__link" href="/international-flights" data-nav="international-flights">
+              <a class="dropdown__link" href="{{ root }}international-flights.html" data-nav="international-flights">
                 <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
                 <span class="dropdown__title">International flights</span>
                 <span class="dropdown__desc">Saudi Arabia, the Gulf, UK, Europe, North America and Asia</span>
               </a>
-              <a class="dropdown__link" href="/domestic-flights" data-nav="domestic-flights">
+              <a class="dropdown__link" href="{{ root }}domestic-flights.html" data-nav="domestic-flights">
                 <svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg>
                 <span class="dropdown__title">Domestic flights</span>
                 <span class="dropdown__desc">Between major cities and northern areas of Pakistan</span>
@@ -53,44 +53,44 @@
               Services <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
             </button>
             <div class="dropdown dropdown--mega" id="dd-services">
-              <a class="dropdown__link" href="/visa-services" data-nav="visa">
+              <a class="dropdown__link" href="{{ root }}visa-services.html" data-nav="visa">
                 <svg class="icon" aria-hidden="true"><use href="#i-passport"/></svg>
                 <span class="dropdown__title">Visa services</span>
                 <span class="dropdown__desc">Checklists, forms and submission support</span>
               </a>
-              <a class="dropdown__link" href="/hotel-reservations" data-nav="hotels">
+              <a class="dropdown__link" href="{{ root }}hotel-reservations.html" data-nav="hotels">
                 <svg class="icon" aria-hidden="true"><use href="#i-bed"/></svg>
                 <span class="dropdown__title">Hotel reservations</span>
                 <span class="dropdown__desc">Near the Haram and in cities worldwide</span>
               </a>
-              <a class="dropdown__link" href="/transportation" data-nav="transport">
+              <a class="dropdown__link" href="{{ root }}transportation.html" data-nav="transport">
                 <svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>
                 <span class="dropdown__title">Transportation</span>
                 <span class="dropdown__desc">Airport pickups, intercity transfers, ziyarat</span>
               </a>
-              <a class="dropdown__link" href="/holiday-packages" data-nav="holidays">
+              <a class="dropdown__link" href="{{ root }}holiday-packages.html" data-nav="holidays">
                 <svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>
                 <span class="dropdown__title">Holiday and tour packages</span>
                 <span class="dropdown__desc">Turkey, Dubai, Azerbaijan, Malaysia and more</span>
               </a>
-              <a class="dropdown__link" href="/services#group-travel">
+              <a class="dropdown__link" href="{{ root }}services.html#group-travel">
                 <svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>
                 <span class="dropdown__title">Group travel</span>
                 <span class="dropdown__desc">Families, mosque groups and companies</span>
               </a>
-              <a class="dropdown__link" href="/domestic-flights#northern-tours">
+              <a class="dropdown__link" href="{{ root }}domestic-flights.html#northern-tours">
                 <svg class="icon" aria-hidden="true"><use href="#i-mountain"/></svg>
                 <span class="dropdown__title">Northern Pakistan</span>
                 <span class="dropdown__desc">Hunza, Skardu and the valleys</span>
               </a>
-              <a class="mega__promo" href="/umrah-packages">
+              <a class="mega__promo" href="{{ root }}umrah-packages.html">
                 <x-picture src="madinah/madinah-courtyard" alt="" sizes="250px"></x-picture>
                 <span class="mega__promo-body">
                   <strong>Umrah packages for every budget</strong>
                   <span>Hotels by walking distance, visa and transfers included</span>
                 </span>
               </a>
-              <a class="mega__all" href="/services" data-nav="services">See all services <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <a class="mega__all" href="{{ root }}services.html" data-nav="services">See all services <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
             </div>
           </li>
           <li class="nav__item">
@@ -98,34 +98,34 @@
               Company <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
             </button>
             <div class="dropdown" id="dd-company">
-              <a class="dropdown__link" href="/about" data-nav="about">
+              <a class="dropdown__link" href="{{ root }}about.html" data-nav="about">
                 <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
                 <span class="dropdown__title">About us</span>
                 <span class="dropdown__desc">Our story since {{ site.founded }} and how we work</span>
               </a>
-              <a class="dropdown__link" href="/testimonials" data-nav="testimonials">
+              <a class="dropdown__link" href="{{ root }}testimonials.html" data-nav="testimonials">
                 <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>
                 <span class="dropdown__title">Testimonials</span>
                 <span class="dropdown__desc">What our travellers say</span>
               </a>
-              <a class="dropdown__link" href="/gallery" data-nav="gallery">
+              <a class="dropdown__link" href="{{ root }}gallery.html" data-nav="gallery">
                 <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
                 <span class="dropdown__title">Photo and video gallery</span>
                 <span class="dropdown__desc">Groups, journeys and places</span>
               </a>
-              <a class="dropdown__link" href="/blog" data-nav="blog">
+              <a class="dropdown__link" href="{{ root }}blog.html" data-nav="blog">
                 <svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>
                 <span class="dropdown__title">Travel guides</span>
                 <span class="dropdown__desc">Practical advice before you travel</span>
               </a>
-              <a class="dropdown__link" href="/faq" data-nav="faq">
+              <a class="dropdown__link" href="{{ root }}faq.html" data-nav="faq">
                 <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
                 <span class="dropdown__title">FAQs</span>
                 <span class="dropdown__desc">Answers to common questions</span>
               </a>
             </div>
           </li>
-          <li class="nav__item"><a class="nav__link" href="/contact" data-nav="contact">Contact</a></li>
+          <li class="nav__item"><a class="nav__link" href="{{ root }}contact.html" data-nav="contact">Contact</a></li>
         </ul>
       </nav>
 
@@ -135,7 +135,7 @@
           <span class="header-call__text"><small>Call us</small><strong>{{ site.phone.display }}</strong></span>
           <span class="visually-hidden">Call {{ site.phone.display }}</span>
         </a>
-        <a class="btn btn--gold header-cta" href="/#enquire">Get a quote</a>
+        <a class="btn btn--gold header-cta" href="{{ root }}index.html#enquire">Get a quote</a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="drawer" data-drawer-open>
           <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
           <span class="visually-hidden">Open menu</span>
@@ -149,8 +149,8 @@
   <div class="drawer__backdrop" data-drawer-close></div>
   <div class="drawer__panel">
     <div class="drawer__head">
-      <a class="brand" href="/" aria-label="{{ site.name }}, home">
-        <img class="brand__mark" src="/assets/img/brand/mark-96.webp" width="96" height="55" alt="" loading="lazy">
+      <a class="brand" href="{{ root }}index.html" aria-label="{{ site.name }}, home">
+        <img class="brand__mark" src="{{ root }}assets/img/brand/mark-96.webp" width="96" height="55" alt="" loading="lazy">
         <span class="brand__text" aria-hidden="true"><span class="brand__name">PAK QURTUBA</span><span class="brand__sub">TRAVELS</span></span>
       </a>
       <button class="icon-btn" type="button" data-drawer-close>
@@ -158,40 +158,40 @@
       </button>
     </div>
     <nav class="drawer__nav" aria-label="Mobile">
-      <a class="drawer__link" href="/umrah-packages">Umrah packages</a>
-      <a class="drawer__link" href="/hajj-packages">Hajj packages</a>
+      <a class="drawer__link" href="{{ root }}umrah-packages.html">Umrah packages</a>
+      <a class="drawer__link" href="{{ root }}hajj-packages.html">Hajj packages</a>
       <details class="drawer__group">
         <summary>Flights <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
         <div class="drawer__sub">
-          <a href="/international-flights">International flights</a>
-          <a href="/domestic-flights">Domestic flights</a>
+          <a href="{{ root }}international-flights.html">International flights</a>
+          <a href="{{ root }}domestic-flights.html">Domestic flights</a>
         </div>
       </details>
       <details class="drawer__group">
         <summary>Services <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
         <div class="drawer__sub">
-          <a href="/services">All services</a>
-          <a href="/visa-services">Visa services</a>
-          <a href="/hotel-reservations">Hotel reservations</a>
-          <a href="/transportation">Transportation</a>
-          <a href="/holiday-packages">Holiday and tour packages</a>
-          <a href="/services#group-travel">Group travel</a>
+          <a href="{{ root }}services.html">All services</a>
+          <a href="{{ root }}visa-services.html">Visa services</a>
+          <a href="{{ root }}hotel-reservations.html">Hotel reservations</a>
+          <a href="{{ root }}transportation.html">Transportation</a>
+          <a href="{{ root }}holiday-packages.html">Holiday and tour packages</a>
+          <a href="{{ root }}services.html#group-travel">Group travel</a>
         </div>
       </details>
       <details class="drawer__group">
         <summary>Company <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
         <div class="drawer__sub">
-          <a href="/about">About us</a>
-          <a href="/testimonials">Testimonials</a>
-          <a href="/gallery">Photo and video gallery</a>
-          <a href="/blog">Travel guides</a>
-          <a href="/faq">FAQs</a>
+          <a href="{{ root }}about.html">About us</a>
+          <a href="{{ root }}testimonials.html">Testimonials</a>
+          <a href="{{ root }}gallery.html">Photo and video gallery</a>
+          <a href="{{ root }}blog.html">Travel guides</a>
+          <a href="{{ root }}faq.html">FAQs</a>
         </div>
       </details>
-      <a class="drawer__link" href="/contact">Contact</a>
+      <a class="drawer__link" href="{{ root }}contact.html">Contact</a>
     </nav>
     <div class="drawer__foot">
-      <a class="btn btn--gold btn--block" href="/#enquire" data-drawer-close>Get a quote</a>
+      <a class="btn btn--gold btn--block" href="{{ root }}index.html#enquire" data-drawer-close>Get a quote</a>
       <a class="btn btn--whatsapp btn--block" href="{{ site.whatsapp.href }}" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp us</a>
       <a class="btn btn--ghost btn--block" href="{{ site.phone.href }}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>{{ site.phone.display }}</a>
       <div class="drawer__account">

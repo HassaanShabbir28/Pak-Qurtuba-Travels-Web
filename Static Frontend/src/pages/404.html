@@ -2,6 +2,7 @@
 title: Page not found | Pak Qurtuba Travels
 description: The page you are looking for could not be found.
 noindex: true
+absolute: true
 bodyClass: page-error
 ---
 <section class="error-page">
@@ -16,15 +17,15 @@ bodyClass: page-error
     <h1>This page has <em>not landed yet</em></h1>
     <p class="lead">The link may be old, or the page may still be in design. During this preview only the homepage is complete. The remaining pages are being built next.</p>
     <div class="error-page__actions">
-      <a class="btn btn--lg" href="/">Back to the homepage</a>
+      <a class="btn btn--lg" href="{{ root }}index.html">Back to the homepage</a>
       <a class="btn btn--ghost btn--lg" href="{{ site.whatsapp.href }}" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>Ask us on WhatsApp</a>
     </div>
     <nav class="error-page__links" aria-label="Popular pages">
-      <a href="/umrah-packages">Umrah packages</a>
-      <a href="/hajj-packages">Hajj packages</a>
-      <a href="/international-flights">Flights</a>
-      <a href="/visa-services">Visas</a>
-      <a href="/contact">Contact</a>
+      <a href="{{ root }}umrah-packages.html">Umrah packages</a>
+      <a href="{{ root }}hajj-packages.html">Hajj packages</a>
+      <a href="{{ root }}international-flights.html">Flights</a>
+      <a href="{{ root }}visa-services.html">Visas</a>
+      <a href="{{ root }}contact.html">Contact</a>
     </nav>
   </div>
 </section>
