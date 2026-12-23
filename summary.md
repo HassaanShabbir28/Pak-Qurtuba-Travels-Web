@@ -231,3 +231,9 @@ Last updated: 23 December 2026
 - **Plugins installed (owner approved, 23 December 2026):**
   - **WP Super Cache** is on (`WP_CACHE` set in `wp-config.php`). Pages are cached for visitors who are not logged in, and `seed.php` clears the cache after seeding.
   - **WP Mail SMTP** is active but not set up yet. The owner enters the SMTP or Gmail details under WP Mail SMTP > Settings (never in chat or in the repo).
+- **Note box spacing (23 December 2026):**
+  - Blue `.note` boxes now have 1.5rem space above them when they follow other content.
+  - Affects the Hotel, Hajj and Umrah pages, in both static and WordPress.
+  - The rule is in `static-frontend/assets/css/pages/inner.css`, copied to the theme and minified.
+  - Vercel will update after the push.
+- **SMTP:** the owner must enter the Gmail App Password in WP Mail SMTP themselves. Claude does not handle passwords.
