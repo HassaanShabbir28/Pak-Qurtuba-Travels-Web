@@ -257,3 +257,7 @@ Last updated: 23 December 2026
   - Recommended Hostinger KVM 2: 2 vCPU, 8GB RAM, 100GB NVMe. On the screenshot it was $8.99/mo, or $215.76 for 24 months, renewing at $14.99/mo.
   - The VPS does not include a domain; the .com is bought separately for about $10 to $15 a year.
   - Purchase is still deferred until the Phase 2 and 3 UI is tested.
+- **Hostinger cart (23 December 2026):** KVM 2, 24 months, $215.76.
+  - It includes a free domain for one year (chosen after purchase) and free domain privacy.
+  - Advised: leave Daily auto-backup ($6/mo) off, choose a France/Netherlands or India server, choose plain Ubuntu 24.04.
+  - The owner is purchasing it themselves.
