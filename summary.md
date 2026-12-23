@@ -242,3 +242,8 @@ Last updated: 23 December 2026
   - Added space between the stacked sidebar cards on blog guides.
   - An automatic check of all 26 pages at 1366px and 390px now finds no blocks sitting with no space between them.
   - Rules are in `inner.css`, in static and the theme.
+- **Planning question (23 December 2026):** the owner asked about building all phases locally and buying the VPS and domain at the end.
+  - Advice given: build locally, but buy the domain now (Meta business verification, a business email, Search Console and SMTP all need it).
+  - The VPS can be bought just before Phase 2 testing, because WhatsApp API webhooks and lead sources need a public HTTPS address.
+  - The 1 January 2027 target is not realistic for all three phases if every purchase waits until the end.
+  - Awaiting the owner's decision.
