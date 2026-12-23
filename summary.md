@@ -124,3 +124,16 @@ Last updated: 23 December 2026
   - required accounts and costs
   - how automated leads and outreach would work
 - Created this `summary.md`.
+
+### Session 2 (23 December 2026): WordPress conversion, preparation
+- Owner added WordPress conversion rules to claude.md and set up local WordPress:
+  - path: `E:\xampp\htdocs\pakqurtubatravels`
+  - WordPress 7.1.4, PHP 8.3
+  - plugins: ACF Pro, Classic Editor, CF7, SVG Support
+  - theme folder `pakqurtubatravels` is empty
+- Checked the setup and confirmed my understanding of the rules. Waiting for the owner's answers before Step 1:
+  - SEO plugin
+  - page-by-page or full run
+  - form behaviour
+  - custom post types
+  - Git for the theme
