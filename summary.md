@@ -281,3 +281,6 @@ Last updated: 23 December 2026
 - **Domain and period (23 December 2026):**
   - Recommended domain: `pakqurtubatravels.com`. Backups: `pakqurtuba.com`, then `qurtubatravels.com`. No hyphens; .com over .pk.
   - Recommended period: 48 months (lowest rate, locked longest), or 24 months if the budget is tight.
+- **Hosting purchased (23 December 2026):**
+  - The owner bought Hostinger hosting (1 year, per their message) and claimed `pakqurtubatravels.com` as the free domain.
+  - At the time it showed "Not registered". Next: click Set up, fill the contact profile, verify the ICANN email, turn on auto-renew.
