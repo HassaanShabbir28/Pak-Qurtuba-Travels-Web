@@ -50,3 +50,24 @@ add_action('template_redirect', function () {
 		exit;
 	}
 });
+
+/**
+ * FAQPage schema on the FAQ page, built from the questions in its ACF accordion rows,
+ * so it always matches what visitors see.
+ */
+add_filter('wpseo_schema_graph', function ($graph, $context) {
+	if (!is_page('faq') || !function_exists('get_fields')) return $graph;
+	$qa = [];
+	$walk = function ($v) use (&$walk, &$qa) {
+		if (!is_array($v)) return;
+		if (isset($v['question'], $v['accordion_body']) && is_string($v['question'])) {
+			$qa[] = ['@type' => 'Question', 'name' => wp_strip_all_tags($v['question']), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => wp_strip_all_tags($v['accordion_body'])]];
+			return;
+		}
+		foreach ($v as $x) $walk($x);
+	};
+	$walk(get_fields(get_queried_object_id()) ?: []);
+	if ($qa) $graph[] = ['@type' => 'FAQPage', '@id' => get_permalink() . '#faq', 'mainEntity' => $qa];
+	return $graph;
+}, 10, 2);
+

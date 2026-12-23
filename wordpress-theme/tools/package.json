@@ -1,0 +1,11 @@
+{
+  "name": "pqt-wp-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "minify": "node minify.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

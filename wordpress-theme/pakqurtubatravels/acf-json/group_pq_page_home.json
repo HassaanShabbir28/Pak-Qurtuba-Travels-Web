@@ -1593,6 +1593,7 @@
                     "collapsed": "field_df598604aedd2",
                     "pagination": 0,
                     "rows_per_page": 20,
+                    "parent_repeater": "field_ddc835e6a4c40",
                     "sub_fields": [
                         {
                             "key": "field_df598604aedd2",
@@ -1636,8 +1637,7 @@
                             "append": "",
                             "parent_repeater": "field_3e3e342d5c4e3"
                         }
-                    ],
-                    "parent_repeater": "field_ddc835e6a4c40"
+                    ]
                 },
                 {
                     "key": "field_8701bb54f9a7f",
@@ -1660,6 +1660,7 @@
                     "collapsed": "field_84d4806693de3",
                     "pagination": 0,
                     "rows_per_page": 20,
+                    "parent_repeater": "field_ddc835e6a4c40",
                     "sub_fields": [
                         {
                             "key": "field_84d4806693de3",
@@ -1750,8 +1751,7 @@
                             "save_options": 0,
                             "parent_repeater": "field_8701bb54f9a7f"
                         }
-                    ],
-                    "parent_repeater": "field_ddc835e6a4c40"
+                    ]
                 },
                 {
                     "key": "field_615acd03bec65",
@@ -4378,5 +4378,5 @@
     "display_title": "",
     "enable_acf_abilities": true,
     "ai_description": "",
-    "modified": 1798022914
+    "modified": 1798024258
 }

@@ -507,7 +507,7 @@ function genForm(n, ctx) {
   // Parts that change from page to page become variables, so identical forms are stored once:
   //   {{p}} id prefix, {{heading}} the heading inside the form, {{subject}} the WhatsApp/email subject.
   const vars = [];
-  const ids = [...body.matchAll(/\bid="([a-z0-9]+)-[^"]*"/g)].map((m) => m[1]);
+  const ids = [...body.matchAll(/<(?:input|select|textarea)\b[^>]*\bid="([a-z0-9]+)-[^"]*"/g)].map((m) => m[1]);
   if (ids.length && ids.every((x) => x === ids[0])) {
     const k = 'a' + ctx.args.length;
     ctx.args.push(ids[0]);
@@ -530,7 +530,7 @@ function genForm(n, ctx) {
     vars.push(`'subject' => ${scope.access(sf.name)}`);
   }
   const key = 'f' + createHash('md5').update(JSON.stringify([attrs, body])).digest('hex').slice(0, 10);
-  ctx.page.forms.push({ key, title: `${ctx.page.title.split('|')[0].split(':')[0].trim()}: ${ctx.section.label} form`, attrs, body });
+  ctx.page.forms.push({ key, title: `${ctx.page.title.split('|')[0].split(':')[0].trim()}: ${ctx.section.label} form`, label: ctx.section.label, attrs, body });
   scope.add(f, { $form: key });
   return `<?php pq_form(${scope.access(f.name)}${vars.length ? ', [' + vars.join(', ') + ']' : ''}); ?>`;
 }
@@ -937,9 +937,13 @@ get_footer();
     if (!formUsers.has(f.key)) formUsers.set(f.key, { ...f, users: [] });
     formUsers.get(f.key).users.push(pg.slug);
   }
-  for (const f of formUsers.values()) if (f.users.length > 1) {
+  // Clear admin names: what the form is, then where it is used
+  const pageName = (slug) => { const p = [...pages, ...packages].find((x) => x.slug === slug); return p ? p.title.split('|')[0].split(/[:,]/)[0].trim() : slug; };
+  for (const f of formUsers.values()) {
     const allPkg = f.users.every((u) => packages.some((p) => p.slug === u));
-    f.title = allPkg ? (/hajj/i.test(f.body) ? 'Hajj Package Enquiry' : 'Umrah Package Enquiry') : f.title.replace(/^[^:]+/, 'Shared');
+    const label = f.label.replace(/\bform$/i, '').trim();
+    f.title = allPkg ? (/name="hajj"/.test(f.body) ? 'Hajj Package Enquiry (all Hajj package pages)' : 'Umrah Package Enquiry (all Umrah package pages)')
+      : `${label} (${f.users.map(pageName).join(', ')})`;
   }
   for (const pg of [...pages, ...packages]) pg.forms = [];
   pages[0].forms = [...formUsers.values()].map(({ users, ...f }) => f);

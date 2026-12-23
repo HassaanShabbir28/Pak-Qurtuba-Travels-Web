@@ -15,7 +15,7 @@ while (have_posts()) :
 	get_template_part('template-parts/sections/package-inclusions', null, ['prefix' => 'inclusions', 'a' => ['a0' => 'section', 'a1' => 'inc-title', 'a2' => 'inc-title']]);
 	get_template_part('template-parts/sections/package-hotels', null, ['prefix' => 'hotels', 'a' => ['a0' => 'section section--alt', 'a1' => 'hotel-title', 'a2' => 'hotel-title']]);
 	get_template_part('template-parts/sections/package-documents', null, ['prefix' => 'documents', 'a' => ['a0' => 'section', 'a1' => 'docs-title', 'a2' => 'docs-title']]);
-	get_template_part('template-parts/sections/shared-section-register-interest-hajj', null, ['prefix' => 'enquiry', 'a' => ['a0' => 'section section--alt', 'a1' => 'enquire', 'a2' => 'enquire-title']]);
+	pq_package_section('enquiry', 'shared-section-register-interest-hajj', ['a0' => 'section section--alt', 'a1' => 'enquire', 'a2' => 'enquire-title', 'a3' => 'faf']);
 	get_template_part('template-parts/sections/package-compare', null, ['prefix' => 'compare', 'a' => ['a0' => 'section', 'a1' => 'rel-title', 'a2' => 'rel-title']]);
 	get_template_part('template-parts/sections/shared-section-questions-about-hajj', null, ['prefix' => 'cta', 'a' => ['a0' => 'section', 'a1' => 'cta-title', 'a2' => 'cta-title']]);
 endwhile;

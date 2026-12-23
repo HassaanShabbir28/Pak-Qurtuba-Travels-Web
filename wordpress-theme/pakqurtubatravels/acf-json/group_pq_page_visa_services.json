@@ -949,6 +949,7 @@
                     "collapsed": "field_138fba2718fe1",
                     "pagination": 0,
                     "rows_per_page": 20,
+                    "parent_repeater": "field_7f61fb3e9c0ee",
                     "sub_fields": [
                         {
                             "key": "field_138fba2718fe1",
@@ -971,8 +972,7 @@
                             "append": "",
                             "parent_repeater": "field_ceb8e3b342699"
                         }
-                    ],
-                    "parent_repeater": "field_7f61fb3e9c0ee"
+                    ]
                 }
             ]
         },
@@ -1615,5 +1615,5 @@
     "display_title": "",
     "enable_acf_abilities": true,
     "ai_description": "",
-    "modified": 1798022919
+    "modified": 1798024263
 }

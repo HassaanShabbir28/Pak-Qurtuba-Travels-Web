@@ -184,3 +184,47 @@ Last updated: 23 December 2026
 4. After approval: live server, then Phase 2.
 
 **Chat history:** the Claude Code chat for this session is saved locally at `C:\Users\CP\.claude\projects\e--pak-qurtuba-all-data\` (`.jsonl` files). On the same PC, run `claude --resume` to reopen it. On a new device, open this repo and ask Claude to read `claude.md` and `summary.md`.
+
+### Session 2, continued (23 December 2026): full test, SEO and speed
+- **Forms**
+  - Package enquiry forms are now actually shared. The field id prefix had not been turned into a variable, so each package page still had its own form.
+  - The total is now 16 forms. The rest stay separate because their fields really differ (for example visa has nationality and residence, flights have from, to and class).
+  - Merging them would change the approved design.
+  - Admin names now read "Form (page)", for example "Umrah Package Enquiry (all Umrah package pages)".
+  - The default "Contact form 1" was removed.
+- **Form test**
+  - Forms were submitted in headless Chrome on the Family Umrah package, Contact and Visa pages.
+  - Each showed the success message and saved a lead with the form name and page URL.
+  - No JS errors.
+  - The test leads were deleted afterwards.
+  - Email cannot be sent locally because XAMPP has no SMTP; it will work on the live server with an SMTP plugin.
+- **SEO**
+  - Yoast SEO activated; `seed.php` now activates all required plugins.
+  - Schema:
+    - Organization + TravelAgency, with the logo in the Media Library
+    - WebSite and BreadcrumbList on every page
+    - Article on blog posts
+    - FAQPage on the FAQ page, built from its ACF questions
+  - Sitemap: `/sitemap_index.xml` (`/sitemap.xml` 301s to it).
+  - `robots.txt` comes from Yoast and blocks no CSS or JS. On localhost it cannot be served because WordPress sits in a subfolder; on the live domain it works.
+- **Speed**
+  - `tools/minify.mjs` (esbuild) writes `.min` CSS and JS; the theme loads the `.min` files. `site.js` went from 51KB to 30KB.
+  - `wp.css` is inlined, and WordPress global and block styles were removed.
+  - Images were recompressed:
+    - most are at most 145KB at 1600px
+    - 3 detailed photos are 160 to 200KB at 1400px
+    - mobile loads the 480 or 800px copies (30 to 80KB)
+  - Unused WordPress image sizes are not generated.
+  - Checked on the main page types: home, Umrah packages, a Hajj package, a blog post and the gallery.
+    - Every image has alt, width and height.
+    - Only the hero has `fetchpriority="high"` and a preload; the rest are lazy loaded.
+    - One H1 per page.
+- **Checks**
+  - The `<main>` markup of all 26 pages still matches static. The only difference is attribute order inside a few tags, which is not visible.
+  - Horizontal overflow shows only on the wide tables and the home search tabs, which scroll sideways on purpose.
+- **For launch, needs the owner's OK**
+  - a page cache plugin (free LiteSpeed Cache or WP Super Cache)
+  - an SMTP plugin for email
+  - GA4 and Search Console
+  - then a PageSpeed report on the live domain
+- **Rebuild steps now:** `node tools/media.mjs`, `node tools/convert.mjs`, `node tools/minify.mjs` (run `npm i` once in `tools/`), then `seed.php`.

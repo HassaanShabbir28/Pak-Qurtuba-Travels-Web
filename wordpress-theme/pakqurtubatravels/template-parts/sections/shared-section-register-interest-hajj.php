@@ -14,7 +14,7 @@ if (!pq_section_on($prefix)) return;
 ?>
 <section class="<?php echo esc_attr($a['a0']); ?>" id="<?php echo esc_attr($a['a1']); ?>" aria-labelledby="<?php echo esc_attr($a['a2']); ?>">
   <div class="container layout-aside">
-    <?php pq_form(pq_f($p, 'form'), ['heading' => pq_f($p, 'form_heading'), 'subject' => pq_f($p, 'form_subject')]); ?>
+    <?php pq_form(pq_f($p, 'form'), ['p' => $a['a3'], 'heading' => pq_f($p, 'form_heading'), 'subject' => pq_f($p, 'form_subject')]); ?>
     <aside class="layout-aside__side side-card side-card--dark" aria-label="Talk to our team">
       <p class="pk-side__title"><?php pq_h(pq_f($p, 'side_title')); ?></p>
       <p><?php pq_h(pq_f($p, 'text')); ?></p>

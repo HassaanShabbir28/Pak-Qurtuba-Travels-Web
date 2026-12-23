@@ -1,3 +1,4 @@
+import { writeFile as writeFile } from 'node:fs/promises';
 /**
  * Prepares the images for the WordPress Media Library: WebP, compressed, descriptive file names.
  * Source: static-frontend/assets-src/images. Output: tools/media (not part of the theme).
@@ -39,7 +40,15 @@ const out = path.join(HERE, 'media');
 await mkdir(out, { recursive: true });
 for (const [key, name] of Object.entries(NAMES)) {
   const src = path.join(ROOT, 'static-frontend/assets-src/images', key + '.jpg');
-  const info = await sharp(src).resize({ width: 1800, withoutEnlargement: true }).webp({ quality: 62, effort: 6 }).toFile(path.join(out, name + '.webp'));
+  // Largest copy stays under ~145KB (SEO rule: hero under 150KB); smaller sizes are made by WordPress.
+  let q = 62, w = 1600, buf, meta;
+  for (;;) {
+    ({ data: buf, info: meta } = await sharp(src).resize({ width: w, withoutEnlargement: true }).webp({ quality: q, effort: 6 }).toBuffer({ resolveWithObject: true }));
+    if (buf.length <= 145 * 1024) break;
+    if (q > 40) q -= 4; else if (w > 1400) { w -= 200; q = 52; } else break;
+  }
+  await writeFile(path.join(out, name + '.webp'), buf);
+  const info = { size: buf.length, width: meta.width, height: meta.height };
   console.log(name.padEnd(40), info.width + 'x' + info.height, Math.round(info.size / 1024) + ' KB');
 }
 

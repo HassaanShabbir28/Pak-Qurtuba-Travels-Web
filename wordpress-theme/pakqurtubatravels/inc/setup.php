@@ -39,28 +39,47 @@ add_filter('image_editor_output_format', function ($formats) {
 });
 
 /** Compressed WebP sizes. */
-add_filter('wp_editor_set_quality', fn() => 72);
+add_filter('wp_editor_set_quality', fn() => 58);
+/** Sizes the theme never uses are not generated. */
+add_filter('intermediate_image_sizes_advanced', function ($sizes) { unset($sizes['1536x1536'], $sizes['2048x2048'], $sizes['medium_large']); return $sizes; });
 
 /** Larger images are kept (the static design uses up to 1800px). */
 add_filter('big_image_size_threshold', fn() => 2400);
 
 /** Styles and scripts: the minified bundles from the static build. */
 add_action('wp_enqueue_scripts', function () {
-	$css = PQ_DIR . '/assets/build/site.css';
-	$js  = PQ_DIR . '/assets/build/site.js';
-	wp_enqueue_style('pq-site', PQ_URI . '/assets/build/site.css', [], (string) filemtime($css));
-	wp_enqueue_style('pq-wp', PQ_URI . '/assets/wp/wp.css', ['pq-site'], (string) filemtime(PQ_DIR . '/assets/wp/wp.css'));
-	wp_enqueue_script('pq-site', PQ_URI . '/assets/build/site.js', [], (string) filemtime($js), ['strategy' => 'defer', 'in_footer' => false]);
-
-	wp_enqueue_script('pq-cf7-bridge', PQ_URI . '/assets/wp/cf7-bridge.js', ['pq-site'], (string) filemtime(PQ_DIR . '/assets/wp/cf7-bridge.js'), ['strategy' => 'defer', 'in_footer' => false]);
+	// Loads the .min file made by tools/minify.mjs when it exists.
+	$asset = function ($rel) {
+		$min = preg_replace('/\.(css|js)$/', '.min.$1', $rel);
+		$use = file_exists(PQ_DIR . '/' . $min) ? $min : $rel;
+		return [PQ_URI . '/' . $use, (string) filemtime(PQ_DIR . '/' . $use)];
+	};
+	[$u, $v] = $asset('assets/build/site.css');
+	wp_enqueue_style('pq-site', $u, [], $v);
+	// The theme's small WordPress-only rules are inlined to save a request.
+	$wpcss = PQ_DIR . '/assets/wp/' . (file_exists(PQ_DIR . '/assets/wp/wp.min.css') ? 'wp.min.css' : 'wp.css');
+	wp_add_inline_style('pq-site', file_get_contents($wpcss));
+	[$u, $v] = $asset('assets/build/site.js');
+	wp_enqueue_script('pq-site', $u, [], $v, ['strategy' => 'defer', 'in_footer' => false]);
+	[$u, $v] = $asset('assets/wp/cf7-bridge.js');
+	wp_enqueue_script('pq-cf7-bridge', $u, ['pq-site'], $v, ['strategy' => 'defer', 'in_footer' => false]);
 	wp_localize_script('pq-cf7-bridge', 'pqCf7', ['rest' => esc_url_raw(rest_url('contact-form-7/v1/contact-forms/'))]);
 
-	// Blocks are not used by this theme.
-	wp_dequeue_style('wp-block-library');
-	wp_dequeue_style('wp-block-library-theme');
+	// WordPress block styles are not used by this theme.
 	wp_dequeue_style('global-styles');
 	wp_dequeue_style('classic-theme-styles');
+	wp_dequeue_style('wp-block-library');
+	wp_dequeue_style('wp-block-library-theme');
 }, 20);
+
+/** No block theme.json styles or SVG filters on the front end. */
+add_action('init', function () {
+	remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles');
+	remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
+	remove_action('wp_head', 'wp_enqueue_global_styles', 1);
+	remove_action('wp_body_open', 'wp_global_styles_render_svg_filters');
+	add_filter('should_load_separate_core_block_assets', '__return_true');
+});
 
 /** Preload the two main fonts (self hosted, font-display: swap in the CSS). */
 add_action('wp_head', function () {

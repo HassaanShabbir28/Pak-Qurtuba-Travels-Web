@@ -27,6 +27,8 @@ wp_set_current_user($admins ? $admins[0]->ID : 1);
 function say($m) { echo $m . "\n"; }
 
 /* ---------- theme ---------- */
+require_once ABSPATH . 'wp-admin/includes/plugin.php';
+foreach (['advanced-custom-fields-pro/acf.php', 'contact-form-7/wp-contact-form-7.php', 'svg-support/svg-support.php', 'classic-editor/classic-editor.php', 'wordpress-seo/wp-seo.php'] as $pl) if (file_exists(WP_PLUGIN_DIR . '/' . $pl) && !is_plugin_active($pl)) activate_plugin($pl);
 if (get_stylesheet() !== 'pakqurtubatravels') {
 	switch_theme('pakqurtubatravels');
 	exit("Theme activated. Run the seeder again so the theme's post types load.\n");
@@ -142,7 +144,8 @@ foreach (get_posts(['post_type' => 'wpcf7_contact_form', 'numberposts' => -1, 'm
 	$k = get_post_meta($old->ID, '_pq_key', true);
 	if ($k !== 'bookings-popup' && !isset($FORMS[$k])) { wp_delete_post($old->ID, true); say("  removed unused form {$old->post_title}"); }
 }
-pq_seed_form(['key' => 'bookings-popup', 'title' => 'My Bookings: Booking status request', 'attrs' => array_map(fn($a) => [$a[1], isset($a[2]) ? $a[2] : null], $ma), 'body' => trim($mf[2])]);
+foreach (get_posts(['post_type' => 'wpcf7_contact_form', 'numberposts' => -1, 'title' => 'Contact form 1']) as $old) if (!get_post_meta($old->ID, '_pq_key', true)) wp_delete_post($old->ID, true);
+pq_seed_form(['key' => 'bookings-popup', 'title' => 'Booking Status Request (My Bookings popup, all pages)', 'attrs' => array_map(fn($a) => [$a[1], isset($a[2]) ? $a[2] : null], $ma), 'body' => trim($mf[2])]);
 
 /* ---------- ACF field groups (into the database so they show under ACF > Field Groups) ---------- */
 say('Field groups');
@@ -397,7 +400,17 @@ if (class_exists('WPSEO_Options')) {
 	say('Yoast SEO');
 	WPSEO_Options::set('company_or_person', 'company');
 	WPSEO_Options::set('company_name', 'Pak Qurtuba Travels');
-	WPSEO_Options::set('company_logo', get_template_directory_uri() . '/assets/img/brand/icon-512.png');
+	// Organization schema needs the logo in the Media Library
+	$logo = get_posts(['post_type' => 'attachment', 'post_status' => 'inherit', 'meta_key' => '_pq_key', 'meta_value' => 'brand-logo', 'numberposts' => 1, 'fields' => 'ids']);
+	$logo = $logo ? $logo[0] : 0;
+	if (!$logo) {
+		$tmp = wp_tempnam('pak-qurtuba-travels-logo.png');
+		copy(get_template_directory() . '/assets/img/brand/icon-512.png', $tmp);
+		$logo = media_handle_sideload(['name' => 'pak-qurtuba-travels-logo.png', 'tmp_name' => $tmp], 0, 'Pak Qurtuba Travels logo');
+		if (!is_wp_error($logo)) { update_post_meta($logo, '_pq_key', 'brand-logo'); update_post_meta($logo, '_wp_attachment_image_alt', 'Pak Qurtuba Travels logo'); } else $logo = 0;
+	}
+	WPSEO_Options::set('company_logo', $logo ? wp_get_attachment_url($logo) : get_template_directory_uri() . '/assets/img/brand/icon-512.png');
+	if ($logo) WPSEO_Options::set('company_logo_id', $logo);
 	WPSEO_Options::set('website_name', 'Pak Qurtuba Travels');
 	WPSEO_Options::set('disable-attachment', true);
 	WPSEO_Options::set('disable-author', true);
