@@ -21,3 +21,6 @@ desktop.ini
 
 # Vercel build output
 public/
+
+# Old folder name (renamed to static-frontend)
+Static Frontend/
