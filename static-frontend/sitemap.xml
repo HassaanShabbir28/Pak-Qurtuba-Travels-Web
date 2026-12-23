@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://pak-qurtuba-travels-web.vercel.app/about.html</loc></url>
+  <url><loc>https://pak-qurtuba-travels-web.vercel.app/blog/choosing-a-hotel-in-makkah.html</loc></url>
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/blog/umrah-checklist.html</loc></url>
+  <url><loc>https://pak-qurtuba-travels-web.vercel.app/blog/umrah-from-the-uk.html</loc></url>
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/blog.html</loc></url>
+  <url><loc>https://pak-qurtuba-travels-web.vercel.app/contact.html</loc></url>
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/domestic-flights.html</loc></url>
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/faq.html</loc></url>
+  <url><loc>https://pak-qurtuba-travels-web.vercel.app/hajj-packages.html</loc></url>
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/holiday-packages.html</loc></url>
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/hotel-reservations.html</loc></url>
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/</loc></url>
@@ -13,6 +18,9 @@
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/packages/premium-umrah.html</loc></url>
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/packages/standard-hajj.html</loc></url>
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/packages/umrah-essentials.html</loc></url>
+  <url><loc>https://pak-qurtuba-travels-web.vercel.app/services.html</loc></url>
+  <url><loc>https://pak-qurtuba-travels-web.vercel.app/testimonials.html</loc></url>
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/transportation.html</loc></url>
+  <url><loc>https://pak-qurtuba-travels-web.vercel.app/umrah-packages.html</loc></url>
   <url><loc>https://pak-qurtuba-travels-web.vercel.app/visa-services.html</loc></url>
 </urlset>
