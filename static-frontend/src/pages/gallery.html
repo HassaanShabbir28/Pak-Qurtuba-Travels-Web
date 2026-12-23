@@ -1,0 +1,97 @@
+<!---
+title: Travel Photo Gallery, Makkah to Hunza | Pak Qurtuba Travels
+description: Browse photos of Makkah, Madinah, Istanbul, Dubai, Hunza, Skardu and more, the places our customers visit on Umrah, Hajj, holidays and northern tours.
+nav: company
+bodyClass: has-overlay-header page-gallery
+--->
+<script data-source-only>/* Source template: if opened directly, show the built page instead. Removed by the build. */if (/\/src\/pages\//.test(location.pathname)) location.replace(location.href.replace(/\/src\/pages\//, '/'));</script>
+<section class="page-hero" aria-labelledby="gallery-title">
+  <div class="page-hero__media" aria-hidden="true">
+    <x-picture src="destinations/hunza" alt="" sizes="100vw" loading="eager" fetchpriority="high"></x-picture>
+  </div>
+  <div class="container page-hero__inner">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="{{ root }}index.html">Home</a></li><li><span aria-current="page">Gallery</span></li></ol></nav>
+    <p class="eyebrow eyebrow--light">Photo and video gallery</p>
+    <h1 id="gallery-title">The places our <em>travellers go.</em></h1>
+    <p class="lead">From the courtyards of the Haram to the valleys of Hunza, a look at the destinations and services we arrange every season.</p>
+    <div class="page-hero__actions">
+      <a class="btn btn--gold btn--lg" href="{{ root }}contact.html">Plan a trip <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="photos-title">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">Photos</p>
+        <h2 id="photos-title">Browse by trip type</h2>
+      </div>
+      <p class="lead">Choose a category to filter the photos.</p>
+    </div>
+    <div class="gal">
+      <fieldset class="gal__filters">
+        <legend class="visually-hidden">Filter photos</legend>
+        <label><input type="radio" name="gal-filter" value="all" checked><span>All</span></label>
+        <label><input type="radio" name="gal-filter" value="pilgrimage"><span>Hajj and Umrah</span></label>
+        <label><input type="radio" name="gal-filter" value="holidays"><span>Holidays</span></label>
+        <label><input type="radio" name="gal-filter" value="pakistan"><span>Pakistan</span></label>
+        <label><input type="radio" name="gal-filter" value="services"><span>Services</span></label>
+      </fieldset>
+      <ul class="gal__grid" role="list">
+        <li class="gal__item gal__item--wide" data-cat="pilgrimage"><figure><x-picture src="makkah/hero-makkah" alt="Masjid al-Haram and the Kaaba in Makkah" sizes="(min-width: 900px) 66vw, 100vw"></x-picture><figcaption>Masjid al-Haram, Makkah</figcaption></figure></li>
+        <li class="gal__item" data-cat="pilgrimage"><figure><x-picture src="makkah/makkah-night" alt="Makkah clock tower and Haram at night" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>Makkah at night</figcaption></figure></li>
+        <li class="gal__item" data-cat="pilgrimage"><figure><x-picture src="umrah/umrah-ihram" alt="Pilgrims wearing ihram for Umrah" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>Pilgrims in ihram</figcaption></figure></li>
+        <li class="gal__item" data-cat="pilgrimage"><figure><x-picture src="hajj/hajj-crowd" alt="Large crowd of pilgrims during Hajj" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>The days of Hajj</figcaption></figure></li>
+        <li class="gal__item" data-cat="pilgrimage"><figure><x-picture src="madinah/madinah-green-dome" alt="Green Dome of the Prophet's Mosque in Madinah" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>The Green Dome, Madinah</figcaption></figure></li>
+        <li class="gal__item gal__item--wide" data-cat="pilgrimage"><figure><x-picture src="madinah/madinah-courtyard" alt="Courtyard umbrellas at Al-Masjid an-Nabawi" sizes="(min-width: 900px) 66vw, 100vw"></x-picture><figcaption>Courtyard of Al-Masjid an-Nabawi</figcaption></figure></li>
+        <li class="gal__item" data-cat="holidays"><figure><x-picture src="destinations/istanbul" alt="Istanbul skyline with mosque domes and minarets" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>Istanbul, Turkey</figcaption></figure></li>
+        <li class="gal__item" data-cat="holidays"><figure><x-picture src="destinations/dubai" alt="Dubai skyline with modern towers" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>Dubai, UAE</figcaption></figure></li>
+        <li class="gal__item" data-cat="holidays"><figure><x-picture src="destinations/london" alt="London cityscape along the river" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>London, United Kingdom</figcaption></figure></li>
+        <li class="gal__item" data-cat="holidays"><figure><x-picture src="destinations/baku" alt="Baku city view in Azerbaijan" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>Baku, Azerbaijan</figcaption></figure></li>
+        <li class="gal__item" data-cat="holidays"><figure><x-picture src="destinations/kuala-lumpur" alt="Kuala Lumpur skyline in Malaysia" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>Kuala Lumpur, Malaysia</figcaption></figure></li>
+        <li class="gal__item gal__item--wide" data-cat="pakistan"><figure><x-picture src="destinations/hunza" alt="Hunza valley with snow capped peaks" sizes="(min-width: 900px) 66vw, 100vw"></x-picture><figcaption>Hunza valley, Gilgit Baltistan</figcaption></figure></li>
+        <li class="gal__item" data-cat="pakistan"><figure><x-picture src="destinations/skardu" alt="Mountain landscape near Skardu" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>Skardu, Gilgit Baltistan</figcaption></figure></li>
+        <li class="gal__item" data-cat="services"><figure><x-picture src="flights/flight-wing" alt="Aircraft wing over the clouds" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>International flights</figcaption></figure></li>
+        <li class="gal__item" data-cat="services"><figure><x-picture src="services/hotel" alt="Hotel room prepared for guests" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>Hotel reservations</figcaption></figure></li>
+        <li class="gal__item" data-cat="services"><figure><x-picture src="services/airport" alt="Airport departure hall" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>Airport assistance</figcaption></figure></li>
+        <li class="gal__item" data-cat="services"><figure><x-picture src="services/visa" alt="Passport and visa paperwork" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>Visa services</figcaption></figure></li>
+        <li class="gal__item" data-cat="services"><figure><x-picture src="services/transport" alt="Vehicle for passenger transport" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><figcaption>Transportation</figcaption></figure></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="videos-title">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">Videos</p>
+        <h2 id="videos-title">Trip highlights</h2>
+      </div>
+      <p class="lead">A closer look at the trips we arrange most often. Open a highlight to see what each trip includes.</p>
+    </div>
+    <ul class="gal-videos" role="list" data-reveal>
+      <li><a class="gal-video" href="{{ root }}umrah-packages.html"><x-picture src="makkah/makkah-night" alt="" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><span class="gal-video__play" aria-hidden="true"><svg class="icon icon--fill"><use href="#i-play"/></svg></span><span class="gal-video__text"><span class="gal-video__kicker">Umrah</span><span class="gal-video__title">Makkah and Madinah with family</span></span></a></li>
+      <li><a class="gal-video" href="{{ root }}hajj-packages.html"><x-picture src="hajj/hajj-crowd" alt="" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><span class="gal-video__play" aria-hidden="true"><svg class="icon icon--fill"><use href="#i-play"/></svg></span><span class="gal-video__text"><span class="gal-video__kicker">Hajj</span><span class="gal-video__title">Mina, Arafat and Muzdalifah</span></span></a></li>
+      <li><a class="gal-video" href="{{ root }}domestic-flights.html#northern-tours"><x-picture src="destinations/hunza" alt="" sizes="(min-width: 900px) 33vw, 100vw"></x-picture><span class="gal-video__play" aria-hidden="true"><svg class="icon icon--fill"><use href="#i-play"/></svg></span><span class="gal-video__text"><span class="gal-video__kicker">Northern Pakistan</span><span class="gal-video__title">Hunza and Skardu tours</span></span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-label="Plan your trip">
+  <div class="container">
+    <div class="cta-band" data-reveal>
+      <div>
+        <h2>Seen somewhere you would like to go? <em>We can plan it.</em></h2>
+        <p>Browse our <a href="{{ root }}holiday-packages.html">holiday packages</a> or <a href="{{ root }}services.html">all services</a>, then send us your dates.</p>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn--gold" href="{{ root }}contact.html">Get a quote</a>
+        <a class="btn btn--whatsapp" href="{{ site.whatsapp.href }}" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/"},{"@type":"ListItem","position":2,"name":"Gallery","item":"/gallery.html"}]}</script>

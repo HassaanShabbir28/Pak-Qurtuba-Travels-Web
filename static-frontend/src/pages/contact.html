@@ -1,0 +1,186 @@
+<!---
+title: Contact Us for Umrah, Hajj and Flights | Pak Qurtuba Travels
+description: Call, WhatsApp or email Pak Qurtuba Travels for Umrah, Hajj, flights, visas and hotels. We help customers in Pakistan, the UK, the US, the UAE and Turkey.
+nav: contact
+bodyClass: has-overlay-header page-contact
+--->
+<script data-source-only>/* Source template: if opened directly, show the built page instead. Removed by the build. */if (/\/src\/pages\//.test(location.pathname)) location.replace(location.href.replace(/\/src\/pages\//, '/'));</script>
+
+<section class="page-hero">
+  <div class="page-hero__media"><x-picture src="about/terminal" alt="A bright airport terminal with travellers walking to their gates" sizes="100vw" loading="eager" fetchpriority="high"></x-picture></div>
+  <div class="container page-hero__inner">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="{{ root }}index.html">Home</a></li><li><span aria-current="page">Contact us</span></li></ol></nav>
+    <p class="eyebrow eyebrow--light">Contact us</p>
+    <h1>Talk to a person who <em>knows your trip</em></h1>
+    <p class="lead">Call, message or visit us. Tell us where you want to go and we will reply with options and a written quote.</p>
+    <div class="page-hero__actions">
+      <a class="btn btn--whatsapp" href="{{ site.whatsapp.href }}" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg> WhatsApp us</a>
+      <a class="btn btn--ghost-light" href="{{ site.phone.href }}"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> {{ site.phone.display }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="ways-title">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">Ways to reach us</p>
+      <h2 id="ways-title">Choose what suits you</h2>
+    </div>
+    <ul class="contact-options" role="list">
+      <li class="contact-option" data-reveal>
+        <span class="contact-option__icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
+        <h3>Phone</h3>
+        <p>Best for urgent questions and changes to an existing booking.</p>
+        <a class="contact-option__value" href="{{ site.phone.href }}">{{ site.phone.display }}</a>
+      </li>
+      <li class="contact-option" data-reveal style="--reveal-delay:60ms">
+        <span class="contact-option__icon"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg></span>
+        <h3>WhatsApp</h3>
+        <p>The quickest way to send documents, dates and questions from anywhere.</p>
+        <a class="contact-option__value" href="{{ site.whatsapp.href }}" target="_blank" rel="noopener">{{ site.whatsapp.display }}</a>
+      </li>
+      <li class="contact-option" data-reveal style="--reveal-delay:120ms">
+        <span class="contact-option__icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></span>
+        <h3>Email</h3>
+        <p>Good for detailed group requests and for receiving written quotes.</p>
+        <a class="contact-option__value" href="{{ site.email.href }}">{{ site.email.display }}</a>
+      </li>
+      <li class="contact-option" data-reveal style="--reveal-delay:180ms">
+        <span class="contact-option__icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span>
+        <h3>Office hours</h3>
+        <p>Messages sent outside these hours are answered when we open.</p>
+        <span class="contact-option__value">{{ site.hours }}</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section--alt" id="enquiry" aria-labelledby="form-title">
+  <div class="container contact-main">
+    <div class="contact-main__form" data-reveal>
+      <p class="eyebrow">Send an enquiry</p>
+      <h2 id="form-title">Tell us what you need</h2>
+      <p>Fill in a few details and our team will get back to you, usually the same working day.</p>
+      <form class="form" novalidate data-demo-form data-subject="Website enquiry">
+        <div class="form-grid">
+          <div class="field">
+            <label for="c-name">Full name</label>
+            <input class="input" id="c-name" name="name" autocomplete="name" required>
+            <p class="field__error">Please enter your name.</p>
+          </div>
+          <div class="field">
+            <label for="c-phone">Mobile or WhatsApp</label>
+            <input class="input" id="c-phone" name="phone" type="tel" autocomplete="tel" required data-validate="phone">
+            <p class="field__error">Please enter a valid phone number.</p>
+          </div>
+          <div class="field">
+            <label for="c-email">Email <span class="optional">(optional)</span></label>
+            <input class="input" id="c-email" name="email" type="email" autocomplete="email">
+            <p class="field__error">Please check the email address.</p>
+          </div>
+          <div class="field">
+            <label for="c-country">You live in</label>
+            <select class="select" id="c-country" name="country">
+              <option>Pakistan</option><option>United Kingdom</option><option>United States</option><option>United Arab Emirates</option><option>Turkey</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field field--full">
+            <label for="c-service">I am interested in</label>
+            <select class="select" id="c-service" name="service" required>
+              <option value="">Choose a service</option>
+              <option>Umrah package</option><option>Hajj package</option><option>International flights</option><option>Domestic flights</option><option>Visa assistance</option><option>Hotel reservation</option><option>Transportation</option><option>Holiday or tour</option><option>Group travel</option><option>Existing booking</option><option>Something else</option>
+            </select>
+            <p class="field__error">Please choose a service.</p>
+          </div>
+          <div class="field field--full">
+            <label for="c-msg">Your message</label>
+            <textarea class="textarea" id="c-msg" name="message" rows="4" placeholder="Dates, number of travellers, departure city"></textarea>
+          </div>
+        </div>
+        <button class="btn btn--gold btn--lg" type="submit">Send enquiry <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+        <div class="form-status" role="status"></div>
+      </form>
+    </div>
+
+    <div class="contact-main__side">
+      <div class="map-card" data-reveal>
+        <div class="map-card__art" aria-hidden="true">
+          <span class="map-card__pin"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>
+        </div>
+        <div class="map-card__body">
+          <h3>Our office</h3>
+          <p>{{ site.address.line1 }}, {{ site.address.city }}</p>
+          <p class="map-card__hours">{{ site.hours }}</p>
+          <a class="arrow-link" href="https://www.google.com/maps/search/?api=1&amp;query=Pak+Qurtuba+Travels" target="_blank" rel="noopener">Open in Google Maps <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+        </div>
+      </div>
+      <div class="side-card" data-reveal>
+        <h3>What happens after you get in touch</h3>
+        <ol class="contact-steps">
+          <li><strong>We reply.</strong> A team member contacts you by WhatsApp, phone or email to understand your plans.</li>
+          <li><strong>You get options.</strong> We check availability and send suitable choices with a written quote.</li>
+          <li><strong>You decide.</strong> Take your time, ask questions and change anything you like.</li>
+          <li><strong>We confirm in writing.</strong> Once you agree and pay, your booking is confirmed and documents follow.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="abroad-title">
+  <div class="container">
+    <div class="section-head section-head--split" data-reveal>
+      <div>
+        <p class="eyebrow">Customers abroad</p>
+        <h2 id="abroad-title">Wherever you live, we are a message away</h2>
+      </div>
+      <p class="lead">Our office runs on Pakistan time. This is how our hours line up with yours, so you know the best time to call. WhatsApp works at any hour and we reply when we open.</p>
+    </div>
+    <div class="table-wrap" data-reveal>
+      <table class="table">
+        <caption class="visually-hidden">Time difference between Pakistan and our customers' countries</caption>
+        <thead><tr><th scope="col">Where you are</th><th scope="col">Time difference from Pakistan</th><th scope="col">Good time to call</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">United Kingdom</th><td>Pakistan is 5 hours ahead in winter, 4 in summer</td><td>Your morning to early afternoon</td></tr>
+          <tr><th scope="row">United States (East Coast)</th><td>Pakistan is 10 hours ahead in winter, 9 in summer</td><td>Your early morning, or WhatsApp in the evening</td></tr>
+          <tr><th scope="row">United States (West Coast)</th><td>Pakistan is 13 hours ahead in winter, 12 in summer</td><td>WhatsApp in your evening for a morning reply</td></tr>
+          <tr><th scope="row">United Arab Emirates</th><td>Pakistan is 1 hour ahead</td><td>Most of your working day</td></tr>
+          <tr><th scope="row">Turkey</th><td>Pakistan is 2 hours ahead</td><td>Your morning to late afternoon</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="contact-note" data-reveal>Planning from abroad? Read <a href="{{ root }}blog/umrah-from-the-uk.html">travelling from the UK for Umrah</a> or see our <a href="{{ root }}international-flights.html">international flights</a>.</p>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="contact-faq-title">
+  <div class="container faq-block">
+    <div data-reveal>
+      <p class="eyebrow">Questions</p>
+      <h2 id="contact-faq-title">Before you contact us</h2>
+      <p>More answers on our <a href="{{ root }}faq.html">FAQ page</a>.</p>
+    </div>
+    <div class="accordion" data-reveal>
+      <details class="accordion__item" name="faq-contact"><summary>How quickly will you reply?<span class="accordion__icon" aria-hidden="true"></span></summary><div class="accordion__body"><p>During office hours we usually reply the same day. Messages sent at night or on Sunday are answered on the next working day.</p></div></details>
+      <details class="accordion__item" name="faq-contact"><summary>What details should I send?<span class="accordion__icon" aria-hidden="true"></span></summary><div class="accordion__body"><p>Your travel dates or month, departure city, number of adults and children, the service you need and any preferences such as hotel distance or airline.</p></div></details>
+      <details class="accordion__item" name="faq-contact"><summary>Can I visit your office?<span class="accordion__icon" aria-hidden="true"></span></summary><div class="accordion__body"><p>Yes, you are welcome during office hours. Calling ahead helps us make sure the right person is available for your enquiry.</p></div></details>
+      <details class="accordion__item" name="faq-contact"><summary>Is sending an enquiry a booking?<span class="accordion__icon" aria-hidden="true"></span></summary><div class="accordion__body"><p>No. Nothing is booked or charged until you have agreed a written quote and we have confirmed the booking in writing.</p></div></details>
+      <details class="accordion__item" name="faq-contact"><summary>How do I pay safely?<span class="accordion__icon" aria-hidden="true"></span></summary><div class="accordion__body"><p>Only pay into bank details sent to you in writing by our team with your quote. If you receive payment details from anyone else, call us first on {{ site.phone.display }}.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="contact-cta-title">
+  <div class="container">
+    <div class="cta-band" data-reveal>
+      <div><h2 id="contact-cta-title">Looking for ideas first? <em>Browse our services.</em></h2><p>See <a href="{{ root }}umrah-packages.html">Umrah</a>, <a href="{{ root }}hajj-packages.html">Hajj</a> and <a href="{{ root }}holiday-packages.html">holiday packages</a>.</p></div>
+      <div class="cta-band__actions">
+        <a class="btn btn--gold" href="{{ root }}services.html">All services</a>
+        <a class="btn btn--ghost-light" href="{{ root }}about.html">About us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TravelAgency","name":"{{ site.name }}","foundingDate":"2002","telephone":"{{ site.phone.display }}","email":"{{ site.email.display }}","openingHours":"Mo-Sa 10:00-19:00","address":{"@type":"PostalAddress","streetAddress":"{{ site.address.line1 }}","addressCountry":"PK"},"areaServed":["Pakistan","United Kingdom","United States","United Arab Emirates","Turkey"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"/index.html"},{"@type":"ListItem","position":2,"name":"Contact us","item":"/contact.html"}]}</script>
