@@ -1238,7 +1238,7 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
   'use strict';
 
   PQ.initToc = function initToc() {
-    const links = [...document.querySelectorAll('.toc a[href^="#"], .legal-toc a[href^="#"]')];
+    const links = [...document.querySelectorAll('.toc a[href^="#"], .legal-toc a[href^="#"], .faq-jump a[href^="#"]')];
     if (!links.length || !('IntersectionObserver' in window)) return;
     const map = new Map();
     for (const a of links) {

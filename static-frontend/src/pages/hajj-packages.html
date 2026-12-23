@@ -139,12 +139,15 @@ bodyClass: has-overlay-header page-hajj-packages
   </div>
 </section>
 <section class="section" aria-labelledby="faq-title">
-  <div class="container faq-block">
-    <div>
+  <div class="container faq-home__inner">
+    <div class="faq-home__aside">
       <p class="eyebrow">Questions</p>
       <h2 id="faq-title">Hajj questions</h2>
-      <p class="lead">Hajj rules change every season. If your question is about this year's policy, contact us and we will give you the latest position.</p>
-      <a class="arrow-link" href="{{ root }}faq.html">All frequently asked questions <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <p class="lead">Cannot find your answer? Our team is happy to explain over the phone or on WhatsApp.</p>
+      <div class="faq-home__contact">
+        <a class="btn btn--whatsapp" href="{{ site.whatsapp.href }}" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>Ask on WhatsApp</a>
+        <a class="arrow-link" href="{{ root }}faq.html">All FAQs <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      </div>
     </div>
     <div class="accordion">
         <details class="accordion__item" name="faq-hajj"><summary>When should I register my interest?<span class="accordion__icon" aria-hidden="true"></span></summary><div class="accordion__body"><p>As early as possible. Registration windows for both the Pakistan schemes and Nusuk usually open months before Hajj and places are limited.</p></div></details>

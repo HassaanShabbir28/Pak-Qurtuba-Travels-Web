@@ -3,7 +3,7 @@
   'use strict';
 
   PQ.initToc = function initToc() {
-    const links = [...document.querySelectorAll('.toc a[href^="#"], .legal-toc a[href^="#"]')];
+    const links = [...document.querySelectorAll('.toc a[href^="#"], .legal-toc a[href^="#"], .faq-jump a[href^="#"]')];
     if (!links.length || !('IntersectionObserver' in window)) return;
     const map = new Map();
     for (const a of links) {

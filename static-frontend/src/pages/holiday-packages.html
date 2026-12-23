@@ -137,10 +137,15 @@ bodyClass: has-overlay-header page-holiday-packages
 </section>
 
 <section class="section section--alt" aria-labelledby="h-faq-title">
-  <div class="container faq-block">
-    <div class="section-head" data-reveal>
+  <div class="container faq-home__inner">
+    <div class="faq-home__aside">
       <p class="eyebrow">Questions</p>
       <h2 id="h-faq-title">Holiday questions</h2>
+      <p class="lead">Cannot find your answer? Our team is happy to explain over the phone or on WhatsApp.</p>
+      <div class="faq-home__contact">
+        <a class="btn btn--whatsapp" href="{{ site.whatsapp.href }}" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>Ask on WhatsApp</a>
+        <a class="arrow-link" href="{{ root }}faq.html">All FAQs <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      </div>
     </div>
     <div class="accordion" data-reveal>
       <details class="accordion__item" name="faq-holiday"><summary>Do you have fixed departure dates?<span class="accordion__icon" aria-hidden="true"></span></summary><div class="accordion__body"><p>Most of our holidays are planned for your own dates. For group tours to the north and Turkey we sometimes set shared dates, which we can tell you about when you enquire.</p></div></details>

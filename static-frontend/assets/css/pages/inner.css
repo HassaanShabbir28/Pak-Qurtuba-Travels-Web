@@ -575,47 +575,29 @@ main ol[class] {
   margin: 0;
 }
 
-/* Inline links inside running text */
-main p a:not([class]),
-main li a:not([class]),
-main td a:not([class]),
-.text-link {
+/* Inline links inside running text: brand navy, no underline, gold on hover */
+main :is(p, li, td, dd, blockquote, figcaption) a:not([class]),
+main .text-link {
   color: var(--navy-700);
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: rgb(226 157 17 / 0.55);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-  transition: color var(--dur-fast), text-decoration-color var(--dur-fast);
+  text-decoration: none;
+  transition: color var(--dur-fast);
 }
 
-main p a:not([class]):hover,
-main li a:not([class]):hover,
-main td a:not([class]):hover,
-.text-link:hover {
+main :is(p, li, td, dd, blockquote, figcaption) a:not([class]):hover,
+main .text-link:hover {
   color: var(--gold-600);
-  text-decoration-color: var(--gold-600);
 }
 
-.on-dark p a:not([class]),
-.on-dark li a:not([class]),
-.side-card--dark a:not([class]),
-.cta-band a:not([class]),
-.page-hero p a:not([class]),
-.on-dark .text-link,
-.side-card--dark .text-link,
-.cta-band .text-link {
-  color: var(--gold-300);
-  text-decoration-color: rgb(243 205 124 / 0.5);
-}
-
-.on-dark p a:not([class]):hover,
-.side-card--dark a:not([class]):hover,
-.cta-band a:not([class]):hover,
-.cta-band .text-link:hover,
-.side-card--dark .text-link:hover {
+/* On dark panels inside the page: white links, gold on hover */
+main :is(.on-dark, .side-card--dark, .cta-band, .page-hero) :is(p, li, td, dd) a:not([class]),
+main :is(.on-dark, .side-card--dark, .cta-band, .page-hero) .text-link {
   color: var(--white);
-  text-decoration-color: var(--white);
+}
+
+main :is(.on-dark, .side-card--dark, .cta-band, .page-hero) :is(p, li, td, dd) a:not([class]):hover,
+main :is(.on-dark, .side-card--dark, .cta-band, .page-hero) .text-link:hover {
+  color: var(--gold-300);
 }
 
 /* Section heads keep the same rhythm as the homepage everywhere */
@@ -720,45 +702,6 @@ main table {
   max-width: 100%;
 }
 
-/* Table of contents (legal pages and guides) with the current section highlighted */
-.toc a,
-.legal-toc a {
-  display: block;
-  padding: 0.45rem 0.75rem;
-  border-left: 2px solid var(--line);
-  color: var(--text-muted);
-  text-decoration: none;
-  font-size: var(--fs-sm);
-  transition: color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
-}
-
-.toc a:hover,
-.legal-toc a:hover {
-  color: var(--navy-900);
-  border-left-color: var(--gold-500);
-}
-
-.toc a.is-active,
-.legal-toc a.is-active {
-  color: var(--navy-900);
-  font-weight: 700;
-  border-left-color: var(--gold-500);
-  background: var(--gold-100);
-}
-
-.toc {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.toc__title {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gold-600);
-}
-
 [id] {
   scroll-margin-top: calc(var(--header-h) + 1.5rem);
 }
@@ -800,53 +743,155 @@ main table {
   }
 }
 
-/* Navigation style links keep their own look (not the running text underline) */
-main .breadcrumbs a,
-main .toc a,
-main .legal-toc a,
-main .faq-jump a,
-main nav a {
+/* Breadcrumbs */
+main .breadcrumbs li a:not([class]) {
+  color: rgb(255 255 255 / 0.8);
+  font-weight: 600;
   text-decoration: none;
-  font-weight: inherit;
 }
 
-main .breadcrumbs a {
-  color: rgb(255 255 255 / 0.85);
-}
-
-main .breadcrumbs a:hover {
+main .breadcrumbs li a:not([class]):hover {
   color: var(--gold-300);
 }
 
-main .toc a,
-main .legal-toc a {
-  color: var(--text-muted);
+/* Every table of contents (guides, legal pages, FAQ topics): plain by default,
+   gold tint on hover, gold tint and bar for the section being read */
+.toc,
+.legal-toc {
+  display: grid;
+  gap: 0.75rem;
 }
 
-main .toc a:hover,
-main .legal-toc a:hover,
-main .toc a.is-active,
-main .legal-toc a.is-active {
-  color: var(--navy-900);
+.toc__title {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-600);
 }
 
-main .toc ol,
-main .legal-toc ol {
+main :is(.toc, .legal-toc, .faq-jump) ol,
+main :is(.toc, .legal-toc, .faq-jump) ul {
   list-style: none;
   padding: 0;
   margin: 0;
+  display: grid;
+  gap: 2px;
 }
 
-/* Text blocks (eyebrow, heading, lists, paragraphs) get the same vertical rhythm everywhere */
-main div:has(> .eyebrow + h2):not(.section-head):not(.split__body):not(.faq-block > div) > * + * {
-  margin-top: 1rem;
+main :is(.toc, .legal-toc, .faq-jump) li a:not([class]) {
+  display: block;
+  min-height: 0;
+  padding: 0.5rem 0.8rem;
+  margin: 0;
+  border-left: 2px solid var(--line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--dur-fast), background-color var(--dur-fast), border-color var(--dur-fast);
 }
 
-main div:has(> .eyebrow + h2):not(.section-head) > .eyebrow + h2 {
-  margin-top: 0.75rem;
+main :is(.toc, .legal-toc, .faq-jump) li a:not([class]):hover {
+  color: var(--navy-900);
+  background: var(--gold-100);
+  border-left-color: var(--gold-300);
 }
 
-main div:has(> .eyebrow + h2) > h2 + .ticks,
-main div:has(> .eyebrow + h2) > h2 + p {
-  margin-top: 1.25rem;
+main :is(.toc, .legal-toc, .faq-jump) li a.is-active {
+  color: var(--navy-900);
+  font-weight: 700;
+  background: var(--gold-100);
+  border-left-color: var(--gold-500);
+}
+
+/* Customer review cards: equal height, author line pinned to the bottom */
+.exp-reviews {
+  align-items: stretch;
+}
+
+.exp-review {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.exp-review blockquote {
+  flex: 1;
+}
+
+.exp-review figcaption {
+  margin-top: auto;
+}
+
+main .exp-review figcaption a:not([class]) {
+  color: var(--navy-700);
+}
+
+/* A call to action section directly after another section does not double the spacing */
+main .section:has(> .container > .cta-band) {
+  padding-top: 0;
+}
+
+main .section--alt + .section:has(> .container > .cta-band) {
+  padding-top: var(--section-y);
+}
+
+/* Page FAQ intro matches the homepage FAQ */
+.faq-block > :first-child p {
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+}
+
+.faq-block h2 em {
+  color: var(--sky-500);
+}
+
+.faq-block__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 0.5rem;
+}
+
+main .exp-reviews {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+@media (min-width: 640px) {
+  main .exp-reviews {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  main .exp-reviews {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+main .exp-review {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+}
+
+main .exp-review blockquote {
+  flex: 1 1 auto;
+}
+
+main .exp-review figcaption {
+  margin-top: auto;
+}
+
+/* The closing call to action sits closer to the footer */
+main .section:has(> .container > .cta-band):last-child {
+  padding-bottom: clamp(3rem, 2rem + 3vw, 4.5rem);
 }
