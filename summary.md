@@ -228,3 +228,6 @@ Last updated: 23 December 2026
   - GA4 and Search Console
   - then a PageSpeed report on the live domain
 - **Rebuild steps now:** `node tools/media.mjs`, `node tools/convert.mjs`, `node tools/minify.mjs` (run `npm i` once in `tools/`), then `seed.php`.
+- **Plugins installed (owner approved, 23 December 2026):**
+  - **WP Super Cache** is on (`WP_CACHE` set in `wp-config.php`). Pages are cached for visitors who are not logged in, and `seed.php` clears the cache after seeding.
+  - **WP Mail SMTP** is active but not set up yet. The owner enters the SMTP or Gmail details under WP Mail SMTP > Settings (never in chat or in the repo).

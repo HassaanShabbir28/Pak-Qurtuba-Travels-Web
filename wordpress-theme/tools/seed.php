@@ -28,7 +28,7 @@ function say($m) { echo $m . "\n"; }
 
 /* ---------- theme ---------- */
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
-foreach (['advanced-custom-fields-pro/acf.php', 'contact-form-7/wp-contact-form-7.php', 'svg-support/svg-support.php', 'classic-editor/classic-editor.php', 'wordpress-seo/wp-seo.php'] as $pl) if (file_exists(WP_PLUGIN_DIR . '/' . $pl) && !is_plugin_active($pl)) activate_plugin($pl);
+foreach (['advanced-custom-fields-pro/acf.php', 'contact-form-7/wp-contact-form-7.php', 'svg-support/svg-support.php', 'classic-editor/classic-editor.php', 'wordpress-seo/wp-seo.php', 'wp-super-cache/wp-cache.php', 'wp-mail-smtp/wp_mail_smtp.php'] as $pl) if (file_exists(WP_PLUGIN_DIR . '/' . $pl) && !is_plugin_active($pl)) activate_plugin($pl);
 if (get_stylesheet() !== 'pakqurtubatravels') {
 	switch_theme('pakqurtubatravels');
 	exit("Theme activated. Run the seeder again so the theme's post types load.\n");
@@ -422,4 +422,5 @@ if (class_exists('WPSEO_Options')) {
 }
 
 flush_rewrite_rules();
+if (function_exists('wp_cache_clear_cache')) wp_cache_clear_cache(); // WP Super Cache: show the new content right away
 say('Done. Site: ' . home_url('/'));
