@@ -14,7 +14,8 @@
  * from a web server. Don't edit generated files; edit src/ and assets/ instead.
  *
  * Templating, deliberately small:
- *   front matter     ---\nkey: value\n--- at the top of a page
+ *   front matter     <!---\nkey: value\n---> at the top of a page
+ *   <script data-source-only>  removed from the output (sends a template opened directly to its built page)
  *   {{> partial}}    include src/partials/partial.html (nested includes allowed)
  *   {{ key.path }}   HTML-escaped value from the page context (site, page, root, year)
  *   {{{ key.path }}} raw value
@@ -78,8 +79,10 @@ async function walk(dir) {
 }
 
 function parseFrontMatter(text) {
-  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-  if (!m) return { data: {}, body: text };
+  // Front matter sits in an HTML comment (<!--- ... --->) so it stays hidden if the
+  // template is opened in a browser; plain --- ... --- is accepted too.
+  const m = text.match(/^(?:<!)?---\r?\n([\s\S]*?)\r?\n---(?:>)?\r?\n?/);
+  if (!m) return { data: {}, body: stripSourceOnly(text) };
   const data = {};
   for (const line of m[1].split(/\r?\n/)) {
     const i = line.indexOf(':');
@@ -91,7 +94,12 @@ function parseFrontMatter(text) {
     }
     data[key] = value;
   }
-  return { data, body: text.slice(m[0].length) };
+  return { data, body: stripSourceOnly(text.slice(m[0].length)) };
+}
+
+/** Removes <script data-source-only> blocks: they only redirect a template opened directly to its built page. */
+function stripSourceOnly(body) {
+  return body.replace(/<script data-source-only>[\s\S]*?<\/script>\r?\n?/g, '');
 }
 
 /* ---------- CSS ---------- */

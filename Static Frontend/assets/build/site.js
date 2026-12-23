@@ -1285,6 +1285,21 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
     }
   }
 
+  // Tuck the floating WhatsApp and chat buttons away while a form marked
+  // [data-float-clear] is on screen, so they never cover its controls.
+  const clearZones = document.querySelectorAll('[data-float-clear]');
+  if (clearZones.length && 'IntersectionObserver' in window) {
+    const visible = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      document.body.classList.toggle('floats-tucked', visible.size > 0);
+    }, { rootMargin: '0px 0px -12% 0px' });
+    clearZones.forEach((el) => io.observe(el));
+  }
+
   // Customer account preview modal.
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('[data-account-open]');
