@@ -337,3 +337,10 @@ Last updated: 23 December 2026
 - **Email plan (24 December 2026):**
   - The Hostinger mailbox is free for the first year only (per the plan page); check the renewal price before 2027-12-23.
   - Use `info@pakqurtubatravels.com` only as the SMTP sender. Leads are stored in the WordPress Leads/CRM database and notifications go to pakqurtubatravels@gmail.com (and staff emails in Phase 2).
+- **Subscriptions check (24 December 2026, read-only):**
+  - **Starter Business Email:** trial, auto-renew ON, renews $7.08/yr on 2027-12-24.
+  - **Ecommerce Growth:** trial add-on, not needed, auto-renew ON, renews $23.88/yr on 2027-12-23. Recommend turning auto-renew off (asked the owner).
+  - **Hosting:** renews $203.88 on 2027-12-09.
+  - **.COM:** renews $20.19 on 2027-11-26.
+  - Mailbox `info@pakqurtubatravels.com` created by the owner.
+  - WP Mail SMTP not configured yet: mailer is still the default PHP mail and no password is set.
