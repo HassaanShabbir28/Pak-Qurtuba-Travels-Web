@@ -354,4 +354,4 @@ Last updated: 23 December 2026
 - Website forms now open WhatsApp with a proper message: a greeting, the service, "Trip details" and "Contact details" sections with bullet points, a polite closing, and the site name.
 - Labels were fixed (Travellers instead of "Umrah details", "(optional)" removed), and dates are shown in a readable format.
 - Tested in headless Chrome on the static build (hero quote form and contact form). Static and theme bundles were rebuilt and minified.
-- The live upload is waiting for the owner's approval.
+- Uploaded to the live site (site.min.js) after owner approval; LiteSpeed cache purged; the live file is confirmed served with the new version.

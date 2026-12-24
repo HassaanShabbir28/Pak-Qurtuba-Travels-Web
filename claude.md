@@ -410,6 +410,7 @@ The objective is to create a maintainable business platform that can grow with P
 
 Always prioritize business usability, customer experience, performance, security and long-term maintainability.
 
+## update summary.md every time of each prompt
 
 ## SEO Rule
 
@@ -471,3 +472,92 @@ PageSpeed Insights mobile report shared.
 Screaming Frog crawl showing no 4xx errors, no missing or duplicate titles/H1s, and no missing alt text.
 Old URL list re-crawled: every old URL returns 200 or a single 301, with no 404s and no chains.
 Let me know if anything is unclear before you start
+
+
+## These below notes are for wordpress conversion of phase 1
+
+Act as an Expert Senior WordPress & ACF Pro Developer.
+Frontend : https://pak-qurtuba-travels-web.vercel.app/
+### 🚨 CRITICAL CONTEXT & SOURCE DIRECTORY
+1. **Source Code Location:** The complete, 100% approved static frontend has been added directly inside the workspace in the folder:
+   📁 `static-frontend`
+2. **STRICT File Copy Rule (NO CUTTING):** Always **COPY** files, assets, CSS, JS, SVGs, and images from `static-frontend` to the theme directory. **DO NOT CUT or MOVE** any files, so the static folder remains completely intact as a 100% accurate backup.
+3. **100% Asset & Code Parity:** Ensure NOTHING is missed or left behind. The exact folder structure, assets, CSS, custom JS scripts, SVGs, and canvas elements must be preserved and properly enqueued in `functions.php`.
+4. **Zero UI/Code Modification Rule:** You MUST NOT alter, redesign, tweak, or rewrite ANY HTML tags, DOM structures, CSS classes, CSS files, custom JavaScript scripts, canvases, SVGs, or motion/animation code. Everything on the frontend is 100% client-approved. 
+
+---
+
+### 📌 STEP-BY-STEP WORKFLOW (STRICT EXECUTION ORDER)
+
+Do NOT write code for the entire site at once. We will proceed strictly page-by-page upon my explicit command.
+
+#### **STEP 1: Assets Copy, Theme Enqueue & Global Structure (Current Phase)**
+- Copy all CSS, JS, fonts, images, SVGs, and asset folders from `static-frontend` into the theme folder.
+- Properly enqueue all stylesheets and scripts in `functions.php`.
+- Setup `header.php`, `footer.php`, and WordPress native menu registration in `functions.php` without breaking any header/footer dropdown animations or dynamic header logic.
+
+#### **STEP 2: Header, Footer, & Dynamic WP Menus**
+- Make Header, Footer, Header Menus, and Footer Menus fully dynamic via **WP Admin > Appearance > Menus** and ACF fields (for logo, footer text, social links, buttons, etc.). and create separate tabs for each.
+
+#### **STEP 3: Per-Page Step-by-Step Migration (Only upon my command)**
+For every requested page:
+1. Copy HTML/structure from `static-frontend`.
+2. Create full page template in `/templates/` (e.g., `templates/page-home.php`).
+3. Extract reusable sections into `/template-parts/` (e.g., Privacy/Sensitive Data section).
+4. Create and programmatically register ACF Field Groups with properly prefixed field names and section toggles.
+5. Create/Publish the WordPress page and automatically assign its respective template.
+6. Auto-seed / enter 100% exact static data into ACF fields/database so no manual content entry is required.
+7. **WAIT FOR MY Explicit APPROVAL** before moving to the next page.
+8. Add field description of each field. field must show in acf field group. Data entry in fields must b same as static site
+9. For those sections which are same like any CTA or any other section , make its template part for re-useable purpse
+10. -
+11. strictly follow seo rules given below
+12. convert images into webp , upload in media library
+13. spaces between elements and sections must be same as static site , each an everything must be same as static site site
+---
+
+### ⚙️ ACF PRO IMPLEMENTATION & DATA STANDARDS
+
+1. **Auto-Seeding & Complete Dynamic Control:**
+   - Every single text string, headline, image, SVG, background, icon, link, and CTA button MUST be 100% dynamic via ACF so the client can update everything easily.
+   - Automatically extract images/icons/SVGs from the static folder, register/upload them to the WP Media Library (with SVG support enabled), and attach them directly to ACF fields in the database.
+
+2. **Field Types & Pattern Identification:**
+   - **Repeater Fields:** Identify all repeating cards, grids, lists, and slider slides and map them to `ACF Repeater` fields.
+   - **Buttons / Links:** ALWAYS use the ACF `Link` field type (array returning URL, title, and target) so link text, destination URL, and "open in new tab" behavior are cleanly managed in one place.
+   - **Section Toggles:** Every section must start with an ACF `True/False` toggle (e.g., `show_hero_section`, default = `1`). If set to `0`, do not render the section wrapper in DOM.
+   - **Field's label:** Every acf field must has a short description so client can easily understand the purpose of each field. Also each field name must be humanized and with proper prefix that match it with section so client understand the field. 
+
+3. **Forms Handling:**
+   - **Make all forms in contact form 7** Keep all forms strictly same as they appear in `static-frontend`. the cf7's extra p and div tags must not disturbs my form Ui 
+
+---
+
+### 🚀 INITIAL START COMMAND
+Confirm your complete understanding of these instructions. Start by acknowledging the rules, then prepare to execute **STEP 1** (Copying assets/structure from `static-frontend`, enqueuing them in `functions.php`, and preparing `header.php` and `footer.php`). Do NOT start page migration until told to do so.
+
+
+### Important 
+Please make the ACF field tabs and fields name meaningfull with the respective sections 
+For exmple : for btn instead of button , use [section] Button etc .
+Use proper and separate tabs for each sections so content doesn't mixup
+Common layout like header footer , CTAs should go in theme options but with separate tabs 
+Use proper humanized pre fix name of acf field groups and labels and descriptions
+
+## blogs 
+use default posts type 
+
+## Forms 
+All forms must be developed in CF7 , but make sure the cf7 built in div and p tags don't disturb our UI , I need 100% same as my static frontend 
+
+## Optimisation
+site pages must be full fast in mobile as well as desktop 
+optimise the css js minify them but nothing should break 
+images loading text loading all must fast 
+images format must be webp
+proper alt texts
+pre loaders , fetch priority high etc all must setup
+
+## folder added 
+I have added the wordpress folder to the worsspace 
+now ready to convert in wp
