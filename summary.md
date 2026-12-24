@@ -287,3 +287,8 @@ Last updated: 23 December 2026
 - **24 December 2026:**
   - `pakqurtubatravels.com` is Active, expires 2027-12-23, auto-renew on.
   - hPanel still shows "Claim your free domain": either the domain was paid separately (ask support to apply the free-domain credit or refund it) or the checklist has not updated.
+- **Invoice checked (24 December 2026):**
+  - Unlimited Web Hosting, 1 year: $59.88. The renewal list price is $203.88 a year, so check for multi-year deals before 2027-12-23.
+  - Domain and ICANN fee: $0. The free domain was applied, so the "Claim free domain" card is only stale.
+  - Daily Backup is included.
+  - Next: SSH key access for deployment (needs the owner's OK).
