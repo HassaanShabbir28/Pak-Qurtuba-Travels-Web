@@ -355,3 +355,9 @@ Last updated: 23 December 2026
 - Labels were fixed (Travellers instead of "Umrah details", "(optional)" removed), and dates are shown in a readable format.
 - Tested in headless Chrome on the static build (hero quote form and contact form). Static and theme bundles were rebuilt and minified.
 - Uploaded to the live site (site.min.js) after owner approval; LiteSpeed cache purged; the live file is confirmed served with the new version.
+
+## Staging site
+- Free Hostinger staging created at staging.pakqurtubatravels.com (files in public_html/staging, separate database). No new subscription or charge appeared in billing.
+- Staging has "Discourage search engines" on (pages show noindex, nofollow; robots.txt disallows all). It uses the owner's test phone and email; WP login credentials are the same as live.
+- Live is unchanged: index,follow and the official number.
+- Workflow from now on: every change goes to staging first. After the owner approves, only the changed files go to live. Hostinger's one-click publish is never used, because it would overwrite live leads and the official contacts.
