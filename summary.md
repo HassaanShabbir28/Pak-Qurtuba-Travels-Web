@@ -284,3 +284,6 @@ Last updated: 23 December 2026
 - **Hosting purchased (23 December 2026):**
   - The owner bought Hostinger hosting (1 year, per their message) and claimed `pakqurtubatravels.com` as the free domain.
   - At the time it showed "Not registered". Next: click Set up, fill the contact profile, verify the ICANN email, turn on auto-renew.
+- **24 December 2026:**
+  - `pakqurtubatravels.com` is Active, expires 2027-12-23, auto-renew on.
+  - hPanel still shows "Claim your free domain": either the domain was paid separately (ask support to apply the free-domain credit or refund it) or the checklist has not updated.
