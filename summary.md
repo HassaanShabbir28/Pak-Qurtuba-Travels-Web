@@ -292,3 +292,7 @@ Last updated: 23 December 2026
   - Domain and ICANN fee: $0. The free domain was applied, so the "Claim free domain" card is only stale.
   - Daily Backup is included.
   - Next: SSH key access for deployment (needs the owner's OK).
+- **Hostinger connected (24 December 2026):**
+  - The `hostinger@hostinger` Claude Code plugin is installed (MCP: mcp.hostinger.com, auto-update on).
+  - Sign-in is pending: restart Claude Code, then sign in in the browser.
+  - **Owner rule:** no change in the hosting without explicit permission, especially payments, paid add-ons and security.
