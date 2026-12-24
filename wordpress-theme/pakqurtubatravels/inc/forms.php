@@ -37,7 +37,7 @@ add_filter('do_shortcode_tag', function ($output, $tag, $attr) {
 	}
 	$open .= ' action="' . esc_attr($action[1] ?? '') . '" method="post" data-wpcf7-id="' . (int) $form->id() . '">';
 
-	$html = $open . pq_fix_links(trim($inner)) . '<div class="wpcf7-hidden" hidden>' . ($hidden[1] ?? '') . '</div></form>';
+	$html = $open . pq_fix_links(trim($inner)) . '<div class="wpcf7-hidden" hidden>' . ($hidden[1] ?? '') . '<input type="text" name="pq_website" value="" tabindex="-1" autocomplete="off" aria-hidden="true"></div></form>';
 
 	// page specific parts of a shared form: {{p}} id prefix, {{heading}}, {{subject}}
 	$vars = $GLOBALS['pq_form_vars'] ?? [];
@@ -49,3 +49,18 @@ add_filter('do_shortcode_tag', function ($output, $tag, $attr) {
 
 /** CF7 does not need its own spam honeypot markup here; keep its REST response small. */
 add_filter('wpcf7_form_response_output', '__return_empty_string');
+
+
+/**
+ * Free bot protection, no third-party service: a hidden "website" field that people never fill,
+ * a token that only the site's own script adds, and a minimum time on the page before sending.
+ * A submission that fails any check is marked as spam: no email is sent and no lead is saved.
+ */
+add_filter('wpcf7_spam', function ($spam) {
+	if ($spam) return $spam;
+	$p = wp_unslash($_POST);
+	if (!empty($p['pq_website'])) return true;
+	if (($p['pq_human'] ?? '') !== 'pqt-' . gmdate('Y')
+		&& ($p['pq_human'] ?? '') !== 'pqt-' . (gmdate('Y') - 1)) return true;
+	return (int) ($p['pq_elapsed'] ?? 0) < 2000;
+}, 20);

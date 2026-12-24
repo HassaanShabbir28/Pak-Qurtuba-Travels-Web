@@ -361,3 +361,9 @@ Last updated: 23 December 2026
 - Staging has "Discourage search engines" on (pages show noindex, nofollow; robots.txt disallows all). It uses the owner's test phone and email; WP login credentials are the same as live.
 - Live is unchanged: index,follow and the official number.
 - Workflow from now on: every change goes to staging first. After the owner approves, only the changed files go to live. Hostinger's one-click publish is never used, because it would overwrite live leads and the official contacts.
+
+## Form bot protection (free, no third-party service)
+- Every CF7 form now has a hidden honeypot field (pq_website). The site's own script adds a token, and a submission sent less than 2 seconds after the page loads is refused. Failed checks are marked as spam, so no email is sent and no lead is saved.
+- Files: inc/forms.php and assets/wp/cf7-bridge.js (plus .min). There is no visible UI change.
+- Tested on staging first, then put live on the owner's instruction. Live results: a direct bot POST got "spam", and a real browser submission got "mail_sent". The test lead was deleted.
+- Staging email is not sending: WP Mail SMTP on staging cannot authenticate, because the copied password does not decrypt there. The owner needs to re-enter the mailbox password in WP Mail SMTP on staging.

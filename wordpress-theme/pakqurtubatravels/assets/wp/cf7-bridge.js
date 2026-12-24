@@ -12,6 +12,7 @@
   'use strict';
 
   var cfg = window.pqCf7 || {};
+  var loadedAt = Date.now();
 
   function statusOf(form) {
     return form.querySelector('.form-status');
@@ -35,6 +36,9 @@
     if (!ok || !cfg.rest) return;
 
     var data = new FormData(form);
+    // bot checks (see inc/forms.php): proof the page's own script sent it, and time on the page
+    data.set('pq_human', 'pqt-' + new Date().getUTCFullYear());
+    data.set('pq_elapsed', String(Date.now() - loadedAt));
     // inputs in disabled or hidden steps are left out by FormData already
     fetch(cfg.rest + encodeURIComponent(form.dataset.wpcf7Id) + '/feedback', {
       method: 'POST',
