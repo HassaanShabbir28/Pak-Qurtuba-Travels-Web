@@ -79,10 +79,10 @@ add_filter('wpseo_schema_graph', function ($graph, $context) {
  */
 add_action('wp_head', function () {
 	if (!get_option('blog_public') || is_user_logged_in()) return;
-	$id = apply_filters('pq_google_tag_id', 'GTM-TQGB2BXR');
-	if (!preg_match('/^(GTM|G)-[A-Z0-9]+$/', $id)) return;
+	$id = apply_filters('pq_google_tag_id', 'G-N0FEFVL9C3');
+	if (!preg_match('/^G-[A-Z0-9]+$/', $id)) return;
 	printf(
-		"<script async src=\"https://www.googletagmanager.com/gtm.js?id=%s\"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>\n",
+		"<script async src=\"https://www.googletagmanager.com/gtag/js?id=%1\$s\"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','%1\$s');</script>\n",
 		esc_attr($id)
 	);
 }, 1);

@@ -369,4 +369,4 @@ Last updated: 23 December 2026
 - Staging email is not sending: WP Mail SMTP on staging cannot authenticate, because the copied password does not decrypt there. The owner needs to re-enter the mailbox password in WP Mail SMTP on staging.
 
 ## Google Analytics (GA4)
-- Google tag GTM-TQGB2BXR was added in inc/seo.php (async, in the head). It is printed only when the site is public and the visitor is not logged in, so staging, local copies and admins are not counted. It is live and verified.
+- GA4 gtag.js G-N0FEFVL9C3 (gtag config) was added in inc/seo.php (async, in the head). It is printed only when the site is public and the visitor is not logged in, so staging, local copies and admins are not counted. It is live and verified.
