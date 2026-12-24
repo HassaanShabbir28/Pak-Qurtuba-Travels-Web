@@ -71,3 +71,18 @@ add_filter('wpseo_schema_graph', function ($graph, $context) {
 	return $graph;
 }, 10, 2);
 
+
+/**
+ * Google tag (Google Analytics 4 through the Google tag container), loaded asynchronously so it
+ * does not slow the page. Printed only when the site is open to search engines, so staging and
+ * local copies send no visits. Change the ID with the "pq_google_tag_id" filter.
+ */
+add_action('wp_head', function () {
+	if (!get_option('blog_public') || is_user_logged_in()) return;
+	$id = apply_filters('pq_google_tag_id', 'GTM-TQGB2BXR');
+	if (!preg_match('/^(GTM|G)-[A-Z0-9]+$/', $id)) return;
+	printf(
+		"<script async src=\"https://www.googletagmanager.com/gtm.js?id=%s\"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>\n",
+		esc_attr($id)
+	);
+}, 1);

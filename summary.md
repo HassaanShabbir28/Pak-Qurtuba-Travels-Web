@@ -367,3 +367,6 @@ Last updated: 23 December 2026
 - Files: inc/forms.php and assets/wp/cf7-bridge.js (plus .min). There is no visible UI change.
 - Tested on staging first, then put live on the owner's instruction. Live results: a direct bot POST got "spam", and a real browser submission got "mail_sent". The test lead was deleted.
 - Staging email is not sending: WP Mail SMTP on staging cannot authenticate, because the copied password does not decrypt there. The owner needs to re-enter the mailbox password in WP Mail SMTP on staging.
+
+## Google Analytics (GA4)
+- Google tag GTM-TQGB2BXR was added in inc/seo.php (async, in the head). It is printed only when the site is public and the visitor is not logged in, so staging, local copies and admins are not counted. It is live and verified.
