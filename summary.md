@@ -345,3 +345,7 @@ Last updated: 23 December 2026
   - Mailbox `info@pakqurtubatravels.com` created by the owner.
   - WP Mail SMTP not configured yet: mailer is still the default PHP mail and no password is set.
 - **Auto-renew off (24 December 2026, owner approved):** Ecommerce Growth (unneeded). It ends 2027-12-23 with no charge. Email, hosting and domain stay on auto-renew because they are needed.
+- **24 December 2026:**
+  - SMTP live test passed: the test email and a test lead both reached the official Gmail Inbox, sent from the info@ mailbox. The test lead was deleted.
+  - The Vercel preview is now noindex (X-Robots-Tag header; its sitemap is removed at build). The live site is pakqurtubatravels.com.
+  - SSH is kept on at the owner's choice, for the next phases.
