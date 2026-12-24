@@ -303,3 +303,19 @@ Last updated: 23 December 2026
 - **Hostinger website created (24 December 2026, owner approved):**
   - Empty website `pakqurtubatravels.com` on hosting account u982826216, datacenter India (Mumbai). Setup completed.
   - No WordPress installed yet: the local site will be migrated (archive + SQL) so no new admin password is created.
+- **Live import (24 December 2026, owner approved):**
+  - The local site was imported to Hostinger (archive + SQL through the WordPress import). Admin user, ACF key, content and media came across.
+  - Prepared before upload: root `.htaccess`, WP Super Cache removed (use LiteSpeed Cache on Hostinger), `readme.html` and `license.txt` removed.
+  - Checks:
+    - all pages 200
+    - https on, and http and www 301 to https://pakqurtubatravels.com
+    - old .html URLs 301
+    - wp-config, xmlrpc and .sql/.zip files return 403
+    - the stray `database.sql` was emptied and blocked
+  - Staging guard: mu-plugin `wp-content/mu-plugins/pqt-staging.php` forces noindex (meta + X-Robots-Tag). **Delete it at launch.**
+  - Pending (needs SSH, owner permission asked):
+    - `wp search-replace` for a few http:// links
+    - shuffle salts
+    - LiteSpeed Cache
+    - server cron (DISABLE_WP_CRON)
+    - password-protect staging
