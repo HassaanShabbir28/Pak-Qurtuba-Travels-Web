@@ -300,3 +300,6 @@ Last updated: 23 December 2026
   - 0 websites so far.
   - Domains: `pakqurtubatravels.com` active until 2027-12-23.
   - One unused `free_domain` credit is still listed as pending_setup. It may be leftover, since the .com invoice was $0. Leave it alone unless the owner wants a second domain.
+- **Hostinger website created (24 December 2026, owner approved):**
+  - Empty website `pakqurtubatravels.com` on hosting account u982826216, datacenter India (Mumbai). Setup completed.
+  - No WordPress installed yet: the local site will be migrated (archive + SQL) so no new admin password is created.
