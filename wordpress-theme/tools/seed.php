@@ -114,7 +114,7 @@ function pq_seed_form($def) {
 		'active' => true,
 		'subject' => 'Website enquiry: ' . $def['title'],
 		'sender' => 'Pak Qurtuba Travels <wordpress@' . preg_replace('/^www\./', '', (string) wp_parse_url(home_url(), PHP_URL_HOST)) . '>',
-		'recipient' => 'mhshabbir19@gmail.com',
+		'recipient' => 'pakqurtubatravels@gmail.com',
 		'body' => "New enquiry from the website.\n\nForm: " . $def['title'] . "\nPage: [_url]\nReceived: [_date] [_time]\n\n" . implode("\n", $lines) . "\n\nThis enquiry is also saved under Leads in the dashboard.",
 		'additional_headers' => in_array('email', $names, true) ? 'Reply-To: [email]' : '',
 		'attachments' => '',

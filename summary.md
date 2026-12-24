@@ -319,3 +319,13 @@ Last updated: 23 December 2026
     - LiteSpeed Cache
     - server cron (DISABLE_WP_CRON)
     - password-protect staging
+- **Live security and fixes (24 December 2026, owner approved):**
+  - SSH turned on. A DB backup is kept in `~/backups` (chmod 600, outside public_html).
+  - `wp search-replace`: http to https (1707 replacements) and mhshabbir19@gmail.com to **pakqurtubatravels@gmail.com** (47). Theme default and seed updated to match.
+  - Salts shuffled. `DISALLOW_FILE_EDIT` and `DISABLE_WP_CRON` set. Server cron runs `wp-cron.php` every 5 minutes.
+  - **LiteSpeed Cache** (free): page cache on; its minify, combine and lazy-load are off because the theme already handles them.
+  - **Wordfence** (free): alerts go to the official email, locks out after 5 failed logins.
+  - Security headers added: HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy.
+  - Official agency number from the domain WHOIS: **+92 311 1276454**. The site keeps the test number +92 3701449631 for now, at the owner's request.
+  - The owner says the site is approved. Noindex mu-plugin still in place pending the launch decision.
+  - SMTP: not configured. Claude does not create or share passwords; the owner sets the mailbox password or Gmail App Password.

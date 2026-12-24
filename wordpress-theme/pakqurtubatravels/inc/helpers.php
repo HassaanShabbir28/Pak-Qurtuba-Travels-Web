@@ -38,7 +38,7 @@ function pq_contact() {
 	if ($c !== null) return $c;
 	$phone = (string) pq_opt('contact_phone_number', '+92 3701449631');
 	$wa    = (string) pq_opt('contact_whatsapp_number', $phone);
-	$email = (string) pq_opt('contact_email', 'mhshabbir19@gmail.com');
+	$email = (string) pq_opt('contact_email', 'pakqurtubatravels@gmail.com');
 	$c = [
 		'phone_display'    => $phone,
 		'phone_href'       => 'tel:' . preg_replace('/[^0-9+]/', '', $phone),
