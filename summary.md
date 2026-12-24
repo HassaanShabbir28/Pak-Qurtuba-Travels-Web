@@ -377,3 +377,6 @@ Last updated: 23 December 2026
 
 ## Phase 2 plan document
 - docs/Phase-2-Plan-Lead-Generation-CRM.docx covers lead sources and their limits, the lead flow, the three dashboards, outreach rules, the build approach and security, what is needed from the company, a four-stage work plan, and the decisions the owner needs to make. It is waiting for owner approval; Phase 2 has not started.
+
+## Owner decisions on the Phase 2 plan
+- Build inside the current WordPress site and hosting (no MERN or n8n). Keep the official WhatsApp number (no new number). The chatbot gets more free fixed answers for now; paid AI comes later. Phase 2 must not start until the owner says so after reading the document.
