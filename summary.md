@@ -384,3 +384,23 @@ Last updated: 23 December 2026
 
 ## Lead details fix
 - Bot-check fields (pq_human, pq_elapsed) were showing in the Lead details. They are now skipped when a lead is saved, and travel months show as words (January 2027 instead of 2027-01). The fix is in inc/leads.php, deployed to staging and live (with owner approval). Existing leads were cleaned: 2645 on live, and 3 test leads on staging.
+
+## Phase 2 Step 1: CRM login and roles (staging)
+- New plugin at wordpress-plugins/pqt-crm, kept separate from the theme. It runs only on /crm/ requests, so the public site is untouched. To go live: copy the folder and activate it.
+- Roles:
+  - Supervisor: the WP administrator. Full site + CRM. The only role that can create CRM Admins.
+  - CRM Admin, e.g. CEO: CRM only. Can add staff, but not other CRM Admins.
+  - Manager.
+  - Team Member.
+  - Auto Leads Operator.
+  - Every page and action checks capabilities on the server. CRM-only users are redirected away from wp-admin and get no admin bar. Self-registration stays off.
+- Pages: branded /crm/login/, Overview (role, access list, activity, team counts), Team (add a member; they set their own password from the email link; change role; deactivate signs them out everywhere), Activity log, My account, and the access-denied and 404 states.
+- Security:
+  - Nonces on every form.
+  - 5 failed sign-ins → 15-minute lock.
+  - Deactivated accounts are blocked everywhere.
+  - Sign-ins, failed sign-ins and team changes are logged (table wp_pqt_activity).
+  - Pages are noindex and never cached.
+- Design: same colours, fonts and logo as the website. Subtle animations that respect reduced motion. Mobile drawer.
+- Floating "CRM help" assistant: free and rule-based. It only explains pages and actions the user's role allows, and is built to swap in AI later.
+- Tested on staging: the role matrix was checked server-side (CEO, Agent, Supervisor), and desktop and mobile were checked visually. Test accounts test.ceo@example.com and test.agent@example.com exist on staging only.

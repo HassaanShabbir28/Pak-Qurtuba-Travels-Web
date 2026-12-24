@@ -1,0 +1,60 @@
+<?php
+/**
+ * CRM sign-in page.
+ *
+ * @var string $error
+ */
+defined('ABSPATH') || exit;
+$title = 'Sign in';
+include __DIR__ . '/head.php';
+$signed_out = isset($_GET['signed_out']);
+?>
+<body class="crm-auth">
+<main class="auth">
+  <section class="auth__brand" aria-hidden="true">
+    <img class="auth__logo" src="<?php echo esc_url(pqt_crm_theme_asset('img/brand/lockup-640.webp')); ?>" alt="" width="320" height="259">
+    <svg class="auth__route" viewBox="0 0 600 260" preserveAspectRatio="none">
+      <path class="auth__path" d="M20 220 C 160 40, 300 240, 420 90 S 560 40, 580 30"/>
+      <circle class="auth__dot auth__dot--a" cx="20" cy="220" r="5"/>
+      <circle class="auth__dot auth__dot--b" cx="580" cy="30" r="5"/>
+    </svg>
+    <p class="auth__tag">Every enquiry in one place. Every customer followed up.</p>
+    <p class="auth__small">Private system for the Pak Qurtuba Travels team.</p>
+  </section>
+
+  <section class="auth__panel">
+    <form class="auth__form" method="post" action="<?php echo esc_url(pqt_crm_url('login')); ?>" novalidate>
+      <h1 class="auth__title">Team sign in</h1>
+      <p class="auth__lead">Use the email or username your admin gave you.</p>
+
+      <?php if ($error) : ?>
+        <div class="notice notice--error" role="alert"><?php echo esc_html($error); ?></div>
+      <?php elseif ($signed_out) : ?>
+        <div class="notice notice--success" role="status">You have signed out.</div>
+      <?php endif; ?>
+
+      <label class="field">
+        <span class="field__label">Email or username</span>
+        <input class="input" type="text" name="log" autocomplete="username" required autofocus value="<?php echo esc_attr(sanitize_text_field(wp_unslash($_POST['log'] ?? ''))); ?>">
+      </label>
+      <label class="field">
+        <span class="field__label">Password</span>
+        <span class="input-wrap">
+          <input class="input" type="password" name="pwd" autocomplete="current-password" required>
+          <button class="input-wrap__btn" type="button" data-toggle-password aria-label="Show password">Show</button>
+        </span>
+      </label>
+      <div class="auth__row">
+        <label class="check"><input type="checkbox" name="rememberme" value="1"> Keep me signed in</label>
+        <a href="<?php echo esc_url(wp_lostpassword_url(pqt_crm_url('login'))); ?>">Forgot password?</a>
+      </div>
+      <?php wp_nonce_field('pqt_crm_login', 'pqt_login_nonce'); ?>
+      <button class="btn btn--primary btn--block" type="submit" data-loading-text="Signing in…">Sign in</button>
+      <p class="auth__foot">Problems signing in? Ask your CRM admin. After 5 wrong attempts sign-in pauses for 15 minutes.</p>
+      <p class="auth__foot"><a href="<?php echo esc_url(home_url('/')); ?>">← Back to the website</a></p>
+    </form>
+  </section>
+</main>
+<script src="<?php echo esc_url(pqt_crm_asset('crm.js')); ?>" defer></script>
+</body>
+</html>
