@@ -9,8 +9,10 @@
  */
 defined('ABSPATH') || exit;
 
-$user  = wp_get_current_user();
-$role  = pqt_crm_user_role($user);
+$user   = wp_get_current_user();      // who is signed in (top bar)
+$role   = pqt_crm_user_role($user);
+$viewed = pqt_crm_viewed_user();       // whose dashboard is shown, when viewing someone
+$subj   = $viewed ?: $user;
 $pages = pqt_crm_pages();
 include __DIR__ . '/head.php';
 
@@ -24,11 +26,11 @@ $assistant = [
 	'caps'  => [],
 ];
 foreach ($pages as $slug => [$label, , $cap, , $desc, $in_menu]) {
-	if (current_user_can($cap) && $in_menu) $assistant['pages'][] = ['slug' => $slug, 'label' => $label, 'desc' => $desc, 'url' => pqt_crm_url($slug === 'overview' ? '' : $slug)];
+	if (pqt_crm_subject_can($cap) && $in_menu) $assistant['pages'][] = ['slug' => $slug, 'label' => $label, 'desc' => $desc, 'url' => pqt_crm_url($slug === 'overview' ? '' : $slug)];
 }
-foreach (pqt_crm_caps() as $cap => $text) if (current_user_can($cap)) $assistant['caps'][] = $cap;
+foreach (pqt_crm_caps() as $cap => $text) if (pqt_crm_subject_can($cap)) $assistant['caps'][] = $cap;
 ?>
-<body class="crm">
+<body class="crm<?php echo $viewed ? ' is-viewing' : ''; ?>">
 <?php include __DIR__ . '/icons.php'; ?>
 <a class="skip" href="#main">Skip to content</a>
 <div class="app">
@@ -42,7 +44,7 @@ foreach (pqt_crm_caps() as $cap => $text) if (current_user_can($cap)) $assistant
     </div>
     <nav class="nav">
       <?php foreach ($pages as $slug => [$label, $icon, $cap, , , $in_menu]) :
-        if (!$in_menu || !current_user_can($cap)) continue;
+        if (!$in_menu || !pqt_crm_subject_can($cap)) continue;
         $active = $slug === $page || ($page === 'member' && $slug === 'team'); ?>
         <a class="nav__link<?php echo $active ? ' is-active' : ''; ?>" href="<?php echo esc_url(pqt_crm_url($slug === 'overview' ? '' : $slug)); ?>"<?php echo $active ? ' aria-current="page"' : ''; ?>>
           <svg class="i"><use href="#i-<?php echo esc_attr($icon); ?>"/></svg><span><?php echo esc_html($label); ?></span>
@@ -76,11 +78,11 @@ foreach (pqt_crm_caps() as $cap => $text) if (current_user_can($cap)) $assistant
       </div>
     </header>
 
-    <?php $viewer = pqt_crm_viewing_as(); if ($viewer) : ?>
+    <?php if ($viewed) : ?>
       <div class="viewas" role="status">
-        <svg class="i"><use href="#i-eye"/></svg>
-        <span>You are viewing <strong><?php echo esc_html($user->display_name); ?></strong>'s dashboard as <?php echo esc_html($viewer->display_name); ?>. Anything you do here is done as them.</span>
-        <a class="btn btn--sm btn--gold" href="<?php echo esc_url(wp_nonce_url(pqt_crm_url('return'), 'pqt_crm_return')); ?>">Return to my account</a>
+        <?php echo pqt_crm_avatar($viewed); // phpcs:ignore ?>
+        <span>Viewing <strong><?php echo esc_html($viewed->display_name); ?></strong>'s dashboard (<?php echo esc_html(pqt_crm_role_label(pqt_crm_user_role($viewed))); ?>). Read only: you are still signed in as yourself.</span>
+        <a class="btn btn--sm btn--gold" href="<?php echo esc_url(pqt_crm_url('return')); ?>"><svg class="i"><use href="#i-arrow-left"/></svg> Return to my dashboard</a>
       </div>
     <?php endif; ?>
     <main class="content" id="main" tabindex="-1">

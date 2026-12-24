@@ -72,8 +72,10 @@ function pqt_crm_activity_text($row) {
 		'team_restore'   => '%s restored an account from the Bin',
 		'team_purge'     => '%s deleted an account permanently',
 		'password_request' => '%s asked for a new password',
-		'view_as_start'  => '%s opened another dashboard',
-		'view_as_end'    => '%s returned to their own account',
+		'view_as_start'  => '%s viewed a team member dashboard',
+		'self_photo'     => '%s changed their profile photo',
+		'self_password'  => '%s changed their own password',
+		'view_as_end'    => '%s closed a team member dashboard',
 	];
 	$text = sprintf($map[$row->action] ?? ('%s: ' . $row->action), $who);
 	return $row->details ? $text . ' · ' . $row->details : $text;

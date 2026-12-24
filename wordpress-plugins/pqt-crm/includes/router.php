@@ -26,8 +26,8 @@ function pqt_crm_pages() {
 		'team'     => ['Team', 'users', 'pqt_manage_team', 'team', 'Add team members with their username and password, change roles, deactivate, and handle password requests.', true],
 		'member'   => ['Team member', 'user', 'pqt_manage_team', 'member', 'One member: details, photo, new password, role, deactivate, Bin, and view their dashboard.', false],
 		'bin'      => ['Bin', 'trash', 'pqt_manage_team', 'bin', 'Deleted accounts. Restore them, or delete them for good.', true],
-		'activity' => ['Activity log', 'log', 'pqt_view_reports', 'activity', 'Every sign-in and change, with who did it and when.', true],
-		'account'  => ['My account', 'user', 'pqt_access', 'account', 'Your details, your role and how to get a new password.', true],
+		'activity' => ['Activity log', 'log', 'pqt_view_reports', 'activity', 'Every sign-in and change, with who did it and when. Filter by team member.', true],
+		'account'  => ['My account', 'user', 'pqt_access', 'account', 'Your details, photo, password and role.', true],
 	]);
 }
 
@@ -82,14 +82,18 @@ add_action('template_redirect', function () {
 		exit;
 	}
 	[$label, , $cap, $view] = $pages[$page];
-	if (!current_user_can($cap)) {
+	if (!pqt_crm_subject_can($cap)) {
 		status_header(403);
 		pqt_crm_view('layout', ['page' => $page, 'view' => 'denied', 'title' => 'No access', 'notice' => null]);
 		exit;
 	}
 
 	$notice = null;
-	if (in_array($page, ['team', 'member', 'bin'], true) && 'POST' === $_SERVER['REQUEST_METHOD']) {
+	if ('POST' === $_SERVER['REQUEST_METHOD'] && pqt_crm_viewed_user()) {
+		$notice = ['error', 'This dashboard is open read only. Press Return to my dashboard to make changes.'];
+	} elseif ($page === 'account' && 'POST' === $_SERVER['REQUEST_METHOD']) {
+		$notice = pqt_crm_handle_self_action();
+	} elseif (in_array($page, ['team', 'member', 'bin'], true) && 'POST' === $_SERVER['REQUEST_METHOD']) {
 		if (($_POST['do'] ?? '') === 'viewas') {
 			$notice = ['error', pqt_crm_start_view_as()];
 		} else {

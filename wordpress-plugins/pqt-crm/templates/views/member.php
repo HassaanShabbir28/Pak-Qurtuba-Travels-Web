@@ -66,8 +66,13 @@ $hid   = '<input type="hidden" name="user_id" value="' . (int) $m->ID . '">';
   </section>
 
   <section class="card reveal" id="password">
-    <h3 class="card__title"><svg class="i"><use href="#i-key"/></svg> Set a new password</h3>
-    <p class="muted">Passwords are stored encrypted, so the current one cannot be shown to anyone. Set a new one here and share it privately. They are signed out of every device.</p>
+    <h3 class="card__title"><svg class="i"><use href="#i-key"/></svg> Password</h3>
+    <?php $known = pqt_crm_can_see_password($m) ? pqt_crm_vault_get($m->ID) : ''; ?>
+    <div class="field"><span class="field__label">Current password</span>
+      <?php if ($known) : ?><span class="input-wrap"><input class="input" type="password" readonly value="<?php echo esc_attr($known); ?>" aria-label="Current password"><button class="input-wrap__btn" type="button" data-toggle-password aria-label="Show password">Show</button></span>
+      <?php else : ?><p class="readonly muted small">Not saved yet: it was set before passwords were kept. Set a new one below and it will show here.</p><?php endif; ?>
+    </div>
+    <p class="muted small">A new password signs them out of every device.</p>
     <form method="post" novalidate data-validate>
       <?php echo $nonce . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="password">
       <label class="field"><span class="field__label">New password</span>

@@ -413,3 +413,10 @@ Last updated: 23 December 2026
 - View someone's dashboard (Supervisor and Admins; nobody can view the Supervisor), logged.
 - Roles renamed: "CRM Supervisor", "Admin - PQT CRM". Admins can now create other Admins (owner decision).
 - Assistant answers updated. Existing passwords cannot be viewed, only reset (they are encrypted).
+
+## 2026-12-24 — CRM v0.3 (staging)
+- "View their dashboard" is now read only: Supervisor/Admin stay signed in as themselves; forms are off while viewing; Return just closes the view.
+- Activity log: filter by team member.
+- My account: everyone can change their own photo and password, and see their password.
+- Passwords: kept encrypted (AES-256-GCM, key from wp-config salts) so the member, Supervisor and Admins can press Show (owner decision). Website administrator passwords are never kept. Old passwords show "Not saved yet" until changed.
+- Login page: wave sits under the headline, no page scroll on desktop.

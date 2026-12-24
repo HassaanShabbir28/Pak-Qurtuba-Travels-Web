@@ -4,14 +4,14 @@
  * Lead figures arrive in Step 2; until then no numbers are shown, so nothing here is invented.
  */
 defined('ABSPATH') || exit;
-$user  = wp_get_current_user();
+$user  = pqt_crm_subject();
 $role  = pqt_crm_user_role($user);
 $roles = pqt_crm_roles();
 $caps  = pqt_crm_caps();
 $hour  = (int) wp_date('G');
 $greet = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
-$team  = current_user_can('pqt_manage_team') ? pqt_crm_team_members() : [];
-$recent = current_user_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pqt_crm_recent_activity(6, $user->ID);
+$team  = pqt_crm_subject_can('pqt_manage_team') ? pqt_crm_team_members() : [];
+$recent = pqt_crm_subject_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pqt_crm_recent_activity(6, $user->ID);
 ?>
 <section class="hero reveal">
   <div>
@@ -26,7 +26,7 @@ $recent = current_user_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pq
   <section class="card reveal">
     <h3 class="card__title"><svg class="i"><use href="#i-lock"/></svg> Your access</h3>
     <ul class="access">
-      <?php foreach ($caps as $cap => $text) : $ok = current_user_can($cap); ?>
+      <?php foreach ($caps as $cap => $text) : $ok = pqt_crm_subject_can($cap); ?>
         <li class="<?php echo $ok ? 'is-on' : 'is-off'; ?>">
           <span class="access__mark"><?php echo $ok ? '<svg class="i"><use href="#i-check"/></svg>' : '–'; ?></span><?php echo esc_html($text); ?>
         </li>
@@ -35,7 +35,7 @@ $recent = current_user_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pq
   </section>
 
   <section class="card reveal">
-    <h3 class="card__title"><svg class="i"><use href="#i-log"/></svg> <?php echo current_user_can('pqt_view_reports') ? 'Recent team activity' : 'Your recent activity'; ?></h3>
+    <h3 class="card__title"><svg class="i"><use href="#i-log"/></svg> <?php echo pqt_crm_subject_can('pqt_view_reports') ? 'Recent team activity' : 'Your recent activity'; ?></h3>
     <?php if ($recent) : ?>
       <ol class="feed">
         <?php foreach ($recent as $row) : ?>
@@ -48,7 +48,7 @@ $recent = current_user_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pq
   </section>
 </div>
 
-<?php if (current_user_can('pqt_manage_team')) : ?>
+<?php if (pqt_crm_subject_can('pqt_manage_team')) : ?>
 <section class="card reveal">
   <div class="card__head">
     <h3 class="card__title"><svg class="i"><use href="#i-users"/></svg> Team at a glance</h3>
