@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "echo \"No install needed\"",
-  "buildCommand": "rm -rf public && cp -r static-frontend public && rm -rf public/src public/scripts public/assets-src public/node_modules public/assets/css public/assets/js public/README.md public/package.json public/package-lock.json && printf 'User-agent: *\\nAllow: /\\n' > public/robots.txt && rm -f public/sitemap.xml",
+  "buildCommand": "sh vercel-build.sh",
   "outputDirectory": "public",
   "cleanUrls": false,
   "headers": [
