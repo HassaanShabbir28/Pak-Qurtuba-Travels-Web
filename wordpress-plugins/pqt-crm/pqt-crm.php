@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Pak Qurtuba CRM
  * Description: Private lead and customer management for Pak Qurtuba Travels. Dashboards live at /crm/, separate from the public website and from wp-admin.
- * Version: 0.1.0
+ * Version: 0.2.0
  * Author: Pak Qurtuba Travels
  * Requires PHP: 7.4
  * Text Domain: pqt-crm
@@ -13,7 +13,7 @@
 
 defined('ABSPATH') || exit;
 
-define('PQT_CRM_VERSION', '0.1.0');
+define('PQT_CRM_VERSION', '0.2.0');
 define('PQT_CRM_DIR', plugin_dir_path(__FILE__));
 define('PQT_CRM_URL', plugin_dir_url(__FILE__));
 define('PQT_CRM_SLUG', 'crm'); // dashboards are served at /crm/
@@ -23,6 +23,7 @@ require_once PQT_CRM_DIR . 'includes/roles.php';
 require_once PQT_CRM_DIR . 'includes/activity.php';
 require_once PQT_CRM_DIR . 'includes/auth.php';
 require_once PQT_CRM_DIR . 'includes/team.php';
+require_once PQT_CRM_DIR . 'includes/viewas.php';
 require_once PQT_CRM_DIR . 'includes/router.php';
 
 register_activation_hook(__FILE__, function () {

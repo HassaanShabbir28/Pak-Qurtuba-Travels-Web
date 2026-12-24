@@ -28,7 +28,7 @@ function pqt_crm_caps() {
 function pqt_crm_roles() {
 	$all = array_keys(pqt_crm_caps());
 	return [
-		'pqt_admin'   => ['CRM Admin', 'Management, for example the CEO. Full control of the CRM and can add staff. No access to the website dashboard.', $all],
+		'pqt_admin'   => ['Admin - PQT CRM', 'Company management, for example the CEO. Full control of the CRM and the team.', $all],
 		'pqt_manager' => ['Manager', 'Sees all leads, assigns work, follows team performance.', ['pqt_access', 'pqt_own_leads', 'pqt_view_all_leads', 'pqt_assign_leads', 'pqt_view_reports', 'pqt_auto_leads']],
 		'pqt_agent'   => ['Team Member', 'Works on their own leads, calls and follow-ups.', ['pqt_access', 'pqt_own_leads']],
 		'pqt_auto'    => ['Auto Leads Operator', 'Reviews automatically found enquiries and research posts.', ['pqt_access', 'pqt_own_leads', 'pqt_auto_leads']],
@@ -57,23 +57,22 @@ function pqt_crm_user_role($user = null) {
 }
 
 function pqt_crm_role_label($slug) {
-	if ($slug === 'pqt_super') return 'Supervisor';
+	if ($slug === 'pqt_super') return 'CRM Supervisor';
 	return pqt_crm_roles()[$slug][0] ?? 'No CRM access';
 }
 
 function pqt_crm_role_desc($slug) {
-	if ($slug === 'pqt_super') return 'Website administrator. Full control of the website and the CRM, and the only one who can create CRM Admins.';
+	if ($slug === 'pqt_super') return 'Full control of the CRM, every account and every dashboard.';
 	return pqt_crm_roles()[$slug][1] ?? '';
 }
 
-/** Roles the current user may give to others. CRM Admins can add staff, but only the Supervisor can add CRM Admins. */
+/** Roles the current user may give to others. The Supervisor and CRM Admins can add any CRM role, including other CRM Admins. */
 function pqt_crm_assignable_roles() {
 	$roles = pqt_crm_roles();
-	if (!current_user_can('manage_options')) unset($roles['pqt_admin']);
 	return current_user_can('pqt_manage_team') ? $roles : [];
 }
 
-/** May the current user change this account? Nobody edits themselves or a Supervisor; only the Supervisor edits CRM Admins. */
+/** May the current user change this account? Nobody edits themselves or the Supervisor. */
 function pqt_crm_can_edit_member(WP_User $member) {
 	if ($member->ID === get_current_user_id()) return false;
 	$r = pqt_crm_user_role($member);

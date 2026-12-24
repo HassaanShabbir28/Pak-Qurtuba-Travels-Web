@@ -404,3 +404,12 @@ Last updated: 23 December 2026
 - Design: same colours, fonts and logo as the website. Subtle animations that respect reduced motion. Mobile drawer.
 - Floating "CRM help" assistant: free and rule-based. It only explains pages and actions the user's role allows, and is built to swap in AI later.
 - Tested on staging: the role matrix was checked server-side (CEO, Agent, Supervisor), and desktop and mobile were checked visually. Test accounts test.ceo@example.com and test.agent@example.com exist on staging only.
+
+## 2026-12-24 — CRM Step 1 revisions (v0.2, staging)
+- Login wave no longer overlaps text; modern "Back to website" link.
+- Forgot password now sends a request to Supervisor/Admins (shown on Team page); they set a new password.
+- Team page: full-width table, add-member form below with username, password (Generate), role and photo; credentials shown once with Copy.
+- Member page: edit details/photo, set new password, role, deactivate, Move to Bin; Bin page with Restore / Delete permanently.
+- View someone's dashboard (Supervisor and Admins; nobody can view the Supervisor), logged.
+- Roles renamed: "CRM Supervisor", "Admin - PQT CRM". Admins can now create other Admins (owner decision).
+- Assistant answers updated. Existing passwords cannot be viewed, only reset (they are encrypted).

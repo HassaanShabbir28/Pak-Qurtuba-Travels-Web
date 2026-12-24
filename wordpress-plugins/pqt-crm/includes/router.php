@@ -18,14 +18,16 @@ add_action('init', 'pqt_crm_add_rewrites');
 add_filter('query_vars', fn($v) => array_merge($v, ['pqt_crm']));
 
 /**
- * CRM pages: slug => [menu label, icon, capability, view, short description for the assistant].
+ * CRM pages: slug => [menu label, icon, capability, view, short description for the assistant, in menu].
  */
 function pqt_crm_pages() {
 	return apply_filters('pqt_crm_pages', [
-		'overview' => ['Overview', 'home', 'pqt_access', 'overview', 'Your start page: your role, what you can do, and recent activity.'],
-		'team'     => ['Team', 'users', 'pqt_manage_team', 'team', 'Add team members, change roles and deactivate accounts.'],
-		'activity' => ['Activity log', 'log', 'pqt_view_reports', 'activity', 'Every sign-in and change, with who did it and when.'],
-		'account'  => ['My account', 'user', 'pqt_access', 'account', 'Your details, your role and how to change your password.'],
+		'overview' => ['Overview', 'home', 'pqt_access', 'overview', 'Your start page: your role, what you can do, and recent activity.', true],
+		'team'     => ['Team', 'users', 'pqt_manage_team', 'team', 'Add team members with their username and password, change roles, deactivate, and handle password requests.', true],
+		'member'   => ['Team member', 'user', 'pqt_manage_team', 'member', 'One member: details, photo, new password, role, deactivate, Bin, and view their dashboard.', false],
+		'bin'      => ['Bin', 'trash', 'pqt_manage_team', 'bin', 'Deleted accounts. Restore them, or delete them for good.', true],
+		'activity' => ['Activity log', 'log', 'pqt_view_reports', 'activity', 'Every sign-in and change, with who did it and when.', true],
+		'account'  => ['My account', 'user', 'pqt_access', 'account', 'Your details, your role and how to get a new password.', true],
 	]);
 }
 
@@ -46,6 +48,13 @@ add_action('template_redirect', function () {
 	pqt_crm_private_headers();
 
 	if ($page === 'logout') pqt_crm_handle_logout();
+	if ($page === 'return') pqt_crm_end_view_as();
+
+	if ($page === 'forgot') {
+		$notice = ('POST' === $_SERVER['REQUEST_METHOD']) ? pqt_crm_handle_password_request() : null;
+		pqt_crm_view('forgot', ['notice' => $notice]);
+		exit;
+	}
 
 	if ($page === 'login') {
 		if (is_user_logged_in() && pqt_crm_user_role()) {
@@ -80,9 +89,17 @@ add_action('template_redirect', function () {
 	}
 
 	$notice = null;
-	if ($page === 'team' && 'POST' === $_SERVER['REQUEST_METHOD']) $notice = pqt_crm_handle_team_action();
+	if (in_array($page, ['team', 'member', 'bin'], true) && 'POST' === $_SERVER['REQUEST_METHOD']) {
+		if (($_POST['do'] ?? '') === 'viewas') {
+			$notice = ['error', pqt_crm_start_view_as()];
+		} else {
+			$notice = pqt_crm_handle_team_action();
+			// After a permanent delete there is no member page to show.
+			if ($page === 'member' && ($_POST['do'] ?? '') === 'purge' && $notice[0] === 'success') $page = $view = 'bin';
+		}
+	}
 
-	pqt_crm_view('layout', ['page' => $page, 'view' => $view, 'title' => $label, 'notice' => $notice]);
+	pqt_crm_view('layout', ['page' => $page, 'view' => $view, 'title' => $pages[$page][0], 'notice' => $notice]);
 	exit;
 }, 0);
 

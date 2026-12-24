@@ -13,13 +13,13 @@ $signed_out = isset($_GET['signed_out']);
 <main class="auth">
   <section class="auth__brand" aria-hidden="true">
     <img class="auth__logo" src="<?php echo esc_url(pqt_crm_theme_asset('img/brand/lockup-640.webp')); ?>" alt="" width="320" height="259">
-    <svg class="auth__route" viewBox="0 0 600 260" preserveAspectRatio="none">
-      <path class="auth__path" d="M20 220 C 160 40, 300 240, 420 90 S 560 40, 580 30"/>
-      <circle class="auth__dot auth__dot--a" cx="20" cy="220" r="5"/>
-      <circle class="auth__dot auth__dot--b" cx="580" cy="30" r="5"/>
-    </svg>
     <p class="auth__tag">Every enquiry in one place. Every customer followed up.</p>
     <p class="auth__small">Private system for the Pak Qurtuba Travels team.</p>
+    <svg class="auth__route" viewBox="0 0 600 140" preserveAspectRatio="none">
+      <path class="auth__path" d="M10 120 C 140 20, 260 140, 390 60 S 540 20, 590 16"/>
+      <circle class="auth__dot auth__dot--a" cx="10" cy="120" r="5"/>
+      <circle class="auth__dot auth__dot--b" cx="590" cy="16" r="5"/>
+    </svg>
   </section>
 
   <section class="auth__panel">
@@ -46,12 +46,12 @@ $signed_out = isset($_GET['signed_out']);
       </label>
       <div class="auth__row">
         <label class="check"><input type="checkbox" name="rememberme" value="1"> Keep me signed in</label>
-        <a href="<?php echo esc_url(wp_lostpassword_url(pqt_crm_url('login'))); ?>">Forgot password?</a>
+        <a href="<?php echo esc_url(pqt_crm_url('forgot')); ?>">Forgot password?</a>
       </div>
       <?php wp_nonce_field('pqt_crm_login', 'pqt_login_nonce'); ?>
       <button class="btn btn--primary btn--block" type="submit" data-loading-text="Signing in…">Sign in</button>
-      <p class="auth__foot">Problems signing in? Ask your CRM admin. After 5 wrong attempts sign-in pauses for 15 minutes.</p>
-      <p class="auth__foot"><a href="<?php echo esc_url(home_url('/')); ?>">← Back to the website</a></p>
+      <p class="auth__foot">Problems signing in? Ask your CRM admin. After 5 wrong attempts, sign-in pauses for 15 minutes.</p>
+      <a class="back-link" href="<?php echo esc_url(home_url('/')); ?>"><span class="back-link__icon"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span>Back to the website</a>
     </form>
   </section>
 </main>

@@ -23,8 +23,8 @@ $assistant = [
 	'pages' => [],
 	'caps'  => [],
 ];
-foreach ($pages as $slug => [$label, , $cap, , $desc]) {
-	if (current_user_can($cap)) $assistant['pages'][] = ['slug' => $slug, 'label' => $label, 'desc' => $desc, 'url' => pqt_crm_url($slug === 'overview' ? '' : $slug)];
+foreach ($pages as $slug => [$label, , $cap, , $desc, $in_menu]) {
+	if (current_user_can($cap) && $in_menu) $assistant['pages'][] = ['slug' => $slug, 'label' => $label, 'desc' => $desc, 'url' => pqt_crm_url($slug === 'overview' ? '' : $slug)];
 }
 foreach (pqt_crm_caps() as $cap => $text) if (current_user_can($cap)) $assistant['caps'][] = $cap;
 ?>
@@ -41,9 +41,10 @@ foreach (pqt_crm_caps() as $cap => $text) if (current_user_can($cap)) $assistant
       <button class="side__close" type="button" data-side-close aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <nav class="nav">
-      <?php foreach ($pages as $slug => [$label, $icon, $cap]) :
-        if (!current_user_can($cap)) continue; ?>
-        <a class="nav__link<?php echo $slug === $page ? ' is-active' : ''; ?>" href="<?php echo esc_url(pqt_crm_url($slug === 'overview' ? '' : $slug)); ?>"<?php echo $slug === $page ? ' aria-current="page"' : ''; ?>>
+      <?php foreach ($pages as $slug => [$label, $icon, $cap, , , $in_menu]) :
+        if (!$in_menu || !current_user_can($cap)) continue;
+        $active = $slug === $page || ($page === 'member' && $slug === 'team'); ?>
+        <a class="nav__link<?php echo $active ? ' is-active' : ''; ?>" href="<?php echo esc_url(pqt_crm_url($slug === 'overview' ? '' : $slug)); ?>"<?php echo $active ? ' aria-current="page"' : ''; ?>>
           <svg class="i"><use href="#i-<?php echo esc_attr($icon); ?>"/></svg><span><?php echo esc_html($label); ?></span>
         </a>
       <?php endforeach; ?>
@@ -65,7 +66,7 @@ foreach (pqt_crm_caps() as $cap => $text) if (current_user_can($cap)) $assistant
       <div class="top__user">
         <span class="role-badge role-badge--<?php echo esc_attr($role); ?>"><?php echo esc_html(pqt_crm_role_label($role)); ?></span>
         <details class="menu">
-          <summary class="avatar" aria-label="Account menu"><?php echo esc_html(pqt_crm_initials($user->display_name)); ?></summary>
+          <summary class="menu__btn" aria-label="Account menu"><?php echo pqt_crm_avatar($user); // phpcs:ignore -- escaped inside ?></summary>
           <div class="menu__list">
             <p class="menu__name"><?php echo esc_html($user->display_name); ?><small><?php echo esc_html($user->user_email); ?></small></p>
             <a href="<?php echo esc_url(pqt_crm_url('account')); ?>">My account</a>
@@ -75,9 +76,28 @@ foreach (pqt_crm_caps() as $cap => $text) if (current_user_can($cap)) $assistant
       </div>
     </header>
 
+    <?php $viewer = pqt_crm_viewing_as(); if ($viewer) : ?>
+      <div class="viewas" role="status">
+        <svg class="i"><use href="#i-eye"/></svg>
+        <span>You are viewing <strong><?php echo esc_html($user->display_name); ?></strong>'s dashboard as <?php echo esc_html($viewer->display_name); ?>. Anything you do here is done as them.</span>
+        <a class="btn btn--sm btn--gold" href="<?php echo esc_url(wp_nonce_url(pqt_crm_url('return'), 'pqt_crm_return')); ?>">Return to my account</a>
+      </div>
+    <?php endif; ?>
     <main class="content" id="main" tabindex="-1">
       <?php if ($notice) : ?>
         <div class="notice notice--<?php echo esc_attr($notice[0]); ?> reveal" role="<?php echo $notice[0] === 'error' ? 'alert' : 'status'; ?>"><?php echo esc_html($notice[1]); ?></div>
+        <?php if (!empty($notice[2]['password'])) : ?>
+          <div class="creds reveal">
+            <p class="creds__title"><svg class="i"><use href="#i-key"/></svg> Sign-in details · shown once</p>
+            <dl class="creds__list">
+              <dt>Sign-in page</dt><dd><code><?php echo esc_html($notice[2]['url']); ?></code></dd>
+              <dt>Username</dt><dd><code><?php echo esc_html($notice[2]['username']); ?></code></dd>
+              <dt>Password</dt><dd><code data-secret><?php echo esc_html($notice[2]['password']); ?></code></dd>
+            </dl>
+            <button class="btn btn--sm btn--ghost" type="button" data-copy-creds>Copy details</button>
+            <p class="hint">Share privately (in person or a direct message). After you leave this page the password cannot be shown again, only replaced.</p>
+          </div>
+        <?php endif; ?>
       <?php endif; ?>
       <?php include __DIR__ . '/views/' . basename($view) . '.php'; ?>
     </main>
