@@ -383,4 +383,4 @@ Last updated: 23 December 2026
 - Owner added: build all dashboards first (frontend and backend) on staging. Nothing paid. Use the owner's own number for testing and protect it (no bulk, minimal sends). Contact only people who are publicly seeking these services: one WhatsApp message if they shared a number, plus agency comments or DMs drafted for posts. Not started yet.
 
 ## Lead details fix
-- Bot-check fields (pq_human, pq_elapsed) were showing in the Lead details. They are now skipped when a lead is saved, and travel months show as words (January 2027 instead of 2027-01). The fix is in inc/leads.php, deployed to staging. Live is waiting for the owner's OK. Leads already saved still show those two rows until they are cleaned.
+- Bot-check fields (pq_human, pq_elapsed) were showing in the Lead details. They are now skipped when a lead is saved, and travel months show as words (January 2027 instead of 2027-01). The fix is in inc/leads.php, deployed to staging and live (with owner approval). Existing leads were cleaned: 2645 on live, and 3 test leads on staging.
