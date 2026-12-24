@@ -334,3 +334,6 @@ Last updated: 23 December 2026
   - Theme default, convert.mjs and the seed updated to match.
   - Staging noindex mu-plugin removed and `blog_public` set to 1. The site is now indexable: robots `index, follow`, sitemap at /sitemap_index.xml.
   - Next: GA4 + Search Console (owner), sitemap submit, PageSpeed report, SMTP App Password (owner).
+- **Email plan (24 December 2026):**
+  - The Hostinger mailbox is free for the first year only (per the plan page); check the renewal price before 2027-12-23.
+  - Use `info@pakqurtubatravels.com` only as the SMTP sender. Leads are stored in the WordPress Leads/CRM database and notifications go to pakqurtubatravels@gmail.com (and staff emails in Phase 2).
