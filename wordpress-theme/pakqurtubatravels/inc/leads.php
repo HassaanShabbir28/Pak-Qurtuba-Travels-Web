@@ -34,7 +34,8 @@ add_action('wpcf7_before_send_mail', function ($form) {
 	$fields = [];
 	foreach ($data as $name => $value) {
 		$value = is_array($value) ? implode(', ', array_filter(array_map('strval', $value))) : (string) $value;
-		if ($value === '') continue;
+		if ($value === '' || strpos((string) $name, 'pq_') === 0) continue; // bot-check fields, not customer data
+		if (preg_match('/^\d{4}-\d{2}$/', $value)) $value = date('F Y', strtotime($value . '-01'));
 		$label = $labels[$name] ?? ucwords(str_replace(['_', '-'], ' ', $name));
 		if (isset($fields[$label])) $label .= ' (' . $name . ')';
 		$fields[$label] = sanitize_textarea_field($value);
