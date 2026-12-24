@@ -374,3 +374,6 @@ Last updated: 23 December 2026
 ## Vercel preview noindex fixed
 - Vercel deploys had been failing because buildCommand was longer than the 256-character limit. The build now runs from vercel-build.sh. The deploy succeeds, and the preview serves X-Robots-Tag: noindex, nofollow and a robots.txt that disallows all.
 - Also done today: Search Console was verified with a DNS TXT record, and the CDN security level was set to off by the owner.
+
+## Phase 2 plan document
+- docs/Phase-2-Plan-Lead-Generation-CRM.docx covers lead sources and their limits, the lead flow, the three dashboards, outreach rules, the build approach and security, what is needed from the company, a four-stage work plan, and the decisions the owner needs to make. It is waiting for owner approval; Phase 2 has not started.
