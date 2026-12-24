@@ -329,3 +329,8 @@ Last updated: 23 December 2026
   - Official agency number from the domain WHOIS: **+92 311 1276454**. The site keeps the test number +92 3701449631 for now, at the owner's request.
   - The owner says the site is approved. Noindex mu-plugin still in place pending the launch decision.
   - SMTP: not configured. Claude does not create or share passwords; the owner sets the mailbox password or Gmail App Password.
+- **Launch (24 December 2026, owner: "official site live"):**
+  - Official number **+92 3111276454** replaced the test number on the live site: 52 text replacements, tel: and wa.me links updated.
+  - Theme default, convert.mjs and the seed updated to match.
+  - Staging noindex mu-plugin removed and `blog_public` set to 1. The site is now indexable: robots `index, follow`, sitemap at /sitemap_index.xml.
+  - Next: GA4 + Search Console (owner), sitemap submit, PageSpeed report, SMTP App Password (owner).

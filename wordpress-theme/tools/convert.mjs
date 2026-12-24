@@ -1042,7 +1042,7 @@ async function writeStaticGroups() {
       txt('footer_copyright_text', 'Footer Copyright Text', 'Shown after "© year Pak Qurtuba Travels."'),
       txt('footer_watermark_text', 'Footer Moving Text', 'Large moving text at the bottom of the footer.'),
       T('Contact Details'),
-      txt('contact_phone_number', 'Contact Phone Number', 'Office phone with country code, e.g. +92 3701449631. Used for every call button on the site.'),
+      txt('contact_phone_number', 'Contact Phone Number', 'Office phone with country code, e.g. +92 3111276454. Used for every call button on the site.'),
       txt('contact_whatsapp_number', 'Contact WhatsApp Number', 'WhatsApp number with country code. Every WhatsApp button and every form uses it.'),
       txt('contact_email', 'Contact Email', 'Public email address shown on the site.'),
       txt('contact_hours', 'Contact Office Hours', 'Office hours, e.g. Monday to Saturday, 10:00 to 19:00 (PKT).'),

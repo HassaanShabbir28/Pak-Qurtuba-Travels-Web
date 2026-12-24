@@ -36,7 +36,7 @@ function pq_rows($v) {
 function pq_contact() {
 	static $c = null;
 	if ($c !== null) return $c;
-	$phone = (string) pq_opt('contact_phone_number', '+92 3701449631');
+	$phone = (string) pq_opt('contact_phone_number', '+92 3111276454');
 	$wa    = (string) pq_opt('contact_whatsapp_number', $phone);
 	$email = (string) pq_opt('contact_email', 'pakqurtubatravels@gmail.com');
 	$c = [
