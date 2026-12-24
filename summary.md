@@ -296,3 +296,7 @@ Last updated: 23 December 2026
   - The `hostinger@hostinger` Claude Code plugin is installed (MCP: mcp.hostinger.com, auto-update on).
   - Sign-in is pending: restart Claude Code, then sign in in the browser.
   - **Owner rule:** no change in the hosting without explicit permission, especially payments, paid add-ons and security.
+- **Hostinger connection verified (24 December 2026, read-only):**
+  - 0 websites so far.
+  - Domains: `pakqurtubatravels.com` active until 2027-12-23.
+  - One unused `free_domain` credit is still listed as pending_setup. It may be leftover, since the .com invoice was $0. Leave it alone unless the owner wants a second domain.
