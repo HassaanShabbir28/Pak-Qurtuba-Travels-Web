@@ -370,3 +370,7 @@ Last updated: 23 December 2026
 
 ## Google Analytics (GA4)
 - GA4 gtag.js G-N0FEFVL9C3 (gtag config) was added in inc/seo.php (async, in the head). It is printed only when the site is public and the visitor is not logged in, so staging, local copies and admins are not counted. It is live and verified.
+
+## Vercel preview noindex fixed
+- Vercel deploys had been failing because buildCommand was longer than the 256-character limit. The build now runs from vercel-build.sh. The deploy succeeds, and the preview serves X-Robots-Tag: noindex, nofollow and a robots.txt that disallows all.
+- Also done today: Search Console was verified with a DNS TXT record, and the CDN security level was set to off by the owner.
