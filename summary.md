@@ -349,3 +349,9 @@ Last updated: 23 December 2026
   - SMTP live test passed: the test email and a test lead both reached the official Gmail Inbox, sent from the info@ mailbox. The test lead was deleted.
   - The Vercel preview is now noindex (X-Robots-Tag header; its sitemap is removed at build). The live site is pakqurtubatravels.com.
   - SSH is kept on at the owner's choice, for the next phases.
+
+## WhatsApp message made professional
+- Website forms now open WhatsApp with a proper message: a greeting, the service, "Trip details" and "Contact details" sections with bullet points, a polite closing, and the site name.
+- Labels were fixed (Travellers instead of "Umrah details", "(optional)" removed), and dates are shown in a readable format.
+- Tested in headless Chrome on the static build (hero quote form and contact form). Static and theme bundles were rebuilt and minified.
+- The live upload is waiting for the owner's approval.

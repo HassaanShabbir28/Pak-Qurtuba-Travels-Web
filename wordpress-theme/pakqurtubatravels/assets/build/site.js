@@ -399,17 +399,20 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
   }
 
   /** Readable "Label: value" lines from a form, for the WhatsApp message. */
-  function formLines(form) {
+  function formLines(form, root = form, keepHidden = false) {
     const lines = [];
-    for (const el of form.elements) {
+    for (const el of root.querySelectorAll('input, select, textarea')) {
       if (!el.name || el.disabled || el.type === 'password' || el.type === 'hidden' || el.type === 'submit') continue;
       if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) continue;
-      if (el.closest('[hidden]')) continue;
+      if (!keepHidden && el.closest('[hidden]')) continue;
       const v = el.tagName === 'SELECT' ? el.options[el.selectedIndex]?.text : el.value;
       if (!v || !String(v).trim()) continue;
-      let label = el.id && form.querySelector(`label[for="${el.id}"]`)?.textContent;
+      let label = (el.getAttribute("aria-labelledby") && document.getElementById(el.getAttribute("aria-labelledby"))?.textContent) || (el.id && form.querySelector(`label[for="${el.id}"]`)?.textContent);
       if (!label || el.type === 'radio') label = el.closest('fieldset, [role="radiogroup"]')?.getAttribute('aria-label') || el.closest('fieldset')?.querySelector('legend')?.textContent || label || el.name;
-      lines.push(`${label.trim().replace(/\s+/g, ' ')}: ${String(v).trim()}`);
+      let val = String(v).trim();
+      if (el.type === 'month' && /^\d{4}-\d{2}$/.test(val)) val = new Date(val + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      if (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(val)) val = new Date(val).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      lines.push(`• ${label.trim().replace(/\s+/g, ' ').replace(/\s*\(optional\)/i, '').replace(/[:?*]+$/, '')}: ${val}`);
     }
     return lines;
   }
@@ -418,9 +421,19 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
    * Sends the enquiry to the team on WhatsApp (opens WhatsApp with the message filled in).
    * When the CRM is connected, post the same data to it here.
    */
-  function sendToWhatsApp(form, heading) {
+  function sendToWhatsApp(form, heading, sections) {
     const base = document.body.dataset.whatsapp || 'https://wa.me/';
-    const text = [heading || form.dataset.subject || 'New enquiry from the website', '', ...formLines(form)].join('\n');
+    const blocks = sections || [{ title: 'My details', lines: formLines(form) }];
+    const text = [
+      'Assalam o Alaikum, Pak Qurtuba Travels.',
+      '',
+      heading || `I am contacting you about: *${form.dataset.subject || 'a general enquiry'}*`,
+      ...blocks.filter((b) => b.lines.length).flatMap((b) => ['', `*${b.title}*`, ...b.lines]),
+      '',
+      'Please get back to me at your earliest convenience. Thank you.',
+      '',
+      `_Sent from ${location.hostname.replace(/^www\./, '')}_`,
+    ].join('\n');
     window.open(`${base}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   }
 
@@ -434,13 +447,13 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
    * Sends the enquiry the way the customer asked: a phone call starts a call to the office,
    * anything else opens WhatsApp with the details filled in. Returns the message to show.
    */
-  function deliver(form, heading, whatsappMessage) {
+  function deliver(form, heading, whatsappMessage, sections) {
     if (wantsCall(form)) {
       const tel = document.body.dataset.phone;
       if (tel) window.location.href = tel;
       return `Calling our team now. If the call does not start, please dial ${document.body.dataset.phoneDisplay || 'our office'}.`;
     }
-    sendToWhatsApp(form, heading);
+    sendToWhatsApp(form, heading, sections);
     return whatsappMessage;
   }
 
@@ -463,7 +476,7 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
     root.querySelectorAll('[data-demo-form]').forEach(initDemoForm);
   }
 
-  PQ.forms = { validate, liveValidate, showStatus, sendToWhatsApp, deliver, initDemoForm, initDemoForms };
+  PQ.forms = { validate, liveValidate, showStatus, formLines, sendToWhatsApp, deliver, initDemoForm, initDemoForms };
 })(window.PQ);
 ;
 
@@ -693,8 +706,12 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
         return;
       }
       if (!validate(step2)) return;
-      showStatus(form, PQ.forms.deliver(form, 'Quote request: ' + summaryOut.textContent,
-        'Thank you. WhatsApp has opened with your request. Press send and we will come back with options and a written quote.'));
+      showStatus(form, PQ.forms.deliver(form, `I would like a quotation for *${service}*. My requirements are below.`,
+        'Thank you. WhatsApp has opened with your request. Press send and we will come back with options and a written quote.',
+        [
+          { title: 'Trip details', lines: PQ.forms.formLines(form, activePanel(), true) },
+          { title: 'Contact details', lines: PQ.forms.formLines(form, step2) },
+        ]));
     });
   }
 

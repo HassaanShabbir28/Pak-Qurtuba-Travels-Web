@@ -66,8 +66,12 @@
         return;
       }
       if (!validate(step2)) return;
-      showStatus(form, PQ.forms.deliver(form, 'Quote request: ' + summaryOut.textContent,
-        'Thank you. WhatsApp has opened with your request. Press send and we will come back with options and a written quote.'));
+      showStatus(form, PQ.forms.deliver(form, `I would like a quotation for *${service}*. My requirements are below.`,
+        'Thank you. WhatsApp has opened with your request. Press send and we will come back with options and a written quote.',
+        [
+          { title: 'Trip details', lines: PQ.forms.formLines(form, activePanel(), true) },
+          { title: 'Contact details', lines: PQ.forms.formLines(form, step2) },
+        ]));
     });
   }
 
