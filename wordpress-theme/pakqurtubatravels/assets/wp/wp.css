@@ -29,3 +29,10 @@
 
 /* Contact Form 7 hidden fields */
 .wpcf7-hidden { display: none !important; }
+
+/* Package Calculator menu item (menu item class "nav-highlight" in Appearance > Menus). */
+.nav__link--highlight { color: var(--gold-600); }
+.has-overlay-header .site-header:not(.is-scrolled):not(.menu-open) .nav__link--highlight { color: var(--gold-300); }
+.nav__link--highlight::before { content: ''; position: absolute; inset: 0.3rem 0.2rem; border: 1.5px solid currentColor; border-radius: var(--radius-pill); opacity: 0.55; pointer-events: none; }
+.nav__link--highlight::after { display: none; }
+.drawer__link--highlight { color: var(--gold-600); }

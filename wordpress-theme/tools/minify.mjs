@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const THEME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../pakqurtubatravels');
-const files = ['assets/build/site.js', 'assets/build/site.css', 'assets/wp/wp.css', 'assets/wp/cf7-bridge.js'];
+const files = ['assets/build/site.js', 'assets/build/site.css', 'assets/wp/wp.css', 'assets/wp/cf7-bridge.js', 'assets/wp/calculator.css', 'assets/wp/calculator.js', 'assets/wp/popup.js'];
 for (const f of files) {
   const src = await readFile(path.join(THEME, f), 'utf8');
   const loader = f.endsWith('.css') ? 'css' : 'js';

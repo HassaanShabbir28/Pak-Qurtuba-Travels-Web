@@ -49,7 +49,7 @@ function pq_primary_nav() {
 	echo '<ul class="nav__list" role="list">';
 	foreach (pq_menu_tree('primary') as $item) {
 		if (!$item->kids) {
-			printf('<li class="nav__item"><a class="nav__link" href="%s"%s%s>%s</a></li>', esc_url($item->url), pq_menu_current($item), pq_menu_target($item), esc_html($item->title));
+			printf('<li class="nav__item"><a class="nav__link%s" href="%s"%s%s>%s</a></li>', in_array('nav-highlight', (array) $item->classes, true) ? ' nav__link--highlight' : '', esc_url($item->url), pq_menu_current($item), pq_menu_target($item), esc_html($item->title));
 			continue;
 		}
 		$id = 'dd-' . sanitize_title($item->title);
@@ -83,7 +83,7 @@ function pq_primary_nav() {
 function pq_drawer_nav() {
 	foreach (pq_menu_tree('drawer') as $item) {
 		if (!$item->kids) {
-			printf('<a class="drawer__link" href="%s"%s>%s</a>', esc_url($item->url), pq_menu_target($item), esc_html($item->title));
+			printf('<a class="drawer__link%s" href="%s"%s>%s</a>', in_array('nav-highlight', (array) $item->classes, true) ? ' drawer__link--highlight' : '', esc_url($item->url), pq_menu_target($item), esc_html($item->title));
 			continue;
 		}
 		printf('<details class="drawer__group"><summary>%s <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><div class="drawer__sub">', esc_html($item->title));

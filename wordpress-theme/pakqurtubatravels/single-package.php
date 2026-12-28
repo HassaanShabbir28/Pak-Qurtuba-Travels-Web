@@ -9,6 +9,12 @@ defined('ABSPATH') || exit;
 get_header();
 while (have_posts()) :
 	the_post();
+	// Packages managed in Theme Options > Package Calculator use their own layout (one source of prices).
+	$calc_pkg = pq_calc_package_for_post(get_the_ID());
+	if ($calc_pkg) {
+		get_template_part('template-parts/calculator/package-detail', null, ['pkg' => $calc_pkg]);
+		continue;
+	}
 	get_template_part('template-parts/sections/shared-page-hero-hero-4', null, ['prefix' => 'hero', 'a' => ['a0' => 'page-hero']]);
 	pq_package_section('at_glance', 'family-umrah-at-glance', ['a0' => 'section', 'a1' => 'glance-title', 'a2' => 'glance-title']);
 	get_template_part('template-parts/sections/package-day-by-day', null, ['prefix' => 'day_by_day', 'a' => ['a0' => 'section section--alt', 'a1' => 'itin-title', 'a2' => 'itin-title']]);

@@ -12,6 +12,7 @@ get_header();
 while (have_posts()) :
 	the_post();
 	get_template_part('template-parts/sections/shared-page-hero-hero-4', null, ['prefix' => 'hero', 'a' => ['a0' => 'page-hero']]);
+	get_template_part('template-parts/calculator/ramadan-list');
 	get_template_part('template-parts/sections/umrah-packages-packages', null, ['prefix' => 'packages', 'a' => ['a0' => 'section', 'a1' => 'packages', 'a2' => 'pk-title', 'a3' => 'pk-title']]);
 	get_template_part('template-parts/sections/umrah-packages-hotel-distance', null, ['prefix' => 'hotel_distance', 'a' => ['a0' => 'section section--alt', 'a1' => 'dist-title', 'a2' => 'dist-title']]);
 	get_template_part('template-parts/sections/shared-section-preparation', null, ['prefix' => 'included', 'a' => ['a0' => 'section', 'a1' => 'inc-title', 'a2' => 'inc-title']]);

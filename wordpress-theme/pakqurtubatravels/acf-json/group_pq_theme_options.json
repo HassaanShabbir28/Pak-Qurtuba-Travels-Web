@@ -1006,7 +1006,7 @@
             "name": "error_title",
             "aria-label": "",
             "type": "text",
-            "instructions": "Heading. Wrap words in &lt;em&gt; and &lt;\/em&gt; for the gold italic style.",
+            "instructions": "Heading. Wrap words in &lt;em&gt; and &lt;/em&gt; for the gold italic style.",
             "required": 0,
             "conditional_logic": false,
             "wrapper": {
@@ -1071,6 +1071,171 @@
                 "id": ""
             },
             "return_format": "array"
+        },
+        {
+            "key": "field_pqpop_tab",
+            "label": "Ramadan Promotional Popup",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqpop_popup_enabled",
+            "label": "Popup switched on",
+            "name": "popup_enabled",
+            "type": "true_false",
+            "instructions": "Shows the campaign popup on the homepage.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1
+        },
+        {
+            "key": "field_pqpop_popup_images",
+            "label": "Popup images",
+            "name": "popup_images",
+            "type": "gallery",
+            "instructions": "One image shows on its own. Add more only if they show different offers: they then rotate as a slideshow.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "id",
+            "preview_size": "medium",
+            "insert": "append",
+            "library": "all",
+            "min": 0,
+            "max": 6
+        },
+        {
+            "key": "field_pqpop_popup_title",
+            "label": "Popup title (for screen readers)",
+            "name": "popup_title",
+            "type": "text",
+            "instructions": "Read aloud by screen readers, not shown on screen.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Ramadan Umrah Packages 2027"
+        },
+        {
+            "key": "field_pqpop_popup_delay",
+            "label": "Delay before it opens (seconds)",
+            "name": "popup_delay",
+            "type": "number",
+            "instructions": "Default 5.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "default_value": 5,
+            "min": 0,
+            "max": 60,
+            "step": 1
+        },
+        {
+            "key": "field_pqpop_popup_start",
+            "label": "Campaign starts",
+            "name": "popup_start",
+            "type": "date_time_picker",
+            "instructions": "Optional. The popup does not show before this.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "display_format": "j F Y g:i a",
+            "return_format": "Y-m-d H:i:s",
+            "first_day": 1
+        },
+        {
+            "key": "field_pqpop_popup_end",
+            "label": "Campaign ends",
+            "name": "popup_end",
+            "type": "date_time_picker",
+            "instructions": "Optional. The popup stops showing after this.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "display_format": "j F Y g:i a",
+            "return_format": "Y-m-d H:i:s",
+            "first_day": 1
+        },
+        {
+            "key": "field_pqpop_popup_frequency",
+            "label": "How often a visitor sees it",
+            "name": "popup_frequency",
+            "type": "select",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "choices": {
+                "session": "Once per visit (until the browser is closed)",
+                "day": "Once a day",
+                "always": "Every time the homepage opens"
+            },
+            "default_value": "session",
+            "return_format": "value",
+            "ui": 0,
+            "allow_null": 0,
+            "multiple": 0
+        },
+        {
+            "key": "field_pqpop_popup_button",
+            "label": "First button",
+            "name": "popup_button",
+            "type": "link",
+            "instructions": "Example: View Ramadan Packages.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_pqpop_popup_button_2",
+            "label": "Second button",
+            "name": "popup_button_2",
+            "type": "link",
+            "instructions": "Example: Calculate Package Estimate.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
         }
     ],
     "location": [
@@ -1094,5 +1259,5 @@
     "display_title": "",
     "enable_acf_abilities": true,
     "ai_description": "",
-    "modified": 1798024263
+    "modified": 1798432994
 }

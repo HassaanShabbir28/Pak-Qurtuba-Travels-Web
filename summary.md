@@ -420,3 +420,16 @@ Last updated: 23 December 2026
 - My account: everyone can change their own photo and password, and see their password.
 - Passwords: kept encrypted (AES-256-GCM, key from wp-config salts) so the member, Supervisor and Admins can press Show (owner decision). Website administrator passwords are never kept. Old passwords show "Not saved yet" until changed.
 - Login page: wave sits under the headline, no page scroll on desktop.
+
+## 2026-12-28 — CRM paused
+- CRM work paused at the owner's request. Created an empty package-calculator.md for the owner's site-work prompt.
+
+## 2026-12-28 — Ramadan 2027 packages + Package Calculator (staging, waiting for approval)
+- Prompt: package-calculator.md. Posters saved in assets/ramadan-2027 (WebP copies in wordpress-theme/tools/media/ramadan-2027, uploaded to staging media).
+- Owner decisions: prices are per person in PKR; logos/claims on the poster are genuine; children and infants use the adult rate for now (editable in ACF); use current company name/numbers.
+- New: Theme Options > Package Calculator (10 tabs, options id pq_calc) is the single source for packages, prices, child rules, charges, texts. Theme Options gets a "Ramadan Promotional Popup" tab.
+- New pages: /package-calculator/ and /packages/ramadan-umrah-2027-{value,gold,diamond,platinum}/. Ramadan section + comparison on /umrah-packages/ (#ramadan-2027), homepage calculator section, homepage popup (5s, once per session), menu + footer links.
+- Calculator links use ?pkg=code (WordPress reserves ?package=).
+- Tests passed on staging: 305,000 / 960,000 / 1,500,000 / 1,920,000 / 2,050,000; mixed rooms; caps; popup centred desktop/mobile, Esc closes; price change in ACF shows on all pages (then restored).
+- Open: Platinum Sharing 340,000 is lower than Diamond Sharing; confirm with owner. Backups: ~/backups/staging-*-20261228.
+- Seed: wordpress-theme/tools/seed-calculator.php (safe to re-run, never overwrites prices).

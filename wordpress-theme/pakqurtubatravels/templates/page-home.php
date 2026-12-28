@@ -15,6 +15,7 @@ while (have_posts()) :
 	get_template_part('template-parts/sections/home-pak-qurtuba-travels', null, ['prefix' => 'pak_qurtuba_travels', 'a' => ['a0' => 'facts']]);
 	get_template_part('template-parts/sections/home-arrange', null, ['prefix' => 'arrange', 'a' => ['a0' => 'section services-index', 'a1' => 'services-title', 'a2' => 'services-title', 'a3' => 'sx-hajj', 'a4' => 'sx-umrah', 'a5' => 'sx-intl', 'a6' => 'sx-domestic', 'a7' => 'sx-visa', 'a8' => 'sx-hotel', 'a9' => 'sx-transport', 'a10' => 'sx-holiday', 'a11' => 'sx-group']]);
 	get_template_part('template-parts/sections/home-hajj-umrah', null, ['prefix' => 'hajj_umrah', 'a' => ['a0' => 'section on-dark packages', 'a1' => 'packages-title', 'a2' => 'packages-title', 'a3' => 'pk-umrah', 'a4' => 'pk-tab-umrah', 'a5' => 'pk-hajj', 'a6' => 'pk-tab-hajj']]);
+	get_template_part('template-parts/calculator/home-section');
 	get_template_part('template-parts/sections/home-booking-works', null, ['prefix' => 'booking_works', 'a' => ['a0' => 'section steps', 'a1' => 'steps-title', 'a2' => 'steps-title']]);
 	get_template_part('template-parts/sections/home-flights', null, ['prefix' => 'flights', 'a' => ['a0' => 'section on-dark routes', 'a1' => 'routes-title', 'a2' => 'routes-title']]);
 	get_template_part('template-parts/sections/home-holidays-tours', null, ['prefix' => 'holidays_tours', 'a' => ['a0' => 'section destinations', 'a1' => 'dest-title', 'a2' => 'dest-title']]);

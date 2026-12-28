@@ -1,0 +1,2341 @@
+{
+    "key": "group_pq_calculator",
+    "title": "Package Calculator Settings",
+    "fields": [
+        {
+            "key": "field_pqc_tab_general",
+            "label": "General Settings",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_msg_general",
+            "label": "Package Calculator",
+            "name": "",
+            "type": "message",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "Everything about the package calculator is managed on this page. Change a price under <strong>Room Categories &amp; Pricing</strong> and it updates on the package pages, the comparison table, the calculator, printed estimates and WhatsApp messages.",
+            "new_lines": "wpautop",
+            "esc_html": 0
+        },
+        {
+            "key": "field_pqc_calc_enabled",
+            "label": "Calculator switched on",
+            "name": "calc_enabled",
+            "type": "true_false",
+            "instructions": "Switch off to hide the calculator page content and all calculator buttons on the website.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_pqc_calc_page",
+            "label": "Calculator page",
+            "name": "calc_page",
+            "type": "post_object",
+            "instructions": "The page that shows the calculator. Normally \"Package Calculator\".",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "post_type": [
+                "page"
+            ],
+            "return_format": "id",
+            "allow_null": 1,
+            "multiple": 0,
+            "ui": 1
+        },
+        {
+            "key": "field_pqc_calc_default_package",
+            "label": "Package selected when the page opens",
+            "name": "calc_default_package",
+            "type": "select",
+            "instructions": "Leave on \"No package\" to let customers choose first.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "choices": {
+                "": "No package"
+            },
+            "default_value": "",
+            "ui": 0,
+            "return_format": "value",
+            "allow_null": 0,
+            "multiple": 0
+        },
+        {
+            "key": "field_pqc_calc_currency",
+            "label": "Currency label",
+            "name": "calc_currency",
+            "type": "text",
+            "instructions": "Shown before every price. Example: PKR",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "PKR"
+        },
+        {
+            "key": "field_pqc_calc_max_passengers",
+            "label": "Most passengers in one estimate",
+            "name": "calc_max_passengers",
+            "type": "number",
+            "instructions": "Example: 30. Larger groups are asked to contact the office.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "default_value": 30,
+            "min": 1,
+            "step": 1
+        },
+        {
+            "key": "field_pqc_calc_max_groups",
+            "label": "Most room groups (mixed rooms)",
+            "name": "calc_max_groups",
+            "type": "number",
+            "instructions": "Example: 6.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "default_value": 6,
+            "min": 1,
+            "step": 1
+        },
+        {
+            "key": "field_pqc_calc_mode_same",
+            "label": "Allow \"Everyone in the same room type\"",
+            "name": "calc_mode_same",
+            "type": "true_false",
+            "instructions": "Customers pick one room category for everyone.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_pqc_calc_mode_mixed",
+            "label": "Allow \"Different room types\"",
+            "name": "calc_mode_mixed",
+            "type": "true_false",
+            "instructions": "Customers can split the family into groups, for example 2 in Double and 4 in Quad.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_pqc_calc_cat_child_bed",
+            "label": "Show \"Child with bed\"",
+            "name": "calc_cat_child_bed",
+            "type": "true_false",
+            "instructions": "Children who need their own bed.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_pqc_calc_cat_child_nobed",
+            "label": "Show \"Child without bed\"",
+            "name": "calc_cat_child_nobed",
+            "type": "true_false",
+            "instructions": "Children who share a bed with a parent.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_pqc_calc_cat_infant",
+            "label": "Show \"Infant\"",
+            "name": "calc_cat_infant",
+            "type": "true_false",
+            "instructions": "Babies under the infant age.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_pqc_calc_age_child",
+            "label": "Child age rule (shown to customers)",
+            "name": "calc_age_child",
+            "type": "text",
+            "instructions": "Example: 2 to 11 years. Leave empty if not confirmed.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": ""
+        },
+        {
+            "key": "field_pqc_calc_age_infant",
+            "label": "Infant age rule (shown to customers)",
+            "name": "calc_age_infant",
+            "type": "text",
+            "instructions": "Example: under 2 years. Leave empty if not confirmed.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": ""
+        },
+        {
+            "key": "field_pqc_tab_packages",
+            "label": "Package Management",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_calc_packages",
+            "label": "Packages",
+            "name": "calc_packages",
+            "type": "repeater",
+            "instructions": "One row per package. Click a row to open it. The package name at the top of each row tells you which package you are editing.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add package",
+            "sub_fields": [
+                {
+                    "key": "field_pqc_calc_packages__",
+                    "label": "Package name and status",
+                    "name": "",
+                    "type": "accordion",
+                    "open": 1,
+                    "multi_expand": 1,
+                    "endpoint": 0,
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__title",
+                    "label": "Package name",
+                    "name": "title",
+                    "type": "text",
+                    "instructions": "Shown to customers. Example: Ramadan 2027 Gold",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__code",
+                    "label": "Package code",
+                    "name": "code",
+                    "type": "text",
+                    "instructions": "Short code used in links, for example ramadan-2027-gold. Lowercase letters, numbers and dashes. Do not change it after the package is live.",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__season",
+                    "label": "Season",
+                    "name": "season",
+                    "type": "text",
+                    "instructions": "Example: Ramadan 2027",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "33",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__status",
+                    "label": "Status",
+                    "name": "status",
+                    "type": "select",
+                    "instructions": "Inactive packages are hidden from the calculator and the comparison table.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "33",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "active": "Active",
+                        "inactive": "Inactive"
+                    },
+                    "default_value": "active",
+                    "ui": 0,
+                    "return_format": "value",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__in_calculator",
+                    "label": "Show in calculator",
+                    "name": "in_calculator",
+                    "type": "true_false",
+                    "instructions": "Switch off to keep the package page but remove it from the calculator.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "33",
+                        "class": "",
+                        "id": ""
+                    },
+                    "ui": 1,
+                    "default_value": 1,
+                    "ui_on_text": "On",
+                    "ui_off_text": "Off",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__valid_from",
+                    "label": "Available from",
+                    "name": "valid_from",
+                    "type": "date_picker",
+                    "instructions": "Optional. The package is hidden before this date.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "display_format": "j F Y",
+                    "return_format": "Ymd",
+                    "first_day": 1,
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__valid_to",
+                    "label": "Available until",
+                    "name": "valid_to",
+                    "type": "date_picker",
+                    "instructions": "Optional. After this date the package is treated as expired and hidden.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "display_format": "j F Y",
+                    "return_format": "Ymd",
+                    "first_day": 1,
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__package_page",
+                    "label": "Package page",
+                    "name": "package_page",
+                    "type": "post_object",
+                    "instructions": "The package page on the website that shows this package.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "post_type": [
+                        "package"
+                    ],
+                    "return_format": "id",
+                    "allow_null": 1,
+                    "multiple": 0,
+                    "ui": 1,
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__summary",
+                    "label": "Short description",
+                    "name": "summary",
+                    "type": "textarea",
+                    "instructions": "One or two sentences for the package card and calculator.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "rows": 2,
+                    "new_lines": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__",
+                    "label": "Promotional poster",
+                    "name": "",
+                    "type": "accordion",
+                    "open": 0,
+                    "multi_expand": 1,
+                    "endpoint": 0,
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__poster",
+                    "label": "Official poster",
+                    "name": "poster",
+                    "type": "image",
+                    "instructions": "The company poster for this package. Shown on the package page.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "id",
+                    "preview_size": "medium",
+                    "library": "all",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__poster_outdated",
+                    "label": "Poster shows old prices",
+                    "name": "poster_outdated",
+                    "type": "true_false",
+                    "instructions": "Switch on after changing a price if the poster still shows the old one. The poster is then hidden from customers until it is replaced.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "ui": 1,
+                    "default_value": 0,
+                    "ui_on_text": "On",
+                    "ui_off_text": "Off",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__",
+                    "label": "Hotels",
+                    "name": "",
+                    "type": "accordion",
+                    "open": 0,
+                    "multi_expand": 1,
+                    "endpoint": 0,
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__makkah_hotel",
+                    "label": "Makkah hotel",
+                    "name": "makkah_hotel",
+                    "type": "text",
+                    "instructions": "Example: Shaza Wassam 3/4",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__makkah_distance",
+                    "label": "Makkah hotel distance",
+                    "name": "makkah_distance",
+                    "type": "text",
+                    "instructions": "Example: 700 meters. Leave empty if not confirmed.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "35",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__makkah_shuttle",
+                    "label": "Makkah shuttle service",
+                    "name": "makkah_shuttle",
+                    "type": "true_false",
+                    "instructions": "On if a shuttle runs to the Haram.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "ui": 1,
+                    "default_value": 0,
+                    "ui_on_text": "On",
+                    "ui_off_text": "Off",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__madinah_hotel",
+                    "label": "Madinah hotel",
+                    "name": "madinah_hotel",
+                    "type": "text",
+                    "instructions": "Example: Ajial 2",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__madinah_distance",
+                    "label": "Madinah hotel distance",
+                    "name": "madinah_distance",
+                    "type": "text",
+                    "instructions": "Example: 650 meters. Leave empty if not confirmed.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "35",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__madinah_shuttle",
+                    "label": "Madinah shuttle service",
+                    "name": "madinah_shuttle",
+                    "type": "true_false",
+                    "instructions": "On if a shuttle runs to Masjid an Nabawi.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "ui": 1,
+                    "default_value": 0,
+                    "ui_on_text": "On",
+                    "ui_off_text": "Off",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__",
+                    "label": "Flights and dates",
+                    "name": "",
+                    "type": "accordion",
+                    "open": 0,
+                    "multi_expand": 1,
+                    "endpoint": 0,
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__airline",
+                    "label": "Airline",
+                    "name": "airline",
+                    "type": "text",
+                    "instructions": "Example: Saudia",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "34",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__out_route",
+                    "label": "Departure route",
+                    "name": "out_route",
+                    "type": "text",
+                    "instructions": "Example: Lahore to Jeddah",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "33",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__out_date",
+                    "label": "Departure date",
+                    "name": "out_date",
+                    "type": "date_picker",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "33",
+                        "class": "",
+                        "id": ""
+                    },
+                    "display_format": "j F Y",
+                    "return_format": "Ymd",
+                    "first_day": 1,
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__ret_route",
+                    "label": "Return route",
+                    "name": "ret_route",
+                    "type": "text",
+                    "instructions": "Example: Jeddah to Lahore",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__ret_date",
+                    "label": "Return date",
+                    "name": "ret_date",
+                    "type": "date_picker",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "display_format": "j F Y",
+                    "return_format": "Ymd",
+                    "first_day": 1,
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__",
+                    "label": "Included, not included and terms",
+                    "name": "",
+                    "type": "accordion",
+                    "open": 0,
+                    "multi_expand": 1,
+                    "endpoint": 0,
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__inclusions",
+                    "label": "Included",
+                    "name": "inclusions",
+                    "type": "textarea",
+                    "instructions": "One item per line.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "rows": 5,
+                    "new_lines": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__exclusions",
+                    "label": "Not included",
+                    "name": "exclusions",
+                    "type": "textarea",
+                    "instructions": "One item per line. Leave empty if not confirmed.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "rows": 5,
+                    "new_lines": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__terms",
+                    "label": "Package terms",
+                    "name": "terms",
+                    "type": "textarea",
+                    "instructions": "One term per line. Shown on the package page and printed estimates.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "rows": 6,
+                    "new_lines": "",
+                    "parent_repeater": "field_pqc_calc_packages"
+                },
+                {
+                    "key": "field_pqc_calc_packages__",
+                    "label": "",
+                    "name": "",
+                    "type": "accordion",
+                    "open": 0,
+                    "multi_expand": 1,
+                    "endpoint": 0,
+                    "parent_repeater": "field_pqc_calc_packages"
+                }
+            ],
+            "min": 0,
+            "max": 0,
+            "pagination": 0,
+            "collapsed": "field_pqc_calc_packages__title"
+        },
+        {
+            "key": "field_pqc_tab_pricing",
+            "label": "Room Categories & Pricing",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_calc_rooms",
+            "label": "Room categories",
+            "name": "calc_rooms",
+            "type": "repeater",
+            "instructions": "The room types customers can choose. Prices are set per package below.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "table",
+            "button_label": "Add room type",
+            "sub_fields": [
+                {
+                    "key": "field_pqc_calc_rooms__code",
+                    "label": "Room type",
+                    "name": "code",
+                    "type": "select",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "20",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "sharing": "Sharing",
+                        "quad": "Quad",
+                        "triple": "Triple",
+                        "double": "Double"
+                    },
+                    "default_value": "sharing",
+                    "ui": 0,
+                    "return_format": "value",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "parent_repeater": "field_pqc_calc_rooms"
+                },
+                {
+                    "key": "field_pqc_calc_rooms__label",
+                    "label": "Name shown to customers",
+                    "name": "label",
+                    "type": "text",
+                    "instructions": "Example: Quad",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "20",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_rooms"
+                },
+                {
+                    "key": "field_pqc_calc_rooms__beds",
+                    "label": "People per room",
+                    "name": "beds",
+                    "type": "number",
+                    "instructions": "Quad 4, Triple 3, Double 2. Use 0 for Sharing (beds in a shared room).",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "20",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": 0,
+                    "min": 0,
+                    "step": 1,
+                    "parent_repeater": "field_pqc_calc_rooms"
+                },
+                {
+                    "key": "field_pqc_calc_rooms__explain",
+                    "label": "Explanation for customers",
+                    "name": "explain",
+                    "type": "textarea",
+                    "instructions": "One or two plain sentences.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "rows": 2,
+                    "new_lines": "",
+                    "parent_repeater": "field_pqc_calc_rooms"
+                }
+            ],
+            "min": 0,
+            "max": 0,
+            "pagination": 0,
+            "collapsed": "field_pqc_calc_rooms__label"
+        },
+        {
+            "key": "field_pqc_calc_prices",
+            "label": "Prices per person",
+            "name": "calc_prices",
+            "type": "repeater",
+            "instructions": "One row per package. All prices are per person in PKR. Leave a price empty if that room type is not offered.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add prices for a package",
+            "sub_fields": [
+                {
+                    "key": "field_pqc_calc_prices__package",
+                    "label": "Package",
+                    "name": "package",
+                    "type": "select",
+                    "instructions": "Which package these settings are for.",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {},
+                    "default_value": "",
+                    "ui": 0,
+                    "return_format": "value",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "parent_repeater": "field_pqc_calc_prices"
+                },
+                {
+                    "key": "field_pqc_calc_prices__sharing",
+                    "label": "Sharing",
+                    "name": "sharing",
+                    "type": "number",
+                    "instructions": "Per person",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "min": 0,
+                    "step": 1,
+                    "prepend": "PKR",
+                    "placeholder": "Not offered",
+                    "parent_repeater": "field_pqc_calc_prices"
+                },
+                {
+                    "key": "field_pqc_calc_prices__quad",
+                    "label": "Quad",
+                    "name": "quad",
+                    "type": "number",
+                    "instructions": "Per person",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "min": 0,
+                    "step": 1,
+                    "prepend": "PKR",
+                    "placeholder": "Not offered",
+                    "parent_repeater": "field_pqc_calc_prices"
+                },
+                {
+                    "key": "field_pqc_calc_prices__triple",
+                    "label": "Triple",
+                    "name": "triple",
+                    "type": "number",
+                    "instructions": "Per person",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "min": 0,
+                    "step": 1,
+                    "prepend": "PKR",
+                    "placeholder": "Not offered",
+                    "parent_repeater": "field_pqc_calc_prices"
+                },
+                {
+                    "key": "field_pqc_calc_prices__double",
+                    "label": "Double",
+                    "name": "double",
+                    "type": "number",
+                    "instructions": "Per person",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "min": 0,
+                    "step": 1,
+                    "prepend": "PKR",
+                    "placeholder": "Not offered",
+                    "parent_repeater": "field_pqc_calc_prices"
+                },
+                {
+                    "key": "field_pqc_calc_prices__sold_out",
+                    "label": "Room types not available right now",
+                    "name": "sold_out",
+                    "type": "checkbox",
+                    "instructions": "Tick a room type to show it as \"Not available\" without deleting its price.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "sharing": "Sharing",
+                        "quad": "Quad",
+                        "triple": "Triple",
+                        "double": "Double"
+                    },
+                    "layout": "horizontal",
+                    "return_format": "value",
+                    "default_value": [],
+                    "parent_repeater": "field_pqc_calc_prices"
+                }
+            ],
+            "min": 0,
+            "max": 0,
+            "pagination": 0,
+            "collapsed": "field_pqc_calc_prices__package"
+        },
+        {
+            "key": "field_pqc_calc_room_rule",
+            "label": "Partly filled rooms",
+            "name": "calc_room_rule",
+            "type": "select",
+            "instructions": "What the calculator says when, for example, 3 people pick Quad.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "choices": {
+                "note": "Charge per person and show: room sharing to be confirmed by our team",
+                "ok": "Charge per person and say nothing"
+            },
+            "default_value": "note",
+            "ui": 0,
+            "return_format": "value",
+            "allow_null": 0,
+            "multiple": 0
+        },
+        {
+            "key": "field_pqc_tab_children",
+            "label": "Children & Infant Pricing",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_msg_children",
+            "label": "How child prices work",
+            "name": "",
+            "type": "message",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "For each package choose how children and infants are priced. <strong>Same as adult</strong> uses the adult price of the room the family picks. <strong>Price not confirmed</strong> shows customers \"Price confirmation required\" and leaves that person out of the total.",
+            "new_lines": "wpautop",
+            "esc_html": 0
+        },
+        {
+            "key": "field_pqc_calc_child_rules",
+            "label": "Child and infant prices",
+            "name": "calc_child_rules",
+            "type": "repeater",
+            "instructions": "One row per package.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add child prices for a package",
+            "sub_fields": [
+                {
+                    "key": "field_pqc_calc_child_rules__package",
+                    "label": "Package",
+                    "name": "package",
+                    "type": "select",
+                    "instructions": "Which package these settings are for.",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {},
+                    "default_value": "",
+                    "ui": 0,
+                    "return_format": "value",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "parent_repeater": "field_pqc_calc_child_rules"
+                },
+                {
+                    "key": "field_pqc_calc_child_rules__child_bed_mode",
+                    "label": "Child with bed: how is it priced?",
+                    "name": "child_bed_mode",
+                    "type": "select",
+                    "instructions": "Pick one. An empty price is never treated as free.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "adult": "Same as the adult rate for the chosen room",
+                        "fixed": "A fixed price (enter below)",
+                        "unconfirmed": "Price not confirmed yet (customers see: Price confirmation required)",
+                        "disabled": "Not available for this package"
+                    },
+                    "default_value": "adult",
+                    "ui": 0,
+                    "return_format": "value",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "parent_repeater": "field_pqc_calc_child_rules"
+                },
+                {
+                    "key": "field_pqc_calc_child_rules__child_bed_price",
+                    "label": "Child with bed: fixed price per person",
+                    "name": "child_bed_price",
+                    "type": "number",
+                    "instructions": "Only used when \"A fixed price\" is picked. Enter 0 only if the company has confirmed it is free.",
+                    "required": 0,
+                    "conditional_logic": [
+                        [
+                            {
+                                "field": "field_pqc_calc_child_rules__child_bed_mode",
+                                "operator": "==",
+                                "value": "fixed"
+                            }
+                        ]
+                    ],
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "min": 0,
+                    "step": 1,
+                    "prepend": "PKR",
+                    "parent_repeater": "field_pqc_calc_child_rules"
+                },
+                {
+                    "key": "field_pqc_calc_child_rules__child_nobed_mode",
+                    "label": "Child without bed: how is it priced?",
+                    "name": "child_nobed_mode",
+                    "type": "select",
+                    "instructions": "Pick one. An empty price is never treated as free.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "adult": "Same as the adult rate for the chosen room",
+                        "fixed": "A fixed price (enter below)",
+                        "unconfirmed": "Price not confirmed yet (customers see: Price confirmation required)",
+                        "disabled": "Not available for this package"
+                    },
+                    "default_value": "adult",
+                    "ui": 0,
+                    "return_format": "value",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "parent_repeater": "field_pqc_calc_child_rules"
+                },
+                {
+                    "key": "field_pqc_calc_child_rules__child_nobed_price",
+                    "label": "Child without bed: fixed price per person",
+                    "name": "child_nobed_price",
+                    "type": "number",
+                    "instructions": "Only used when \"A fixed price\" is picked. Enter 0 only if the company has confirmed it is free.",
+                    "required": 0,
+                    "conditional_logic": [
+                        [
+                            {
+                                "field": "field_pqc_calc_child_rules__child_nobed_mode",
+                                "operator": "==",
+                                "value": "fixed"
+                            }
+                        ]
+                    ],
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "min": 0,
+                    "step": 1,
+                    "prepend": "PKR",
+                    "parent_repeater": "field_pqc_calc_child_rules"
+                },
+                {
+                    "key": "field_pqc_calc_child_rules__infant_mode",
+                    "label": "Infant: how is it priced?",
+                    "name": "infant_mode",
+                    "type": "select",
+                    "instructions": "Pick one. An empty price is never treated as free.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "adult": "Same as the adult rate for the chosen room",
+                        "fixed": "A fixed price (enter below)",
+                        "unconfirmed": "Price not confirmed yet (customers see: Price confirmation required)",
+                        "disabled": "Not available for this package"
+                    },
+                    "default_value": "adult",
+                    "ui": 0,
+                    "return_format": "value",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "parent_repeater": "field_pqc_calc_child_rules"
+                },
+                {
+                    "key": "field_pqc_calc_child_rules__infant_price",
+                    "label": "Infant: fixed price per person",
+                    "name": "infant_price",
+                    "type": "number",
+                    "instructions": "Only used when \"A fixed price\" is picked. Enter 0 only if the company has confirmed it is free.",
+                    "required": 0,
+                    "conditional_logic": [
+                        [
+                            {
+                                "field": "field_pqc_calc_child_rules__infant_mode",
+                                "operator": "==",
+                                "value": "fixed"
+                            }
+                        ]
+                    ],
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "min": 0,
+                    "step": 1,
+                    "prepend": "PKR",
+                    "parent_repeater": "field_pqc_calc_child_rules"
+                }
+            ],
+            "min": 0,
+            "max": 0,
+            "pagination": 0,
+            "collapsed": "field_pqc_calc_child_rules__package"
+        },
+        {
+            "key": "field_pqc_tab_charges",
+            "label": "Additional Charges",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_msg_charges",
+            "label": "Additional charges",
+            "name": "",
+            "type": "message",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "Only add charges the company has approved. Nothing is added automatically.",
+            "new_lines": "wpautop",
+            "esc_html": 0
+        },
+        {
+            "key": "field_pqc_calc_charges",
+            "label": "Additional charges",
+            "name": "calc_charges",
+            "type": "repeater",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add charge",
+            "sub_fields": [
+                {
+                    "key": "field_pqc_calc_charges__name",
+                    "label": "Charge name",
+                    "name": "name",
+                    "type": "text",
+                    "instructions": "Example: Ziyarat tour",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_charges"
+                },
+                {
+                    "key": "field_pqc_calc_charges__amount",
+                    "label": "Amount",
+                    "name": "amount",
+                    "type": "number",
+                    "instructions": "",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "30",
+                        "class": "",
+                        "id": ""
+                    },
+                    "min": 0,
+                    "step": 1,
+                    "prepend": "PKR",
+                    "parent_repeater": "field_pqc_calc_charges"
+                },
+                {
+                    "key": "field_pqc_calc_charges__enabled",
+                    "label": "Switched on",
+                    "name": "enabled",
+                    "type": "true_false",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "30",
+                        "class": "",
+                        "id": ""
+                    },
+                    "ui": 1,
+                    "default_value": 1,
+                    "ui_on_text": "On",
+                    "ui_off_text": "Off",
+                    "parent_repeater": "field_pqc_calc_charges"
+                },
+                {
+                    "key": "field_pqc_calc_charges__description",
+                    "label": "Description",
+                    "name": "description",
+                    "type": "textarea",
+                    "instructions": "Shown to customers.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "rows": 2,
+                    "new_lines": "",
+                    "parent_repeater": "field_pqc_calc_charges"
+                },
+                {
+                    "key": "field_pqc_calc_charges__package",
+                    "label": "Package",
+                    "name": "package",
+                    "type": "select",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "all": "All packages"
+                    },
+                    "default_value": "all",
+                    "ui": 0,
+                    "return_format": "value",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "parent_repeater": "field_pqc_calc_charges"
+                },
+                {
+                    "key": "field_pqc_calc_charges__applies",
+                    "label": "Who pays it",
+                    "name": "applies",
+                    "type": "select",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "all": "Every passenger",
+                        "adult": "Adults",
+                        "child": "Children",
+                        "infant": "Infants"
+                    },
+                    "default_value": "all",
+                    "ui": 0,
+                    "return_format": "value",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "parent_repeater": "field_pqc_calc_charges"
+                },
+                {
+                    "key": "field_pqc_calc_charges__basis",
+                    "label": "How it is charged",
+                    "name": "basis",
+                    "type": "select",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "person": "Per person",
+                        "fixed": "Once per booking"
+                    },
+                    "default_value": "person",
+                    "ui": 0,
+                    "return_format": "value",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "parent_repeater": "field_pqc_calc_charges"
+                },
+                {
+                    "key": "field_pqc_calc_charges__type",
+                    "label": "Required?",
+                    "name": "type",
+                    "type": "select",
+                    "instructions": "Optional charges show as a tick box for customers.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "optional": "Optional",
+                        "mandatory": "Always added"
+                    },
+                    "default_value": "optional",
+                    "ui": 0,
+                    "return_format": "value",
+                    "allow_null": 0,
+                    "multiple": 0,
+                    "parent_repeater": "field_pqc_calc_charges"
+                }
+            ],
+            "min": 0,
+            "max": 0,
+            "pagination": 0,
+            "collapsed": "field_pqc_calc_charges__name"
+        },
+        {
+            "key": "field_pqc_tab_content",
+            "label": "Calculator Content",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_calc_heading",
+            "label": "Page heading",
+            "name": "calc_heading",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Calculate Your Umrah Package Estimate"
+        },
+        {
+            "key": "field_pqc_calc_intro",
+            "label": "Introduction",
+            "name": "calc_intro",
+            "type": "textarea",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Choose a package, add your travellers and pick your rooms. The estimate updates as you go. No phone number or sign up needed.",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_pqc_calc_step1",
+            "label": "Step 1 heading",
+            "name": "calc_step1",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Choose your package"
+        },
+        {
+            "key": "field_pqc_calc_step2",
+            "label": "Step 2 heading",
+            "name": "calc_step2",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Who is travelling?"
+        },
+        {
+            "key": "field_pqc_calc_step2_text",
+            "label": "Step 2 help text",
+            "name": "calc_step2_text",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Add everyone in your group. We only need numbers, no names or documents."
+        },
+        {
+            "key": "field_pqc_calc_step3",
+            "label": "Step 3 heading",
+            "name": "calc_step3",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Choose your rooms"
+        },
+        {
+            "key": "field_pqc_calc_summary",
+            "label": "Estimate heading",
+            "name": "calc_summary",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Your estimate"
+        },
+        {
+            "key": "field_pqc_calc_empty",
+            "label": "Message before a package is chosen",
+            "name": "calc_empty",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Choose a package to see your estimate."
+        },
+        {
+            "key": "field_pqc_calc_missing",
+            "label": "Message for missing prices",
+            "name": "calc_missing",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Price confirmation required"
+        },
+        {
+            "key": "field_pqc_calc_faq_title",
+            "label": "FAQ heading",
+            "name": "calc_faq_title",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Questions about prices"
+        },
+        {
+            "key": "field_pqc_calc_faq",
+            "label": "Questions and answers",
+            "name": "calc_faq",
+            "type": "repeater",
+            "instructions": "Shown under the calculator.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "button_label": "Add question",
+            "sub_fields": [
+                {
+                    "key": "field_pqc_calc_faq__question",
+                    "label": "Question",
+                    "name": "question",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_faq"
+                },
+                {
+                    "key": "field_pqc_calc_faq__answer",
+                    "label": "Answer",
+                    "name": "answer",
+                    "type": "textarea",
+                    "instructions": "",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "rows": 3,
+                    "new_lines": "",
+                    "parent_repeater": "field_pqc_calc_faq"
+                }
+            ],
+            "min": 0,
+            "max": 0,
+            "pagination": 0,
+            "collapsed": "field_pqc_calc_faq__question"
+        },
+        {
+            "key": "field_pqc_tab_pdf",
+            "label": "Estimate & PDF Settings",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_calc_print_enabled",
+            "label": "Print / Save as PDF button",
+            "name": "calc_print_enabled",
+            "type": "true_false",
+            "instructions": "Lets customers print the estimate or save it as a PDF.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_pqc_calc_pdf_logo",
+            "label": "Logo on the estimate",
+            "name": "calc_pdf_logo",
+            "type": "image",
+            "instructions": "Leave empty to use the website logo.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "id",
+            "preview_size": "medium",
+            "library": "all"
+        },
+        {
+            "key": "field_pqc_calc_pdf_title",
+            "label": "Estimate title",
+            "name": "calc_pdf_title",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Package Estimate"
+        },
+        {
+            "key": "field_pqc_calc_pdf_contact",
+            "label": "Contact details on the estimate",
+            "name": "calc_pdf_contact",
+            "type": "textarea",
+            "instructions": "Leave empty to use the contact details from Theme Options.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "rows": 3,
+            "new_lines": ""
+        },
+        {
+            "key": "field_pqc_calc_pdf_footer",
+            "label": "Estimate footer",
+            "name": "calc_pdf_footer",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Pak Qurtuba Travels, serving travellers since 2002."
+        },
+        {
+            "key": "field_pqc_calc_validity",
+            "label": "Estimate validity",
+            "name": "calc_validity",
+            "type": "text",
+            "instructions": "Only fill this if the company has confirmed it. Example: Valid for 7 days.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": ""
+        },
+        {
+            "key": "field_pqc_tab_whatsapp",
+            "label": "WhatsApp & Booking Settings",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_calc_wa_enabled",
+            "label": "WhatsApp share button",
+            "name": "calc_wa_enabled",
+            "type": "true_false",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_pqc_calc_wa_number",
+            "label": "WhatsApp number",
+            "name": "calc_wa_number",
+            "type": "text",
+            "instructions": "Leave empty to use the WhatsApp number from Theme Options.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": ""
+        },
+        {
+            "key": "field_pqc_calc_wa_label",
+            "label": "WhatsApp button text",
+            "name": "calc_wa_label",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Send estimate on WhatsApp"
+        },
+        {
+            "key": "field_pqc_calc_wa_template",
+            "label": "WhatsApp message",
+            "name": "calc_wa_template",
+            "type": "textarea",
+            "instructions": "Use these words in curly brackets and they are filled in: {package} {dates} {passengers} {rooms} {total} {pending}",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Assalam o Alaikum Pak Qurtuba Travels,\n\nI used the package calculator on your website.\n\n*Package:* {package}\n*Dates:* {dates}\n*Travellers:* {passengers}\n*Rooms:*\n{rooms}\n*Estimated total:* {total}\n{pending}\nPlease confirm availability and the final price.",
+            "rows": 10,
+            "new_lines": ""
+        },
+        {
+            "key": "field_pqc_calc_booking_label",
+            "label": "Booking request button text",
+            "name": "calc_booking_label",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Request booking confirmation"
+        },
+        {
+            "key": "field_pqc_calc_booking_link",
+            "label": "Booking request button link",
+            "name": "calc_booking_link",
+            "type": "link",
+            "instructions": "Leave empty to open WhatsApp with the estimate. Or choose the contact page.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        },
+        {
+            "key": "field_pqc_calc_copy_label",
+            "label": "Copy button text",
+            "name": "calc_copy_label",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Copy estimate"
+        },
+        {
+            "key": "field_pqc_calc_print_label",
+            "label": "Print button text",
+            "name": "calc_print_label",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Print or save as PDF"
+        },
+        {
+            "key": "field_pqc_calc_reset_label",
+            "label": "Reset button text",
+            "name": "calc_reset_label",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "33",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Start again"
+        },
+        {
+            "key": "field_pqc_tab_cta",
+            "label": "CTA Settings",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_calc_nav_label",
+            "label": "Menu label",
+            "name": "calc_nav_label",
+            "type": "text",
+            "instructions": "The menu item itself is managed in Appearance > Menus.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Package Calculator"
+        },
+        {
+            "key": "field_pqc_acc_c_home",
+            "label": "Homepage section",
+            "name": "",
+            "type": "accordion",
+            "open": 1,
+            "multi_expand": 1,
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_calc_home_show",
+            "label": "Show the homepage section",
+            "name": "calc_home_show",
+            "type": "true_false",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_pqc_calc_home_eyebrow",
+            "label": "Homepage eyebrow",
+            "name": "calc_home_eyebrow",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Package calculator"
+        },
+        {
+            "key": "field_pqc_calc_home_title",
+            "label": "Homepage heading",
+            "name": "calc_home_title",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Estimate Your Umrah Package Cost"
+        },
+        {
+            "key": "field_pqc_calc_home_text",
+            "label": "Homepage text",
+            "name": "calc_home_text",
+            "type": "textarea",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Select your preferred package, add your passengers, and calculate your estimated travel cost instantly.",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_pqc_calc_home_button",
+            "label": "Homepage button text",
+            "name": "calc_home_button",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Calculate My Package"
+        },
+        {
+            "key": "field_pqc_acc_c_pkg",
+            "label": "Package pages",
+            "name": "",
+            "type": "accordion",
+            "open": 0,
+            "multi_expand": 1,
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_calc_pkg_show",
+            "label": "Show on package pages",
+            "name": "calc_pkg_show",
+            "type": "true_false",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_pqc_calc_pkg_title",
+            "label": "Package page heading",
+            "name": "calc_pkg_title",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "What will it cost for your family?"
+        },
+        {
+            "key": "field_pqc_calc_pkg_button",
+            "label": "Package page button text",
+            "name": "calc_pkg_button",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Calculate estimate"
+        },
+        {
+            "key": "field_pqc_calc_pkg_text",
+            "label": "Package page text",
+            "name": "calc_pkg_text",
+            "type": "textarea",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Add your travellers and rooms. This package is already selected for you.",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_pqc_acc_c_list",
+            "label": "Umrah packages page",
+            "name": "",
+            "type": "accordion",
+            "open": 0,
+            "multi_expand": 1,
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_calc_list_show",
+            "label": "Show Ramadan packages and comparison on the Umrah packages page",
+            "name": "calc_list_show",
+            "type": "true_false",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "ui": 1,
+            "default_value": 1,
+            "ui_on_text": "On",
+            "ui_off_text": "Off"
+        },
+        {
+            "key": "field_pqc_calc_list_eyebrow",
+            "label": "Eyebrow",
+            "name": "calc_list_eyebrow",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Ramadan 2027"
+        },
+        {
+            "key": "field_pqc_calc_list_title",
+            "label": "Heading",
+            "name": "calc_list_title",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Ramadan Umrah packages 2027"
+        },
+        {
+            "key": "field_pqc_calc_list_text",
+            "label": "Text",
+            "name": "calc_list_text",
+            "type": "textarea",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Last ten days of Ramadan in Makkah, with flights, visa, hotels and transport included. All prices are per person.",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_pqc_acc_c_end",
+            "label": "",
+            "name": "",
+            "type": "accordion",
+            "open": 0,
+            "multi_expand": 1,
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_tab_terms",
+            "label": "Terms & Conditions",
+            "name": "",
+            "type": "tab",
+            "placement": "top",
+            "endpoint": 0
+        },
+        {
+            "key": "field_pqc_calc_disclaimer",
+            "label": "Estimate disclaimer",
+            "name": "calc_disclaimer",
+            "type": "textarea",
+            "instructions": "Shown under every estimate and on printed estimates.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "This estimate is based on the currently published package rates. Final prices, room allocations, flights, and availability are subject to confirmation at the time of booking.",
+            "rows": 3,
+            "new_lines": ""
+        },
+        {
+            "key": "field_pqc_calc_terms_pricing",
+            "label": "Pricing notice",
+            "name": "calc_terms_pricing",
+            "type": "textarea",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "All prices are per person in Pakistani Rupees. Packages are priced in Saudi Riyals, so a change in the exchange rate, new taxes or charges from the Saudi or Pakistani government, or a change in the airline fare can change the final price.",
+            "rows": 3,
+            "new_lines": ""
+        },
+        {
+            "key": "field_pqc_calc_terms_booking",
+            "label": "Booking notice",
+            "name": "calc_terms_booking",
+            "type": "textarea",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "An estimate is not a booking. Your booking is confirmed only when our team confirms it to you.",
+            "rows": 2,
+            "new_lines": ""
+        },
+        {
+            "key": "field_pqc_calc_terms_availability",
+            "label": "Availability notice",
+            "name": "calc_terms_availability",
+            "type": "textarea",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Seats and rooms are limited and are confirmed at the time of booking.",
+            "rows": 2,
+            "new_lines": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "options_page",
+                "operator": "==",
+                "value": "pq-package-calculator"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "seamless",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": [],
+    "active": true,
+    "description": "Packages, prices, child prices, charges and texts for the Package Calculator.",
+    "show_in_rest": 0,
+    "modified": 1798432994
+}
