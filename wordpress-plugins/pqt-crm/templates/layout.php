@@ -104,6 +104,7 @@ foreach (pqt_crm_caps() as $cap => $text) if (pqt_crm_can($cap)) $assistant['cap
   </form>
 </section>
 
+<?php if (pqt_crm_is_post()) : ?><script>history.replaceState(null, "", location.pathname + location.search);</script><?php endif; ?>
 <script>window.PQCRM = <?php echo wp_json_encode($assistant); ?>;</script>
 <script src="<?php echo esc_url(pqt_crm_asset('crm.js')); ?>" defer></script>
 </body>
