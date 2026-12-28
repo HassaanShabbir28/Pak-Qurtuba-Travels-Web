@@ -451,3 +451,4 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - 2026-12-28: Staging email fixed (WP Mail SMTP user/from had become info@staging..., password copied from live server-side). CRM setup link re-sent to the Supervisor.
 
 - CRM staging fix: password-link form no longer tied to IP; failed password set attempts now logged.
+- CRM: account page now shows a new photo/name right after saving (stale signed-in data fixed).

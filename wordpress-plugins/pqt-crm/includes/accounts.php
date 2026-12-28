@@ -159,7 +159,11 @@ function pqt_crm_has_password($a) {
 
 function pqt_crm_update_account($id, array $fields) {
 	global $wpdb;
-	return false !== $wpdb->update(pqt_crm_table('crm_accounts'), $fields, ['id' => (int) $id]);
+	$ok = false !== $wpdb->update(pqt_crm_table('crm_accounts'), $fields, ['id' => (int) $id]);
+	// Keep the signed-in account in step, so the page drawn after a save shows the new values.
+	$me = $ok && function_exists('pqt_crm_me') ? pqt_crm_me() : null;
+	if ($me && (int) $me->id === (int) $id) foreach ($fields as $k => $v) $me->$k = $v;
+	return $ok;
 }
 
 /** Create an account. Returns the new id or an error message. */
