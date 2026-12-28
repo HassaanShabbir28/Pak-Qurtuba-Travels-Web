@@ -36,3 +36,11 @@
 .nav__link--highlight::before { content: ''; position: absolute; inset: 0.3rem 0.2rem; border: 1.5px solid currentColor; border-radius: var(--radius-pill); opacity: 0.55; pointer-events: none; }
 .nav__link--highlight::after { display: none; }
 .drawer__link--highlight { color: var(--gold-600); }
+
+/* Header: phone number in the top bar; Package Calculator button beside "Get a quote". */
+@media (min-width: 1024px) { .header-actions .header-call { display: none; } }
+.header-calc { --btn-bg: transparent; --btn-fg: var(--navy-800); --btn-border: var(--gold-500); --btn-bg-hover: var(--gold-100); color: var(--navy-800); border: 1.5px solid var(--gold-500); background: transparent; }
+.has-overlay-header .site-header:not(.is-scrolled):not(.menu-open) .header-calc { color: var(--white); border-color: var(--gold-300); }
+.has-overlay-header .site-header:not(.is-scrolled):not(.menu-open) .header-calc:hover { background: rgb(255 255 255 / 0.1); }
+@media (max-width: 1023px) { .header-actions .header-calc { display: none; } }
+@media (min-width: 1024px) and (max-width: 1279px) { .header-calc { padding-inline: 0.9rem; } }

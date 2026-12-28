@@ -163,7 +163,7 @@
 
 /* summary */
 .pqc-sum { position: relative; min-width: 0; }
-@media (min-width: 1024px) { .pqc-sum__box { position: sticky; top: calc(var(--header-h) + 1rem); } }
+@media (min-width: 1024px) { .pqc-sum { position: sticky; top: calc(var(--header-h) + 1rem); align-self: start; } }
 .pqc-sum__box { padding: clamp(1.1rem, 2.5vw, 1.6rem); border-radius: var(--radius-lg); background: var(--navy-950); color: rgb(255 255 255 / .9); box-shadow: var(--shadow-lg); }
 .pqc-sum__box .pqc-muted { color: rgb(255 255 255 / .65); }
 .pqc-sum__title { margin: 0 0 1rem; font-size: var(--fs-xl); color: var(--white); }

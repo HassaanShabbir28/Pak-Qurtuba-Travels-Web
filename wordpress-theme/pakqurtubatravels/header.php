@@ -37,6 +37,7 @@ $bookings = pq_opt('header_bookings_label', 'My bookings');
         </span>
       </p>
       <div class="topbar__links">
+        <a href="<?php echo esc_url($c['phone_href']); ?>"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><?php pq_t($c['phone_display']); ?></a>
         <a href="<?php echo esc_url($c['whatsapp_href']); ?>" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a>
         <a href="<?php echo esc_url($c['email_href']); ?>"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><?php pq_t($c['email']); ?></a>
         <span class="topbar__sep" aria-hidden="true"></span>
@@ -65,6 +66,7 @@ $bookings = pq_opt('header_bookings_label', 'My bookings');
           <span class="header-call__text"><strong><?php pq_t($c['phone_display']); ?></strong></span>
           <span class="visually-hidden">Call <?php pq_t($c['phone_display']); ?></span>
         </a>
+        <?php if (function_exists('pq_calc_on') && pq_calc_on('calc_enabled')) : ?><a class="btn header-calc" href="<?php echo esc_url(pq_calc_url()); ?>"><?php pq_t(pq_calc('calc_nav_label', 'Package Calculator')); ?></a><?php endif; ?>
         <a class="btn btn--gold header-cta"<?php pq_link_attrs($cta); ?>><?php pq_link_title($cta); ?></a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="drawer" data-drawer-open>
           <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
@@ -92,6 +94,7 @@ $bookings = pq_opt('header_bookings_label', 'My bookings');
     </nav>
     <div class="drawer__foot">
       <a class="btn btn--gold btn--block"<?php pq_link_attrs($cta); ?> data-drawer-close><?php pq_link_title($cta); ?></a>
+      <?php if (function_exists('pq_calc_on') && pq_calc_on('calc_enabled')) : ?><a class="btn btn--ghost btn--block" href="<?php echo esc_url(pq_calc_url()); ?>"><?php pq_t(pq_calc('calc_nav_label', 'Package Calculator')); ?></a><?php endif; ?>
       <a class="btn btn--whatsapp btn--block" href="<?php echo esc_url($c['whatsapp_href']); ?>" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg><?php pq_t(pq_opt('header_drawer_whatsapp_label', 'WhatsApp us')); ?></a>
       <a class="btn btn--ghost btn--block" href="<?php echo esc_url($c['phone_href']); ?>"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><?php pq_t($c['phone_display']); ?></a>
       <div class="drawer__account">
