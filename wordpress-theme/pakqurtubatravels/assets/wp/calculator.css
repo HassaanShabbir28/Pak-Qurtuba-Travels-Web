@@ -208,9 +208,10 @@
 /* print: only the estimate document */
 .pqc-print { display: none; }
 @media print {
-  body * { visibility: hidden !important; }
-  .pqc-print, .pqc-print * { visibility: visible !important; }
-  .pqc-print { display: block !important; position: absolute; inset: 0 0 auto 0; padding: 0; color: #000; font: 11pt/1.45 Arial, sans-serif; }
+  @page { margin: 12mm; }
+  html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important; padding: 0 !important; margin: 0 !important; }
+  body > *:not(.pqc-print) { display: none !important; }
+  .pqc-print { display: block !important; position: static; padding: 0; color: #000; font: 11pt/1.45 Arial, sans-serif; }
   .pqc-print__head { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #e29d11; padding-bottom: 10pt; margin-bottom: 12pt; }
   .pqc-print__head img { width: 120pt; height: auto; }
   .pqc-print__title { font-size: 18pt; font-weight: 700; margin: 0; color: #033b8e; text-align: right; }

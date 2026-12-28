@@ -235,7 +235,10 @@
       '<p class="pqc-print__small">' + esc(D.text.disclaimer) + ' ' + esc(D.text.pricing) + (D.text.validity ? ' ' + esc(D.text.validity) : '') + '</p>' +
       (p.terms.length ? '<p class="pqc-print__small"><strong>Package terms:</strong> ' + esc(p.terms.join(' ')) + '</p>' : '') +
       '<footer class="pqc-print__foot"><p>' + esc(D.text.pdfContact).replace(/\n/g, '<br>') + '</p><p>' + esc(D.site) + '</p><p>' + esc(D.text.pdfFooter) + '</p></footer>';
-    window.print();
+    if (el.parentNode !== document.body) document.body.appendChild(el);
+    var img = el.querySelector('img'), done = false;
+    var go = function () { if (done) return; done = true; window.print(); };
+    if (img && !img.complete) { img.onload = img.onerror = go; setTimeout(go, 1500); } else go();
   }
   function status(msg) { var s = $('[data-status]'); s.textContent = msg; setTimeout(function () { s.textContent = ''; }, 4000); }
   function waUrl(e) { return 'https://wa.me/' + D.whatsapp + '?text=' + encodeURIComponent(fill(D.text.waTemplate, e)); }

@@ -434,3 +434,4 @@ Last updated: 23 December 2026
 - Open: Platinum Sharing 340,000 is lower than Diamond Sharing; confirm with owner. Backups: ~/backups/staging-*-20261228.
 - Seed: wordpress-theme/tools/seed-calculator.php (safe to re-run, never overwrites prices).
 - Update (28 Dec): phone number moved to the top bar; "Package Calculator" is now a button beside "Get a quote" (removed from the menu links); Umrah is a dropdown with All Umrah packages, the 4 Ramadan packages and the calculator (header + mobile); estimate box sticks while scrolling; popup shows on every homepage load (Theme Options > popup frequency), image never cropped. Script: tools/seed-menu-umrah.php.
+- 2026-12-28: Calculator print/PDF fix: no blank pages (only the estimate prints), logo waits to load. Staging.
