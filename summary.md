@@ -461,3 +461,5 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Automation settings (Supervisor/Admins): General, Inbound, Outbound, Channels, AI, Follow-ups, Assignment, Security, plus Emergency stop. Connection keys are Supervisor-only, encrypted, never shown again. Everything that sends starts OFF with test mode ON.
 - Single capture function for every future source: duplicate merge by phone/email, webhook idempotency, opt-out suppression list (hashed), auto-assignment (manual / round robin / by service, returning customers to the previous owner). AI and automation actions are never attributed to an employee.
 - Tests: 77/77 pass on staging, test data removed. Backups: staging-crm-plugin-v04-20261228.tgz, staging-db-pre-crm05-20261228.sql. Live untouched.
+
+- CRM architecture audit written: docs/CRM-Architecture-Audit.md (48 questions answered, options A/B/C compared, findings C1-L3, recommendation: keep plugin + DB queue + cron CLI worker; no n8n/VPS yet). No CRM code changed.
