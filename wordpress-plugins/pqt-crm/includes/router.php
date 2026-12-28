@@ -21,12 +21,18 @@ add_filter('query_vars', fn($v) => array_merge($v, ['pqt_crm']));
  */
 function pqt_crm_pages() {
 	return apply_filters('pqt_crm_pages', [
-		'overview'         => ['Overview', 'home', 'pqt_access', 'overview', 'Your start page: your role, what you can do, and recent activity.', true],
+		'overview'         => ['Overview', 'home', 'pqt_access', 'overview', 'Your start page: your leads, tasks for today and recent activity.', true],
+		'leads'            => ['Leads', 'target', 'pqt_own_leads', 'leads', 'All enquiries with filters (mine, unassigned, inbound, outbound, qualified). Add a lead by hand here.', true],
+		'lead'             => ['Lead', 'target', 'pqt_own_leads', 'lead', 'One lead: details, pipeline stage, contact permission, conversation, notes, calls, follow-ups and handover.', false],
+		'tasks'            => ['My tasks', 'calendar', 'pqt_own_leads', 'tasks', 'Your calls, callbacks and follow-ups, with overdue ones first.', true],
+		'inbox'            => ['Inbox', 'chat', 'pqt_own_leads', 'inbox', 'Customer conversations from WhatsApp, Messenger, Instagram, email and the website chat.', true],
+		'discovery'        => ['Outbound discovery', 'search', 'pqt_auto_leads', 'discovery', 'Public enquiries found online, to review, answer and turn into leads.', true],
 		'team'             => ['Team', 'users', 'pqt_preview_members', 'team', 'Team members, their roles and status. Admins add and manage accounts here.', true],
 		'member'           => ['Team member', 'user', 'pqt_manage_team', 'member', 'One member: details, photo, new password or reset link, role, deactivate, Bin.', false],
 		'member-dashboard' => ['Dashboard preview', 'eye', 'pqt_preview_members', 'member-dashboard', 'A read-only preview of one team member\'s dashboard.', false],
 		'bin'              => ['Bin', 'trash', 'pqt_manage_team', 'bin', 'Deleted accounts. Restore them, or delete them for good.', true],
 		'activity'         => ['Activity log', 'log', 'pqt_view_reports', 'activity', 'Every sign-in and change, with who did it and when. Filter by team member.', true],
+		'settings'         => ['Automation settings', 'settings', 'pqt_manage_settings', 'settings', 'Automation on/off, test mode, emergency stop, channels, AI assistant, follow-ups and lead assignment.', true],
 		'account'          => ['My account', 'user', 'pqt_access', 'account', 'Your details, photo, email and password.', true],
 	]);
 }
@@ -119,6 +125,19 @@ add_action('template_redirect', function () {
 			// Previews are read only: nothing can be changed from here, whatever is sent.
 			status_header(405);
 			$notice = ['error', 'This is a read-only preview. Nothing was changed.'];
+		} elseif ($page === 'leads') {
+			$notice = pqt_crm_handle_leads_action();
+			if (!empty($notice[2])) { $view = 'lead'; $_GET['id'] = $notice[2]; }
+		} elseif ($page === 'lead') {
+			$notice = pqt_crm_handle_lead_action();
+			if (($notice[2] ?? '') === 'deleted') $view = 'leads';
+		} elseif ($page === 'tasks') {
+			$notice = pqt_crm_handle_tasks_action();
+		} elseif ($page === 'discovery') {
+			$notice = pqt_crm_handle_discovery_action();
+			if (!empty($notice[2])) { $view = 'lead'; $_GET['id'] = $notice[2]; }
+		} elseif ($page === 'settings') {
+			$notice = pqt_crm_handle_settings_action();
 		} elseif ($page === 'account') {
 			$notice = pqt_crm_handle_self_action();
 		} elseif (in_array($page, ['team', 'member', 'bin'], true)) {

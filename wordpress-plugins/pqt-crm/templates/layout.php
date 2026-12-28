@@ -44,7 +44,7 @@ foreach (pqt_crm_caps() as $cap => $text) if (pqt_crm_can($cap)) $assistant['cap
     <nav class="nav">
       <?php foreach ($pages as $slug => [$label, $icon, $cap, , , $in_menu]) :
         if (!$in_menu || !pqt_crm_can($cap)) continue;
-        $active = $slug === $page || (in_array($page, ['member', 'member-dashboard'], true) && $slug === 'team'); ?>
+        $active = $slug === $page || (in_array($page, ['member', 'member-dashboard'], true) && $slug === 'team') || ($page === 'lead' && $slug === 'leads'); ?>
         <a class="nav__link<?php echo $active ? ' is-active' : ''; ?>" href="<?php echo esc_url(pqt_crm_url($slug === 'overview' ? '' : $slug)); ?>"<?php echo $active ? ' aria-current="page"' : ''; ?>>
           <svg class="i"><use href="#i-<?php echo esc_attr($icon); ?>"/></svg><span><?php echo esc_html($label); ?></span>
         </a>
@@ -52,7 +52,7 @@ foreach (pqt_crm_caps() as $cap => $text) if (pqt_crm_can($cap)) $assistant['cap
     </nav>
     <div class="side__soon">
       <p class="side__soon-title">Coming next</p>
-      <p>Leads, assignments, follow-ups and reports are being added step by step.</p>
+      <p>Website and ad leads arriving automatically, messaging channels, the AI assistant and reports are being added step by step.</p>
     </div>
     <div class="side__foot">
       <a class="nav__link" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener"><svg class="i"><use href="#i-globe"/></svg><span>View website</span></a>

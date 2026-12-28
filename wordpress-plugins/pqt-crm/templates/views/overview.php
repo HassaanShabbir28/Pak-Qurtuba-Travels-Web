@@ -22,6 +22,19 @@ $recent = pqt_crm_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pqt_crm
   <svg class="hero__art" viewBox="0 0 220 120" aria-hidden="true"><path class="hero__path" d="M10 100 C 60 20, 120 110, 170 40 S 210 20, 214 14"/><path class="hero__plane" d="M0 0l14 5-14 5 3-5z"/></svg>
 </section>
 
+<?php if (pqt_crm_can('pqt_own_leads')) :
+  $lc = pqt_crm_lead_counts();
+  $mc = pqt_crm_lead_counts($me->id);
+  $due = array_filter(pqt_crm_tasks_for($me->id), fn($t) => strtotime($t->due_at . ' UTC') < (new DateTime('tomorrow', wp_timezone()))->getTimestamp()); ?>
+<section class="stats stats--strip reveal" aria-label="Lead numbers">
+  <a class="stat" href="<?php echo esc_url(add_query_arg('view', 'mine', pqt_crm_url('leads'))); ?>"><span class="stat__num" data-count="<?php echo (int) $mc['open']; ?>"><?php echo (int) $mc['open']; ?></span><span class="stat__label">My open leads</span></a>
+  <a class="stat" href="<?php echo esc_url(pqt_crm_url('tasks')); ?>"><span class="stat__num" data-count="<?php echo count($due); ?>"><?php echo count($due); ?></span><span class="stat__label">Tasks due today</span></a>
+  <a class="stat" href="<?php echo esc_url(add_query_arg('view', 'unassigned', pqt_crm_url('leads'))); ?>"><span class="stat__num" data-count="<?php echo (int) $lc['unassigned']; ?>"><?php echo (int) $lc['unassigned']; ?></span><span class="stat__label">Unassigned leads</span></a>
+  <div class="stat"><span class="stat__num" data-count="<?php echo (int) $lc['today']; ?>"><?php echo (int) $lc['today']; ?></span><span class="stat__label">New today</span></div>
+  <div class="stat"><span class="stat__num" data-count="<?php echo (int) $mc['booked']; ?>"><?php echo (int) $mc['booked']; ?></span><span class="stat__label">My confirmed bookings</span></div>
+</section>
+<?php endif; ?>
+
 <div class="grid grid--2">
   <section class="card reveal">
     <h3 class="card__title"><svg class="i"><use href="#i-lock"/></svg> Your access</h3>
@@ -64,11 +77,11 @@ $recent = pqt_crm_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pqt_crm
 <?php endif; ?>
 
 <section class="card card--soft reveal">
-  <h3 class="card__title">What is coming in the next steps</h3>
+  <h3 class="card__title">What comes next</h3>
   <ol class="steps">
-    <li><strong>Leads</strong> from the website, chatbot and manual entry, with search and filters.</li>
-    <li><strong>Working a lead:</strong> status, notes, calls and full history, with duplicate checks.</li>
-    <li><strong>Assignment</strong> to team members, automatic or by hand, with notifications.</li>
-    <li><strong>Dashboards</strong> for team members and admins, with reports.</li>
+    <li><strong>Website forms and the chatbot</strong> create leads here automatically, with the page and package they came from.</li>
+    <li><strong>WhatsApp, Messenger, Instagram and email</strong> conversations arrive in the Inbox (after the company accounts are approved).</li>
+    <li><strong>The AI assistant</strong> answers customers from approved package data, asks qualification questions and hands over to the team.</li>
+    <li><strong>Reports</strong> comparing inbound and outbound results, conversions and team performance.</li>
   </ol>
 </section>

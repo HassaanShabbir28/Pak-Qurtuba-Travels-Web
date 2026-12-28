@@ -1,0 +1,123 @@
+<?php
+/**
+ * Outbound discovery: public enquiries found online (by the search engine once connected, or added by
+ * the team), reviewed, answered through a permitted method and turned into leads.
+ */
+defined('ABSPATH') || exit;
+$st_list  = pqt_crm_discovery_statuses();
+$status   = sanitize_key($_GET['status'] ?? '');
+if (!isset($st_list[$status])) $status = '';
+$rows     = pqt_crm_discoveries($status);
+$counts   = pqt_crm_discovery_counts();
+$services = pqt_crm_services();
+$set      = pqt_crm_settings('outbound');
+$csrf     = pqt_crm_csrf_field('discovery');
+$self     = esc_url(pqt_crm_url('discovery') . ($status ? '?status=' . $status : ''));
+$total    = array_sum($counts);
+$sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook page / post', 'instagram' => 'Instagram post', 'reddit' => 'Reddit', 'forum' => 'Forum / Q&A site', 'google' => 'Google search result', 'community' => 'Community / partner', 'other' => 'Other public page'];
+?>
+<section class="card card--soft reveal">
+  <div class="card__head">
+    <h2 class="card__title"><svg class="i"><use href="#i-search"/></svg> How outbound discovery works</h2>
+    <span class="pill pill--<?php echo !empty($set['enabled']) ? 'on' : 'off'; ?>">Automatic search: <?php echo !empty($set['enabled']) ? 'on' : 'off'; ?></span>
+  </div>
+  <ol class="steps steps--row">
+    <li><strong>Find</strong> people who publicly ask for Umrah, Hajj, tickets or visas.</li>
+    <li><strong>Review</strong> whether it is a real, fresh enquiry we can help with.</li>
+    <li><strong>Reply</strong> where the platform allows, using the suggested answer.</li>
+    <li><strong>Convert</strong> to a lead when the person shares contact details or replies.</li>
+  </ol>
+  <p class="hint">Automatic search needs a search key (Automation settings › Messaging channels) and is added in a later step. Facebook groups have no official API, so posts found there are always answered by a person from the company page or account. We never use fake profiles, scraping or bulk messages.</p>
+</section>
+
+<section class="stats stats--strip reveal" aria-label="Discovery numbers">
+  <div class="stat"><span class="stat__num"><?php echo (int) $total; ?></span><span class="stat__label">Found in total</span></div>
+  <div class="stat"><span class="stat__num"><?php echo (int) ($counts['relevant'] + $counts['review'] + $counts['discovered']); ?></span><span class="stat__label">To review</span></div>
+  <div class="stat"><span class="stat__num"><?php echo (int) ($counts['sent'] + $counts['eligible']); ?></span><span class="stat__label">Answered / ready</span></div>
+  <div class="stat"><span class="stat__num"><?php echo (int) $counts['responded']; ?></span><span class="stat__label">Replied to us</span></div>
+  <div class="stat"><span class="stat__num"><?php echo (int) $counts['converted']; ?></span><span class="stat__label">Became leads</span></div>
+</section>
+
+<section class="card reveal">
+  <div class="card__head">
+    <nav class="tabs" aria-label="Status">
+      <a class="tabs__tab<?php echo $status === '' ? ' is-active' : ''; ?>" href="<?php echo esc_url(pqt_crm_url('discovery')); ?>">Open</a>
+      <?php foreach ($st_list as $k => $l) if ($counts[$k]) : ?><a class="tabs__tab<?php echo $status === $k ? ' is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg('status', $k, pqt_crm_url('discovery'))); ?>"><?php echo esc_html($l); ?> <span class="count"><?php echo (int) $counts[$k]; ?></span></a><?php endif; ?>
+    </nav>
+    <a class="btn btn--primary btn--sm" href="#add-found"><svg class="i"><use href="#i-plus"/></svg> Add a found enquiry</a>
+  </div>
+  <?php if ($rows) : ?>
+  <ul class="found">
+    <?php foreach ($rows as $d) : $by = $d->found_by ? pqt_crm_account($d->found_by) : null; ?>
+      <li class="found__item">
+        <div class="found__head">
+          <span class="tag"><?php echo esc_html($sources[$d->source] ?? $d->source); ?></span>
+          <?php if ($d->service) : ?><span class="tag"><?php echo esc_html($services[$d->service]); ?></span><?php endif; ?>
+          <span class="pill pill--<?php echo in_array($d->status, ['converted', 'responded'], true) ? 'on' : (in_array($d->status, ['irrelevant', 'duplicate', 'closed'], true) ? 'off' : 'warn'); ?>"><?php echo esc_html($st_list[$d->status]); ?></span>
+          <?php if ($d->relevance) : ?><span class="muted small">Relevance <?php echo (int) $d->relevance; ?>%</span><?php endif; ?>
+          <time class="muted small"><?php echo esc_html(($d->found_kind === 'human' ? 'Added by ' . ($by ? $by->display_name : 'team') : 'Found automatically') . ' · ' . pqt_crm_when($d->created_at)); ?></time>
+        </div>
+        <blockquote class="quote"><?php echo nl2br(esc_html($d->enquiry)); ?></blockquote>
+        <p class="small muted">
+          <?php if ($d->author !== '') echo 'By ' . esc_html($d->author) . ' · '; ?>
+          <?php if ($d->published_at) echo 'Posted ' . esc_html(wp_date('j M Y', strtotime($d->published_at . ' UTC'))) . ' · '; ?>
+          <?php if ($d->keyword !== '') echo 'Keyword: ' . esc_html($d->keyword) . ' · '; ?>
+          <?php if ($d->source_url !== '') : ?><a href="<?php echo esc_url($d->source_url); ?>" target="_blank" rel="noopener noreferrer nofollow">Open original</a><?php endif; ?>
+        </p>
+        <?php if ($d->lead_id) : ?>
+          <p><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('id', $d->lead_id, pqt_crm_url('lead'))); ?>">Open lead <?php echo esc_html(pqt_crm_lead_ref($d->lead_id)); ?></a></p>
+        <?php else : ?>
+        <details class="sub">
+          <summary>Review, reply and convert</summary>
+          <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form">
+            <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="status"><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>">
+            <label class="field"><span class="field__label">Suggested reply (as Pak Qurtuba Travels)</span><textarea class="input" name="suggested_reply" rows="3" maxlength="3000" data-copy-src><?php echo esc_textarea($d->suggested_reply ?: "Assalamualaikum! Pak Qurtuba Travels arranges " . ($d->service ? $services[$d->service] : 'Umrah and Hajj') . " packages from Pakistan with different hotel options to suit your budget. You are welcome to message us on WhatsApp at +92 311 1276454 or visit pakqurtubatravels.com for details."); ?></textarea></label>
+            <p class="hint">Post this from the company's own page or account, where the platform allows it. Then mark it as Communication sent.</p>
+            <div class="btn-row">
+              <button class="btn btn--ghost btn--sm" type="button" data-copy>Copy reply</button>
+              <button class="btn btn--ghost btn--sm" type="submit" name="status" value="sent">Communication sent</button>
+              <button class="btn btn--ghost btn--sm" type="submit" name="status" value="responded">They replied</button>
+              <button class="btn btn--ghost btn--sm" type="submit" name="status" value="irrelevant">Not relevant</button>
+              <button class="btn btn--ghost btn--sm" type="submit" name="status" value="duplicate">Duplicate</button>
+              <button class="btn btn--ghost btn--sm" type="submit" name="status" value="closed">Close</button>
+            </div>
+          </form>
+          <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form convert-form">
+            <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="convert"><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>">
+            <h4 class="form-sec">Convert to lead</h4>
+            <div class="form-grid form-grid--tight">
+              <label class="field"><span class="field__label">Name</span><input class="input input--sm" name="name" maxlength="120" value="<?php echo esc_attr($d->author); ?>"></label>
+              <label class="field"><span class="field__label">Phone (only if they shared it)</span><input class="input input--sm" name="phone" maxlength="40"></label>
+              <label class="field"><span class="field__label">Email (only if they shared it)</span><input class="input input--sm" type="email" name="email" maxlength="190"></label>
+            </div>
+            <div class="checks"><label class="check"><input type="checkbox" name="consent_channels[]" value="whatsapp"> They asked to be contacted on WhatsApp</label><label class="check"><input type="checkbox" name="consent_channels[]" value="email"> They asked for details by email</label></div>
+            <input class="input input--sm" name="consent_note" maxlength="255" placeholder="How, e.g. &quot;Replied to our comment asking for prices on WhatsApp&quot;">
+            <button class="btn btn--primary btn--sm" type="submit">Convert to lead</button>
+          </form>
+        </details>
+        <?php endif; ?>
+      </li>
+    <?php endforeach; ?>
+  </ul>
+  <?php else : ?>
+    <div class="state"><svg class="i state__icon"><use href="#i-search"/></svg><p>Nothing here yet. When you see someone asking online for Umrah, Hajj or tickets, add it below so it is tracked and answered.</p></div>
+  <?php endif; ?>
+</section>
+
+<section class="card reveal" id="add-found">
+  <h3 class="card__title"><svg class="i"><use href="#i-plus"/></svg> Add a found enquiry</h3>
+  <form method="post" action="<?php echo esc_url(pqt_crm_url('discovery')); ?>" class="form" novalidate data-validate>
+    <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="add">
+    <div class="form-grid">
+      <label class="field"><span class="field__label">Where</span><select class="input" name="source"><?php foreach ($sources as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
+      <label class="field"><span class="field__label">Link to the post</span><input class="input" type="url" name="source_url" maxlength="500" placeholder="https://"></label>
+      <label class="field"><span class="field__label">Service</span><select class="input" name="service"><option value="">Not sure</option><?php foreach ($services as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
+      <label class="field"><span class="field__label">Posted on</span><input class="input" type="date" name="published_at"></label>
+      <label class="field"><span class="field__label">Posted by (public name)</span><input class="input" name="author" maxlength="120"></label>
+      <label class="field"><span class="field__label">Dates / passengers mentioned</span><input class="input" name="travel_info" maxlength="255" placeholder="e.g. Ramadan, 4 adults, from Lahore"></label>
+    </div>
+    <label class="field"><span class="field__label">What they wrote</span><textarea class="input" name="enquiry" rows="3" required maxlength="5000"></textarea><span class="field__error">Please paste the enquiry text.</span></label>
+    <p class="hint">Only public posts where someone asks for a travel service. The same link cannot be added twice.</p>
+    <button class="btn btn--primary btn--sm" type="submit">Save for review</button>
+  </form>
+</section>

@@ -1,0 +1,176 @@
+<?php
+/**
+ * Automation settings for the Supervisor and Admins, in tabs. Connection keys: Supervisor only,
+ * write-only. The emergency stop is always visible at the top.
+ */
+defined('ABSPATH') || exit;
+$tabs = pqt_crm_settings_tabs();
+$tab  = sanitize_key($_GET['tab'] ?? ($_POST['tab'] ?? 'general'));
+if (!isset($tabs[$tab])) $tab = 'general';
+$s    = pqt_crm_settings($tab);
+$g    = pqt_crm_settings('general');
+$csrf = pqt_crm_csrf_field('settings');
+$self = esc_url(add_query_arg('tab', $tab, pqt_crm_url('settings')));
+$hid  = '<input type="hidden" name="tab" value="' . esc_attr($tab) . '">';
+$owner = pqt_crm_is_owner();
+$sw = function ($name, $label, $help, $on) {
+	echo '<label class="switch"><input type="checkbox" name="' . esc_attr($name) . '" value="1"' . checked($on, true, false) . '><span class="switch__ui" aria-hidden="true"></span><span><strong>' . esc_html($label) . '</strong><small>' . esc_html($help) . '</small></span></label>';
+};
+?>
+<section class="card estop<?php echo $g['emergency_stop'] ? ' estop--on' : ''; ?> reveal">
+  <div>
+    <h2 class="card__title"><svg class="i"><use href="#i-alert"/></svg> Emergency stop</h2>
+    <p class="small"><?php echo $g['emergency_stop'] ? 'ON: no automatic message, reply or follow-up is sent on any channel. Staff can still work normally.' : 'Stops every automatic message, reply and follow-up at once, on every channel.'; ?></p>
+  </div>
+  <form method="post" action="<?php echo $self; // phpcs:ignore ?>" data-confirm="<?php echo $g['emergency_stop'] ? 'Switch the emergency stop off? Automation will follow the other settings again.' : 'Stop all automatic outreach now?'; ?>">
+    <?php echo $csrf . $hid; // phpcs:ignore ?>
+    <button class="btn <?php echo $g['emergency_stop'] ? 'btn--ghost' : 'btn--danger'; ?>" type="submit" name="emergency" value="<?php echo $g['emergency_stop'] ? 'off' : 'on'; ?>"><?php echo $g['emergency_stop'] ? 'Switch off emergency stop' : 'Stop all automation'; ?></button>
+  </form>
+</section>
+
+<div class="settings">
+  <nav class="settings__nav" aria-label="Settings sections">
+    <?php foreach ($tabs as $k => [$label]) : ?>
+      <a class="settings__link<?php echo $k === $tab ? ' is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg('tab', $k, pqt_crm_url('settings'))); ?>"<?php echo $k === $tab ? ' aria-current="page"' : ''; ?>><?php echo esc_html($label); ?></a>
+    <?php endforeach; ?>
+  </nav>
+
+  <section class="card settings__body reveal">
+    <h2 class="card__title"><?php echo esc_html($tabs[$tab][0]); ?></h2>
+    <p class="muted small"><?php echo esc_html($tabs[$tab][1]); ?></p>
+
+    <?php if ($tab === 'security') : ?>
+      <h3 class="form-sec">Connection health</h3>
+      <ul class="chan">
+        <?php foreach (pqt_crm_secret_fields() as $grp => [$label]) : [$st, $cls] = pqt_crm_connection_status($grp); ?>
+          <li><strong><?php echo esc_html($label); ?></strong><span class="pill pill--<?php echo esc_attr($cls); ?>"><?php echo esc_html($st); ?></span></li>
+        <?php endforeach; ?>
+        <li><strong>Automation</strong><span class="pill pill--<?php echo pqt_crm_automation_live() ? 'on' : 'off'; ?>"><?php echo $g['emergency_stop'] ? 'Stopped (emergency stop)' : ($g['automation_enabled'] ? ($g['test_mode'] ? 'On, test mode' : 'On') : 'Off'); ?></span></li>
+      </ul>
+      <h3 class="form-sec">Opt-outs</h3>
+      <p class="small"><?php global $wpdb; echo (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . pqt_crm_table('crm_suppression')); ?> phone numbers or emails are blocked from automatic messages. They are stored as one-way codes, so the list itself reveals no contact details.</p>
+      <h3 class="form-sec">Errors and delivery failures</h3>
+      <div class="empty"><p>No integration errors. Failed messages and webhook problems will be listed here once channels are connected.</p></div>
+      <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form">
+        <?php echo $csrf . $hid; // phpcs:ignore ?>
+        <label class="field"><span class="field__label">Keep the activity log for (days)</span><input class="input input--sm" type="number" name="log_retention_days" min="30" max="3650" value="<?php echo (int) $s['log_retention_days']; ?>"></label>
+        <button class="btn btn--primary btn--sm" type="submit">Save</button>
+      </form>
+
+    <?php else : ?>
+    <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form">
+      <?php echo $csrf . $hid; // phpcs:ignore ?>
+
+      <?php if ($tab === 'general') : ?>
+        <?php $sw('automation_enabled', 'Automation on', 'Allows automatic replies, first messages and follow-ups on connected channels. Off: the CRM only records leads.', (bool) $s['automation_enabled']); ?>
+        <?php $sw('test_mode', 'Test mode', 'Automatic messages are written into the conversation as "test mode, not sent" instead of reaching customers. Keep this on until everything is approved.', (bool) $s['test_mode']); ?>
+        <div class="form-grid">
+          <label class="field"><span class="field__label">Business hours start</span><input class="input" type="time" name="hours_start" value="<?php echo esc_attr($s['hours_start']); ?>"></label>
+          <label class="field"><span class="field__label">Business hours end</span><input class="input" type="time" name="hours_end" value="<?php echo esc_attr($s['hours_end']); ?>"></label>
+        </div>
+        <fieldset class="field"><legend class="field__label">Working days</legend><div class="checks">
+          <?php foreach (['mon' => 'Mon', 'tue' => 'Tue', 'wed' => 'Wed', 'thu' => 'Thu', 'fri' => 'Fri', 'sat' => 'Sat', 'sun' => 'Sun'] as $k => $l) : ?><label class="check"><input type="checkbox" name="work_days[]" value="<?php echo esc_attr($k); ?>"<?php checked(in_array($k, (array) $s['work_days'], true)); ?>> <?php echo esc_html($l); ?></label><?php endforeach; ?>
+        </div><span class="hint">Follow-ups and handover notices wait for business hours. Replies to customers who write first can go any time.</span></fieldset>
+        <label class="field"><span class="field__label">Default language</span><select class="input" name="language"><?php foreach (['auto' => 'Reply in the customer\'s language', 'en' => 'English', 'ur' => 'Urdu', 'roman_ur' => 'Roman Urdu'] as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($s['language'], $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
+
+      <?php elseif ($tab === 'inbound') : ?>
+        <?php $sw('website_enabled', 'Website forms', 'Contact, package, Umrah, Hajj, ticket and callback forms create leads automatically. (Connected in the next step.)', (bool) $s['website_enabled']); ?>
+        <?php $sw('chatbot_enabled', 'Website chatbot', 'Visitors who leave their details in the chat become leads.', (bool) $s['chatbot_enabled']); ?>
+        <?php $sw('google_ads_enabled', 'Google Ads lead forms', 'Needs the lead form webhook key (Messaging channels › keys).', (bool) $s['google_ads_enabled']); ?>
+        <?php $sw('meta_ads_enabled', 'Facebook & Instagram Lead Ads', 'Needs the Meta app keys and Meta approval.', (bool) $s['meta_ads_enabled']); ?>
+        <?php $sw('acknowledge', 'Send a thank-you on eligible channels', 'When someone enquires and agreed to be contacted, send one acknowledgement automatically (only when automation is on).', (bool) $s['acknowledge']); ?>
+
+      <?php elseif ($tab === 'outbound') : ?>
+        <?php $sw('enabled', 'Automatic search on', 'Search permitted public sources on a schedule. Needs a search key; until then add found enquiries by hand on Outbound discovery.', (bool) $s['enabled']); ?>
+        <label class="field"><span class="field__label">Search phrases (one per line)</span><textarea class="input" name="keywords" rows="8" maxlength="5000"><?php echo esc_textarea($s['keywords']); ?></textarea><span class="hint">English, Urdu and Roman Urdu. The AI also understands posts that do not use these exact words.</span></label>
+        <label class="field"><span class="field__label">Ignore posts containing (one per line)</span><textarea class="input" name="exclude" rows="3" maxlength="2000"><?php echo esc_textarea($s['exclude']); ?></textarea></label>
+        <label class="field"><span class="field__label">Service areas</span><input class="input" name="areas" maxlength="300" value="<?php echo esc_attr($s['areas']); ?>"></label>
+        <div class="form-grid">
+          <label class="field"><span class="field__label">How often</span><select class="input" name="frequency"><?php foreach (['hourly' => 'Every hour', 'twicedaily' => 'Twice a day', 'daily' => 'Once a day'] as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($s['frequency'], $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
+          <label class="field"><span class="field__label">Only posts newer than (days)</span><input class="input" type="number" name="freshness_days" min="1" max="90" value="<?php echo (int) $s['freshness_days']; ?>"></label>
+          <label class="field"><span class="field__label">Minimum relevance (%)</span><input class="input" type="number" name="min_relevance" min="0" max="100" value="<?php echo (int) $s['min_relevance']; ?>"></label>
+        </div>
+        <?php $sw('review_required', 'A person reviews every found enquiry', 'Recommended. Nothing found automatically is answered before a team member checks it.', (bool) $s['review_required']); ?>
+
+      <?php elseif ($tab === 'channels') : ?>
+        <?php $sw('whatsapp_enabled', 'WhatsApp', 'Official WhatsApp Business Platform on the company number. Never WhatsApp Web bots.', (bool) $s['whatsapp_enabled']); ?>
+        <label class="field"><span class="field__label">Company WhatsApp number</span><input class="input" name="whatsapp_number" maxlength="20" value="<?php echo esc_attr($s['whatsapp_number']); ?>" placeholder="+92 311 1276454"></label>
+        <?php $sw('messenger_enabled', 'Facebook Messenger', 'Replies to people who message the company Page.', (bool) $s['messenger_enabled']); ?>
+        <?php $sw('instagram_enabled', 'Instagram messages', 'Replies to people who message the company Instagram account.', (bool) $s['instagram_enabled']); ?>
+        <?php $sw('comments_enabled', 'Comment replies', 'Public and private replies to comments on the company\'s own posts and ads.', (bool) $s['comments_enabled']); ?>
+        <?php $sw('email_enabled', 'Email', 'Replies and requested information from the company mailbox.', (bool) $s['email_enabled']); ?>
+        <label class="field"><span class="field__label">Send emails from</span><input class="input" type="email" name="email_from" maxlength="190" value="<?php echo esc_attr($s['email_from']); ?>" placeholder="info@pakqurtubatravels.com"></label>
+        <button class="btn btn--primary btn--sm" type="submit">Save channels</button>
+    </form>
+
+    <h3 class="form-sec">Connection keys</h3>
+    <?php if (!$owner) : ?>
+      <p class="hint">Only the CRM Supervisor can add or change connection keys.</p>
+      <ul class="chan"><?php foreach (pqt_crm_secret_fields() as $grp => [$label]) : [$st, $cls] = pqt_crm_connection_status($grp); ?><li><strong><?php echo esc_html($label); ?></strong><span class="pill pill--<?php echo esc_attr($cls); ?>"><?php echo esc_html($st); ?></span></li><?php endforeach; ?></ul>
+    <?php else : ?>
+    <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form" autocomplete="off">
+      <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="secrets" value="1">
+      <p class="hint">Keys are stored encrypted and never shown again. Leave a box empty to keep what is saved. Add keys only after the related account is approved.</p>
+      <?php foreach (pqt_crm_secret_fields() as $grp => [$label, $fields]) : [$st, $cls] = pqt_crm_connection_status($grp); ?>
+        <fieldset class="keys">
+          <legend><?php echo esc_html($label); ?> <span class="pill pill--<?php echo esc_attr($cls); ?>"><?php echo esc_html($st); ?></span></legend>
+          <?php foreach ($fields as $key => [$fl, $fh]) : $at = pqt_crm_secret_saved_at($key); ?>
+            <label class="field"><span class="field__label"><?php echo esc_html($fl); ?> <?php if ($at) : ?><span class="pill pill--on">Saved <?php echo esc_html(wp_date('j M Y', $at)); ?></span><?php endif; ?></span>
+              <input class="input input--sm" type="password" name="secret_<?php echo esc_attr($key); ?>" autocomplete="new-password" maxlength="2000" placeholder="<?php echo $at ? 'Saved. Type to replace' : 'Not set'; ?>">
+              <span class="hint"><?php echo esc_html($fh); ?></span>
+              <?php if ($at) : ?><label class="check small"><input type="checkbox" name="clear_<?php echo esc_attr($key); ?>" value="1"> Remove this key</label><?php endif; ?>
+            </label>
+          <?php endforeach; ?>
+        </fieldset>
+      <?php endforeach; ?>
+      <button class="btn btn--primary btn--sm" type="submit">Save keys</button>
+    </form>
+    <?php endif; ?>
+    <?php $skip_save = true; ?>
+
+      <?php elseif ($tab === 'ai') : ?>
+        <?php $sw('enabled', 'AI assistant on', 'Understands customer messages, answers from approved company data and asks qualification questions. Needs an AI key; costs are billed by the provider.', (bool) $s['enabled']); ?>
+        <label class="field"><span class="field__label">AI provider</span><select class="input" name="provider"><?php foreach (['' => 'Not chosen yet', 'anthropic' => 'Anthropic (Claude)', 'openai' => 'OpenAI', 'google' => 'Google (Gemini)'] as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($s['provider'], $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
+        <label class="field"><span class="field__label">How it should talk</span><textarea class="input" name="tone" rows="2" maxlength="600"><?php echo esc_textarea($s['tone']); ?></textarea></label>
+        <fieldset class="field"><legend class="field__label">Languages</legend><div class="checks"><?php foreach (['en' => 'English', 'ur' => 'Urdu', 'roman_ur' => 'Roman Urdu'] as $k => $l) : ?><label class="check"><input type="checkbox" name="languages[]" value="<?php echo esc_attr($k); ?>"<?php checked(in_array($k, (array) $s['languages'], true)); ?>> <?php echo esc_html($l); ?></label><?php endforeach; ?></div></fieldset>
+        <label class="field"><span class="field__label">Qualification questions (one per line, asked one or two at a time)</span><textarea class="input" name="questions" rows="7" maxlength="3000"><?php echo esc_textarea($s['questions']); ?></textarea></label>
+        <fieldset class="field"><legend class="field__label">Hand over to a person when</legend><div class="checks checks--col"><?php foreach (pqt_crm_handover_reasons() as $k => $l) : ?><label class="check"><input type="checkbox" name="handover[]" value="<?php echo esc_attr($k); ?>"<?php checked(in_array($k, (array) $s['handover'], true)); ?>> <?php echo esc_html($l); ?></label><?php endforeach; ?></div></fieldset>
+        <label class="field"><span class="field__label">Note added to prices</span><input class="input" name="disclaimer" maxlength="400" value="<?php echo esc_attr($s['disclaimer']); ?>"></label>
+        <p class="hint">Company knowledge (packages, prices, hotels, inclusions, FAQs) is read live from the website's package data, so the assistant always uses the latest approved prices. It never invents prices, dates or discounts and never claims to be a person.</p>
+
+      <?php elseif ($tab === 'followups') : ?>
+        <?php $sw('enabled', 'Automatic follow-ups on', 'Only for customers who agreed to be contacted, within each platform\'s rules.', (bool) $s['enabled']); ?>
+        <div class="form-grid">
+          <label class="field"><span class="field__label">First follow-up after (hours without reply)</span><input class="input" type="number" name="first_after_h" min="1" max="720" value="<?php echo (int) $s['first_after_h']; ?>"></label>
+          <label class="field"><span class="field__label">Then every (hours)</span><input class="input" type="number" name="then_every_h" min="12" max="720" value="<?php echo (int) $s['then_every_h']; ?>"></label>
+          <label class="field"><span class="field__label">At most (follow-ups per lead)</span><input class="input" type="number" name="max" min="0" max="5" value="<?php echo (int) $s['max']; ?>"></label>
+        </div>
+        <?php $sw('quiet_hours', 'Only during business hours', 'Follow-ups wait until the next working hour.', (bool) $s['quiet_hours']); ?>
+        <p class="hint">Follow-ups always stop when the customer opts out, says they are not interested, books, when a team member takes over, when the limit is reached, or when the channel no longer allows a message.</p>
+
+      <?php elseif ($tab === 'assignment') : $people = pqt_crm_lead_assignees(); ?>
+        <fieldset class="field"><legend class="field__label">New leads without an owner</legend><div class="role-pick">
+          <?php foreach (['manual' => ['Stay unassigned', 'Managers assign them, or team members take them.'], 'round_robin' => ['Round robin', 'Shared in turn between the people ticked below.'], 'service' => ['By service', 'Go to the specialist for that service; round robin among specialists.']] as $k => [$l, $d]) : ?>
+            <label class="role-pick__opt"><input type="radio" name="strategy" value="<?php echo esc_attr($k); ?>"<?php checked($s['strategy'], $k); ?>><span><strong><?php echo esc_html($l); ?></strong><small><?php echo esc_html($d); ?></small></span></label>
+          <?php endforeach; ?>
+        </div><span class="hint">A returning customer always goes back to the person who handled them before.</span></fieldset>
+        <?php if ($people) : ?>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Team member</th><th>Receives leads</th><th>Away</th><?php foreach (pqt_crm_services() as $svc => $l) : if (in_array($svc, ['transport', 'other'], true)) continue; ?><th><?php echo esc_html($l); ?></th><?php endforeach; ?></tr></thead>
+          <tbody><?php foreach ($people as $p) : ?><tr>
+            <td><?php echo esc_html($p->display_name); ?><small class="lead-sub"><?php echo esc_html(pqt_crm_role_label($p->role)); ?></small></td>
+            <td><input type="checkbox" name="pool[]" value="<?php echo (int) $p->id; ?>"<?php checked(in_array((int) $p->id, array_map('intval', (array) $s['pool']), true)); ?> aria-label="<?php echo esc_attr($p->display_name); ?> receives leads"></td>
+            <td><input type="checkbox" name="away[]" value="<?php echo (int) $p->id; ?>"<?php checked(!empty($s['away'][$p->id])); ?> aria-label="<?php echo esc_attr($p->display_name); ?> is away"></td>
+            <?php foreach (pqt_crm_services() as $svc => $l) : if (in_array($svc, ['transport', 'other'], true)) continue; ?><td><input type="checkbox" name="spec[<?php echo esc_attr($svc); ?>][]" value="<?php echo (int) $p->id; ?>"<?php checked(in_array((int) $p->id, array_map('intval', (array) ($s['specialists'][$svc] ?? [])), true)); ?> aria-label="<?php echo esc_attr($p->display_name . ' ' . $l); ?>"></td><?php endforeach; ?>
+          </tr><?php endforeach; ?></tbody>
+        </table></div>
+        <?php else : ?><div class="empty"><p>No active team members with a password yet.</p></div><?php endif; ?>
+        <label class="field"><span class="field__label">If nobody is available, give it to</span><select class="input" name="default_owner"><option value="0">Nobody (leave unassigned)</option><?php foreach ($people as $p) : ?><option value="<?php echo (int) $p->id; ?>"<?php selected((int) $s['default_owner'], (int) $p->id); ?>><?php echo esc_html($p->display_name); ?></option><?php endforeach; ?></select></label>
+        <?php $sw('notify', 'Notify people when they get a lead', 'Shown in the CRM; email notices come with the messaging step.', (bool) $s['notify']); ?>
+      <?php endif; ?>
+
+      <?php if (empty($skip_save)) : ?><div class="form-actions"><button class="btn btn--primary" type="submit">Save <?php echo esc_html(strtolower($tabs[$tab][0])); ?></button></div>
+    </form><?php endif; ?>
+    <?php endif; ?>
+  </section>
+</div>

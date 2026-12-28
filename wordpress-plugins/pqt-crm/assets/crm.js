@@ -62,6 +62,26 @@
     });
   });
 
+  /* ---------- lead stage: ask for a reason when closing ---------- */
+  $$('[data-stage-select]').forEach(function (sel) {
+    var form = sel.form, reason = $('[data-stage-reason]', form), value = $('[data-stage-value]', form);
+    function sync() {
+      var v = sel.value;
+      if (reason) { reason.hidden = !(v === 'lost' || v === 'closed' || v === 'opted_out'); $('input', reason).required = v === 'lost' || v === 'closed'; }
+      if (value) value.hidden = v !== 'booked';
+    }
+    sel.addEventListener('change', sync); sync();
+  });
+
+  /* ---------- copy a suggested reply ---------- */
+  $$('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var src = $('[data-copy-src]', b.closest('form')); if (!src) return;
+      var done = function () { var t = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(src.value).then(done); else { src.select(); document.execCommand('copy'); done(); }
+    });
+  });
+
   /* ---------- table search ---------- */
   $$('[data-filter]').forEach(function (input) {
     var table = $(input.getAttribute('data-filter')); if (!table) return;
@@ -101,6 +121,20 @@
       answer: function () {
         return 'CRM Supervisor: the one CRM owner. Full control, creates Admins, and is the only one who can transfer ownership.\n\nAdmin - PQT CRM (for example the CEO): runs the CRM and manages Managers, Team Members and Operators. Cannot change the Supervisor or other Admins.\n\nManager: sees all leads, assigns work, follows team performance and can preview Team Members\' dashboards.\n\nTeam Member: works on their own leads, calls and follow-ups.\n\nAuto Leads Operator: reviews automatically found enquiries and research posts.';
       } },
+    { id: 'leads', cap: 'pqt_own_leads', words: ['lead', 'leads', 'customer', 'enquiry', 'inquiry', 'add lead', 'new lead'], chip: 'Working with leads',
+      answer: function () { return 'Open ' + link('leads', 'Leads') + '. "My leads" shows yours, "Unassigned" shows leads nobody has yet: open one and press "Take this lead". To add a phone call or office visit, use "Add lead" at the bottom of that page. If the same phone or email already has an open lead, the enquiry is added to it instead of making a duplicate.'; } },
+    { id: 'handover', cap: 'pqt_own_leads', words: ['hand over', 'handover', 'assign', 'reassign', 'give lead', 'transfer lead', 'pass'], chip: 'Hand over a lead',
+      answer: function () { return 'Open the lead and use "Hand over" on the right. Choose the person and write a short comment saying why and what they should do next. The comment is saved in the lead\'s history and the activity log.'; } },
+    { id: 'stage', cap: 'pqt_own_leads', words: ['stage', 'pipeline', 'status', 'booked', 'lost', 'quotation', 'qualified'],
+      answer: function () { return 'On a lead, "Move to stage" updates where it is in the pipeline: contacted, customer replied, requirements collected, qualified, quotation sent, following up, booking pending, booking confirmed. Closing as Lost or Closed asks for a reason. Only mark "Booking confirmed" once the booking is really confirmed.'; } },
+    { id: 'tasks', cap: 'pqt_own_leads', words: ['task', 'follow up', 'follow-up', 'callback', 'call back', 'reminder', 'schedule'], chip: 'Schedule a follow-up',
+      answer: function () { return 'On a lead, use "Calls and follow-ups" to schedule a call, callback or follow-up. Everything due appears in ' + link('tasks', 'My tasks') + ', overdue items first.'; } },
+    { id: 'optout', cap: 'pqt_own_leads', words: ['opt out', 'optout', 'stop messages', 'do not contact', 'unsubscribe', 'permission', 'consent'],
+      answer: function () { return 'On a lead, "Contact permission" shows which channels automation may use and why. Tick a channel only if the customer asked or agreed, and note how. If a customer asks not to be contacted, press "Customer opted out": automation will never message that phone or email again.'; } },
+    { id: 'discovery', cap: 'pqt_auto_leads', words: ['outbound', 'discovery', 'found', 'facebook group', 'post', 'search'], chip: 'Outbound discovery',
+      answer: function () { return 'In ' + link('discovery', 'Outbound discovery') + ' add public posts where someone asks for Umrah, Hajj or tickets. Review each one, copy the suggested reply and post it from the company account, then mark it. When they share contact details or reply, press "Convert to lead".'; } },
+    { id: 'estop', cap: 'pqt_manage_settings', words: ['emergency', 'stop automation', 'pause all', 'test mode', 'automation settings', 'settings'],
+      answer: function () { return 'Open ' + link('settings', 'Automation settings') + '.' + ' The red "Stop all automation" button stops every automatic message at once. Test mode keeps automatic messages inside the CRM instead of sending them. Connection keys can only be added by the CRM Supervisor and are never shown again.'; } },
     { id: 'add', cap: 'pqt_manage_team', words: ['add', 'new member', 'new employee', 'create account', 'create user', 'hire', 'invite', 'username'], chip: 'Add a team member',
       answer: function () {
         return 'Open ' + link('team', 'Team') + ' and scroll to "Add a team member". Enter their name, work email and a username, pick a role and, if you like, a photo. Leave the password empty and they get an emailed invitation to choose their own password (recommended). If you type a password instead, give it to them privately: it is never shown again.';

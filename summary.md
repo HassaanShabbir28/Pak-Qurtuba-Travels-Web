@@ -453,3 +453,11 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - CRM staging fix: password-link form no longer tied to IP; failed password set attempts now logged.
 - CRM: account page now shows a new photo/name right after saving (stale signed-in data fixed).
 - CRM: reloading a page after saving a form no longer shows the "Confirm Form Resubmission" prompt.
+
+## CRM v0.5: Lead foundation (staging only, 28 Dec 2026)
+- New: Leads list (My / Unassigned / Inbound / Outbound / Qualified / All open / Closed, filters), lead page with 14-stage sales pipeline, qualification, notes, calls, history, follow-ups, contact permission and opt-out.
+- Handover: anyone who works leads can pass their own lead to anyone with a required comment; anyone can take an unassigned lead; managers and above assign any lead.
+- My tasks, unified Inbox (structure ready, channels not connected yet), Outbound discovery (add found public enquiries, suggested reply, convert to lead, duplicate-link check).
+- Automation settings (Supervisor/Admins): General, Inbound, Outbound, Channels, AI, Follow-ups, Assignment, Security, plus Emergency stop. Connection keys are Supervisor-only, encrypted, never shown again. Everything that sends starts OFF with test mode ON.
+- Single capture function for every future source: duplicate merge by phone/email, webhook idempotency, opt-out suppression list (hashed), auto-assignment (manual / round robin / by service, returning customers to the previous owner). AI and automation actions are never attributed to an employee.
+- Tests: 77/77 pass on staging, test data removed. Backups: staging-crm-plugin-v04-20261228.tgz, staging-db-pre-crm05-20261228.sql. Live untouched.

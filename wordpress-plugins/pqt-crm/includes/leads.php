@@ -1,0 +1,870 @@
+<?php
+/**
+ * Leads: the data layer for the sales pipeline.
+ *
+ * Tables (all with the WordPress prefix):
+ *   pqt_crm_leads         one row per customer enquiry / opportunity
+ *   pqt_crm_lead_events   full history of a lead: notes, stage changes, handovers, calls, messages
+ *   pqt_crm_tasks         calls, follow-ups and tasks with a due time and an owner
+ *   pqt_crm_conversations one thread per lead and channel (WhatsApp, Messenger, Instagram, email, chat)
+ *   pqt_crm_messages      messages inside a conversation, with who sent them (customer, AI, staff, automation)
+ *   pqt_crm_discoveries   outbound: public enquiries found by search/monitoring, before they are leads
+ *   pqt_crm_suppression   opted-out phone numbers and emails (hashed): automation never contacts them
+ *
+ * Every write records who did it: a staff member, the AI assistant or the automation engine. Nothing
+ * here invents customer data: fields stay empty until the customer or a team member provides them.
+ *
+ * @package PqtCrm
+ */
+
+defined('ABSPATH') || exit;
+
+function pqt_crm_install_lead_tables() {
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$c = $wpdb->get_charset_collate();
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_leads') . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		name varchar(120) NOT NULL DEFAULT '',
+		phone varchar(40) NOT NULL DEFAULT '',
+		phone_norm varchar(20) NOT NULL DEFAULT '',
+		email varchar(190) NOT NULL DEFAULT '',
+		city varchar(80) NOT NULL DEFAULT '',
+		country varchar(60) NOT NULL DEFAULT '',
+		service varchar(30) NOT NULL DEFAULT '',
+		package_ref varchar(190) NOT NULL DEFAULT '',
+		travel_when varchar(80) NOT NULL DEFAULT '',
+		departure_city varchar(80) NOT NULL DEFAULT '',
+		pax_adults smallint(5) unsigned NOT NULL DEFAULT 0,
+		pax_children smallint(5) unsigned NOT NULL DEFAULT 0,
+		pax_infants smallint(5) unsigned NOT NULL DEFAULT 0,
+		budget varchar(80) NOT NULL DEFAULT '',
+		accommodation varchar(80) NOT NULL DEFAULT '',
+		requirements text NULL,
+		direction varchar(10) NOT NULL DEFAULT 'inbound',
+		source varchar(30) NOT NULL DEFAULT 'manual',
+		source_detail varchar(190) NOT NULL DEFAULT '',
+		source_url varchar(500) NOT NULL DEFAULT '',
+		campaign varchar(190) NOT NULL DEFAULT '',
+		landing_page varchar(500) NOT NULL DEFAULT '',
+		original_enquiry text NULL,
+		stage varchar(30) NOT NULL DEFAULT 'captured',
+		qualification varchar(30) NOT NULL DEFAULT 'new',
+		priority varchar(10) NOT NULL DEFAULT 'normal',
+		contact_pref varchar(20) NOT NULL DEFAULT '',
+		consent_channels varchar(120) NOT NULL DEFAULT '',
+		consent_at datetime NULL,
+		consent_note varchar(255) NOT NULL DEFAULT '',
+		opted_out tinyint(1) NOT NULL DEFAULT 0,
+		opted_out_at datetime NULL,
+		owner_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		assigned_at datetime NULL,
+		ai_paused tinyint(1) NOT NULL DEFAULT 0,
+		next_action_at datetime NULL,
+		last_contact_at datetime NULL,
+		closed_reason varchar(190) NOT NULL DEFAULT '',
+		booking_value varchar(60) NOT NULL DEFAULT '',
+		event_key varchar(120) NULL,
+		discovery_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		created_by bigint(20) unsigned NOT NULL DEFAULT 0,
+		created_kind varchar(12) NOT NULL DEFAULT 'human',
+		created_at datetime NOT NULL,
+		updated_at datetime NOT NULL,
+		deleted_at datetime NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY event_key (event_key),
+		KEY owner_id (owner_id),
+		KEY stage (stage),
+		KEY phone_norm (phone_norm),
+		KEY email (email),
+		KEY source (source),
+		KEY created_at (created_at)
+	) $c;");
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_lead_events') . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		lead_id bigint(20) unsigned NOT NULL,
+		type varchar(30) NOT NULL,
+		body text NULL,
+		meta text NULL,
+		actor_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		actor_kind varchar(12) NOT NULL DEFAULT 'human',
+		actor_name varchar(100) NOT NULL DEFAULT '',
+		created_at datetime NOT NULL,
+		PRIMARY KEY  (id),
+		KEY lead_id (lead_id)
+	) $c;");
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_tasks') . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		lead_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		owner_id bigint(20) unsigned NOT NULL,
+		kind varchar(20) NOT NULL DEFAULT 'follow_up',
+		due_at datetime NOT NULL,
+		note varchar(500) NOT NULL DEFAULT '',
+		status varchar(12) NOT NULL DEFAULT 'open',
+		created_by bigint(20) unsigned NOT NULL DEFAULT 0,
+		created_kind varchar(12) NOT NULL DEFAULT 'human',
+		created_at datetime NOT NULL,
+		done_at datetime NULL,
+		done_by bigint(20) unsigned NOT NULL DEFAULT 0,
+		PRIMARY KEY  (id),
+		KEY owner_status (owner_id,status),
+		KEY lead_id (lead_id)
+	) $c;");
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_conversations') . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		lead_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		channel varchar(20) NOT NULL,
+		external_id varchar(190) NOT NULL DEFAULT '',
+		status varchar(20) NOT NULL DEFAULT 'open',
+		ai_paused tinyint(1) NOT NULL DEFAULT 0,
+		window_until datetime NULL,
+		last_message_at datetime NULL,
+		unread smallint(5) unsigned NOT NULL DEFAULT 0,
+		created_at datetime NOT NULL,
+		PRIMARY KEY  (id),
+		KEY lead_id (lead_id),
+		KEY channel_ext (channel,external_id)
+	) $c;");
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_messages') . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		conversation_id bigint(20) unsigned NOT NULL,
+		direction varchar(4) NOT NULL,
+		sender_kind varchar(12) NOT NULL,
+		sender_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		body text NULL,
+		status varchar(20) NOT NULL DEFAULT 'logged',
+		external_id varchar(190) NULL,
+		error varchar(255) NOT NULL DEFAULT '',
+		created_at datetime NOT NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY external_id (external_id),
+		KEY conversation_id (conversation_id)
+	) $c;");
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_discoveries') . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		source varchar(40) NOT NULL DEFAULT 'manual',
+		source_url varchar(500) NOT NULL DEFAULT '',
+		url_hash char(64) NULL,
+		author varchar(120) NOT NULL DEFAULT '',
+		enquiry text NULL,
+		published_at datetime NULL,
+		keyword varchar(190) NOT NULL DEFAULT '',
+		service varchar(30) NOT NULL DEFAULT '',
+		travel_info varchar(255) NOT NULL DEFAULT '',
+		relevance tinyint(3) unsigned NOT NULL DEFAULT 0,
+		suggested_reply text NULL,
+		channels varchar(190) NOT NULL DEFAULT '',
+		eligibility varchar(30) NOT NULL DEFAULT 'review',
+		status varchar(30) NOT NULL DEFAULT 'discovered',
+		lead_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		found_by bigint(20) unsigned NOT NULL DEFAULT 0,
+		found_kind varchar(12) NOT NULL DEFAULT 'human',
+		reviewed_by bigint(20) unsigned NOT NULL DEFAULT 0,
+		note varchar(500) NOT NULL DEFAULT '',
+		created_at datetime NOT NULL,
+		updated_at datetime NOT NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY url_hash (url_hash),
+		KEY status (status)
+	) $c;");
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_suppression') . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		kind varchar(10) NOT NULL,
+		value_hash char(64) NOT NULL,
+		reason varchar(190) NOT NULL DEFAULT '',
+		lead_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		created_at datetime NOT NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY value_hash (value_hash)
+	) $c;");
+}
+
+/* ---------- vocabularies ---------- */
+
+/** Pipeline stages in order (spec: complete sales pipeline). key => [label, short help, group]. */
+function pqt_crm_stages() {
+	return [
+		'captured'       => ['Lead captured', 'The enquiry is in the CRM.', 'new'],
+		'eligibility'    => ['Contact checked', 'We know which channel we may use, or that none is allowed.', 'new'],
+		'contacted'      => ['Contacted', 'A first message or call went out.', 'working'],
+		'responded'      => ['Customer replied', 'The customer answered.', 'working'],
+		'requirements'   => ['Requirements collected', 'Service, dates, passengers and budget are known.', 'working'],
+		'qualified'      => ['Qualified', 'A genuine, interested customer.', 'working'],
+		'assigned'       => ['With sales', 'A team member is handling it.', 'working'],
+		'quoted'         => ['Quotation sent', 'A price was shared with the customer.', 'working'],
+		'follow_up'      => ['Following up', 'Waiting for the customer\'s decision.', 'working'],
+		'booking_pending'=> ['Booking pending', 'The customer agreed; booking is being confirmed.', 'working'],
+		'booked'         => ['Booking confirmed', 'Confirmed by an authorized team member.', 'won'],
+		'lost'           => ['Lost', 'The customer chose not to book.', 'closed'],
+		'closed'         => ['Closed', 'Closed for another reason.', 'closed'],
+		'opted_out'      => ['Opted out', 'The customer asked us not to contact them.', 'closed'],
+	];
+}
+
+/** Qualification categories (spec section 19). */
+function pqt_crm_qualifications() {
+	return [
+		'new'               => 'New enquiry',
+		'interested'        => 'Interested prospect',
+		'awaiting'          => 'Awaiting response',
+		'partial'           => 'Requirements partly collected',
+		'confirmed'         => 'Requirements confirmed',
+		'ready_quote'       => 'Ready for quotation',
+		'qualified'         => 'Qualified lead',
+		'ready_consult'     => 'Ready for sales consultation',
+		'ready_booking'     => 'Ready for booking',
+		'not_interested'    => 'Not interested',
+		'opted_out'         => 'Opted out',
+	];
+}
+
+function pqt_crm_services() {
+	return [
+		'umrah'         => 'Umrah',
+		'ramadan_umrah' => 'Ramadan Umrah',
+		'hajj'          => 'Hajj',
+		'flight_intl'   => 'International flight',
+		'flight_dom'    => 'Domestic flight',
+		'visa'          => 'Visa',
+		'hotel'         => 'Hotel',
+		'transport'     => 'Transport',
+		'tour'          => 'Holiday / tour',
+		'other'         => 'Other / not sure',
+	];
+}
+
+/** Lead sources. key => [label, direction]. */
+function pqt_crm_sources() {
+	return [
+		'website_form'   => ['Website form', 'inbound'],
+		'chatbot'        => ['Website chatbot', 'inbound'],
+		'whatsapp'       => ['WhatsApp', 'inbound'],
+		'messenger'      => ['Facebook Messenger', 'inbound'],
+		'instagram_dm'   => ['Instagram DM', 'inbound'],
+		'social_comment' => ['Social media comment', 'inbound'],
+		'google_ads'     => ['Google Ads', 'inbound'],
+		'facebook_ads'   => ['Facebook Lead Ads', 'inbound'],
+		'instagram_ads'  => ['Instagram Lead Ads', 'inbound'],
+		'phone_call'     => ['Phone call', 'inbound'],
+		'walk_in'        => ['Office visit', 'inbound'],
+		'email'          => ['Email', 'inbound'],
+		'referral'       => ['Referral', 'inbound'],
+		'public_enquiry' => ['Public online enquiry', 'outbound'],
+		'community'      => ['Community / partner', 'outbound'],
+		'manual'         => ['Added by team', 'inbound'],
+	];
+}
+
+function pqt_crm_channels() {
+	return ['whatsapp' => 'WhatsApp', 'messenger' => 'Messenger', 'instagram' => 'Instagram', 'email' => 'Email', 'phone' => 'Phone call', 'chat' => 'Website chat', 'comment' => 'Public comment'];
+}
+
+/** Outbound discovery statuses (spec section 24). */
+function pqt_crm_discovery_statuses() {
+	return [
+		'discovered' => 'Discovered',
+		'relevant'   => 'Relevant',
+		'irrelevant' => 'Irrelevant',
+		'duplicate'  => 'Duplicate',
+		'review'     => 'Awaiting review',
+		'eligible'   => 'Eligible for outreach',
+		'sent'       => 'Communication sent',
+		'responded'  => 'Customer responded',
+		'converted'  => 'Converted to lead',
+		'closed'     => 'Closed',
+	];
+}
+
+function pqt_crm_label($list, $key) {
+	$v = $list[$key] ?? $key;
+	return is_array($v) ? $v[0] : $v;
+}
+
+/* ---------- normalising and reading ---------- */
+
+/** Phone in a comparable form: digits only, Pakistani 03xx and 923xx unified. */
+function pqt_crm_norm_phone($p) {
+	$d = preg_replace('/\D+/', '', (string) $p);
+	if ($d === '') return '';
+	if (strpos($d, '00') === 0) $d = substr($d, 2);
+	if (strlen($d) === 11 && $d[0] === '0') $d = '92' . substr($d, 1);
+	return substr($d, 0, 20);
+}
+
+function pqt_crm_lead($id) {
+	global $wpdb;
+	$id = (int) $id;
+	return $id > 0 ? ($wpdb->get_row($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_leads') . ' WHERE id = %d AND deleted_at IS NULL', $id)) ?: null) : null;
+}
+
+/** Display reference, e.g. L-00042. */
+function pqt_crm_lead_ref($lead) {
+	return 'L-' . str_pad((string) (int) (is_object($lead) ? $lead->id : $lead), 5, '0', STR_PAD_LEFT);
+}
+
+function pqt_crm_lead_title($lead) {
+	if ($lead->name !== '') return $lead->name;
+	return pqt_crm_label(pqt_crm_services(), $lead->service ?: 'other') . ' enquiry';
+}
+
+/* ---------- permissions ---------- */
+
+/** Full view (contact details, conversation): the owner, or anyone who sees all leads. */
+function pqt_crm_can_view_lead($lead, $a = null) {
+	$a = $a ?: pqt_crm_me();
+	if (!$lead || !$a || !pqt_crm_can('pqt_access', $a)) return false;
+	if (pqt_crm_can('pqt_view_all_leads', $a)) return true;
+	if ((int) $lead->owner_id === (int) $a->id) return true;
+	// Auto Leads Operators review unassigned outbound and automatic leads.
+	return pqt_crm_can('pqt_auto_leads', $a) && !$lead->owner_id;
+}
+
+/** Change fields, stage, notes, tasks: same people as full view. */
+function pqt_crm_can_edit_lead($lead, $a = null) {
+	return pqt_crm_can_view_lead($lead, $a);
+}
+
+/**
+ * Hand over / assign. The owner can pass their lead to anyone, with a comment. Managers and above
+ * can assign any lead. Anyone who works leads can take an unassigned one.
+ */
+function pqt_crm_can_assign_lead($lead, $a = null) {
+	$a = $a ?: pqt_crm_me();
+	if (!$lead || !$a) return false;
+	if (pqt_crm_can('pqt_assign_leads', $a)) return true;
+	if (!pqt_crm_can('pqt_own_leads', $a)) return false;
+	return (int) $lead->owner_id === (int) $a->id || !$lead->owner_id;
+}
+
+/** People a lead can be given to: every active account that works leads. */
+function pqt_crm_lead_assignees() {
+	return array_values(array_filter(pqt_crm_accounts(['active']), fn($x) => pqt_crm_can('pqt_own_leads', $x) && pqt_crm_has_password($x)));
+}
+
+/** Mask contact details for team members who only get the team overview. */
+function pqt_crm_mask($value, $keep = 3) {
+	$value = (string) $value;
+	if ($value === '') return '';
+	$len = mb_strlen($value);
+	return $len <= $keep ? str_repeat('•', $len) : str_repeat('•', max(3, $len - $keep)) . mb_substr($value, -$keep);
+}
+
+/* ---------- events (history) ---------- */
+
+/**
+ * Add to a lead's history. $kind: human | ai | automation. For humans the actor is the signed-in
+ * person unless given; AI and automation never borrow an employee's name.
+ */
+function pqt_crm_lead_event($lead_id, $type, $body = '', array $meta = [], $kind = 'human', $actor_id = null) {
+	global $wpdb;
+	$name = '';
+	if ($kind === 'human') {
+		if ($actor_id === null) {
+			$me = pqt_crm_me();
+			$actor_id = $me ? (int) $me->id : 0;
+			$name = $me ? $me->display_name : '';
+		} else {
+			$x = pqt_crm_account($actor_id);
+			$name = $x ? $x->display_name : '';
+		}
+	} else {
+		$actor_id = 0;
+		$name = $kind === 'ai' ? 'AI assistant' : 'Automation';
+	}
+	$wpdb->insert(pqt_crm_table('crm_lead_events'), [
+		'lead_id'    => (int) $lead_id,
+		'type'       => substr($type, 0, 30),
+		'body'       => mb_substr(wp_strip_all_tags((string) $body), 0, 5000),
+		'meta'       => $meta ? wp_json_encode($meta) : null,
+		'actor_id'   => (int) $actor_id,
+		'actor_kind' => $kind,
+		'actor_name' => mb_substr($name, 0, 100),
+		'created_at' => pqt_crm_now(),
+	]);
+}
+
+function pqt_crm_lead_events($lead_id, $limit = 200) {
+	global $wpdb;
+	return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_lead_events') . ' WHERE lead_id = %d ORDER BY id DESC LIMIT %d', $lead_id, $limit));
+}
+
+function pqt_crm_touch_lead($id, array $fields = []) {
+	global $wpdb;
+	$fields['updated_at'] = pqt_crm_now();
+	return false !== $wpdb->update(pqt_crm_table('crm_leads'), $fields, ['id' => (int) $id]);
+}
+
+/* ---------- suppression (opt-out) ---------- */
+
+function pqt_crm_suppress_hash($kind, $value) {
+	$value = $kind === 'phone' ? pqt_crm_norm_phone($value) : strtolower(trim((string) $value));
+	return $value === '' ? '' : hash_hmac('sha256', $kind . '|' . $value, wp_salt('auth'));
+}
+
+function pqt_crm_is_suppressed($phone = '', $email = '') {
+	global $wpdb;
+	$hashes = array_filter([pqt_crm_suppress_hash('phone', $phone), pqt_crm_suppress_hash('email', $email)]);
+	if (!$hashes) return false;
+	$in = implode(',', array_fill(0, count($hashes), '%s'));
+	return (bool) $wpdb->get_var($wpdb->prepare('SELECT id FROM ' . pqt_crm_table('crm_suppression') . " WHERE value_hash IN ($in) LIMIT 1", array_values($hashes)));
+}
+
+function pqt_crm_suppress($lead, $reason) {
+	global $wpdb;
+	foreach (['phone' => $lead->phone, 'email' => $lead->email] as $k => $v) {
+		$h = pqt_crm_suppress_hash($k, $v);
+		if ($h) $wpdb->query($wpdb->prepare('INSERT IGNORE INTO ' . pqt_crm_table('crm_suppression') . ' (kind, value_hash, reason, lead_id, created_at) VALUES (%s, %s, %s, %d, %s)', $k, $h, mb_substr($reason, 0, 190), $lead->id, pqt_crm_now()));
+	}
+}
+
+/* ---------- capture: the single entry point for every source ---------- */
+
+/** Open (not closed) lead with the same phone or email, created in the last 120 days. */
+function pqt_crm_find_duplicate($phone, $email, $except = 0) {
+	global $wpdb;
+	$pn = pqt_crm_norm_phone($phone);
+	$em = strtolower(trim((string) $email));
+	if ($pn === '' && $em === '') return null;
+	$t = pqt_crm_table('crm_leads');
+	$since = gmdate('Y-m-d H:i:s', time() - 120 * DAY_IN_SECONDS);
+	$where = [];
+	$args = [];
+	if ($pn !== '') { $where[] = 'phone_norm = %s'; $args[] = $pn; }
+	if ($em !== '') { $where[] = 'email = %s'; $args[] = $em; }
+	$args[] = $since;
+	$args[] = (int) $except;
+	return $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE (" . implode(' OR ', $where) . ") AND created_at > %s AND id <> %d AND deleted_at IS NULL AND stage NOT IN ('lost','closed','opted_out','booked') ORDER BY id DESC LIMIT 1", $args)) ?: null;
+}
+
+/**
+ * Create a lead, or add to an existing open lead for the same person.
+ *
+ * Used by the manual form now, and later by website forms, the chatbot, ad webhooks and messaging.
+ * $d keys: name, phone, email, city, country, service, package_ref, travel_when, departure_city,
+ * pax_adults, pax_children, pax_infants, budget, accommodation, requirements, source, source_detail,
+ * source_url, campaign, landing_page, original_enquiry, contact_pref, consent_channels, consent_note,
+ * priority, owner_id, event_key (idempotency: the same webhook event never makes two leads), discovery_id.
+ *
+ * @param string $kind human | automation | ai
+ * @return array [lead_id, 'created'|'merged'|'exists'] or [0, error message]
+ */
+function pqt_crm_capture_lead(array $d, $kind = 'human') {
+	global $wpdb;
+	$t = pqt_crm_table('crm_leads');
+	$s = fn($k, $max = 190) => mb_substr(sanitize_text_field((string) ($d[$k] ?? '')), 0, $max);
+
+	$key = $s('event_key', 120);
+	if ($key !== '') {
+		$seen = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE event_key = %s", $key));
+		if ($seen) return [$seen, 'exists'];
+	}
+
+	$sources = pqt_crm_sources();
+	$source = isset($sources[$d['source'] ?? '']) ? $d['source'] : 'manual';
+	$service = isset(pqt_crm_services()[$d['service'] ?? '']) ? $d['service'] : '';
+	$phone = $s('phone', 40);
+	$email = strtolower(sanitize_email((string) ($d['email'] ?? '')));
+	$enquiry = mb_substr(sanitize_textarea_field((string) ($d['original_enquiry'] ?? '')), 0, 5000);
+	$req = mb_substr(sanitize_textarea_field((string) ($d['requirements'] ?? '')), 0, 5000);
+	$name = $s('name', 120);
+	if ($name === '' && $phone === '' && $email === '' && $enquiry === '' && $req === '') return [0, 'Please add at least a name, phone, email or the enquiry text.'];
+
+	$me = $kind === 'human' ? pqt_crm_me() : null;
+	$dup = pqt_crm_find_duplicate($phone, $email);
+	if ($dup) {
+		$text = 'Same customer enquired again via ' . pqt_crm_label($sources, $source) . '.';
+		if ($enquiry !== '') $text .= "\n\n" . $enquiry;
+		pqt_crm_lead_event($dup->id, 'repeat', $text, array_filter(['source' => $source, 'detail' => $s('source_detail'), 'campaign' => $s('campaign')]), $kind);
+		$fill = [];
+		foreach (['name', 'city', 'travel_when', 'budget', 'departure_city'] as $f) if ($dup->$f === '' && $s($f) !== '') $fill[$f] = $s($f);
+		if (!$dup->service && $service) $fill['service'] = $service;
+		pqt_crm_touch_lead($dup->id, $fill);
+		if ($key !== '' && !$dup->event_key) pqt_crm_touch_lead($dup->id, ['event_key' => $key]);
+		return [(int) $dup->id, 'merged'];
+	}
+
+	$now = pqt_crm_now();
+	$owner = (int) ($d['owner_id'] ?? 0);
+	$suppressed = pqt_crm_is_suppressed($phone, $email);
+	$row = [
+		'name'             => $name,
+		'phone'            => $phone,
+		'phone_norm'       => pqt_crm_norm_phone($phone),
+		'email'            => $email,
+		'city'             => $s('city', 80),
+		'country'          => $s('country', 60),
+		'service'          => $service,
+		'package_ref'      => $s('package_ref'),
+		'travel_when'      => $s('travel_when', 80),
+		'departure_city'   => $s('departure_city', 80),
+		'pax_adults'       => min(500, absint($d['pax_adults'] ?? 0)),
+		'pax_children'     => min(500, absint($d['pax_children'] ?? 0)),
+		'pax_infants'      => min(500, absint($d['pax_infants'] ?? 0)),
+		'budget'           => $s('budget', 80),
+		'accommodation'    => $s('accommodation', 80),
+		'requirements'     => $req,
+		'direction'        => $sources[$source][1],
+		'source'           => $source,
+		'source_detail'    => $s('source_detail'),
+		'source_url'       => esc_url_raw((string) ($d['source_url'] ?? '')),
+		'campaign'         => $s('campaign'),
+		'landing_page'     => esc_url_raw((string) ($d['landing_page'] ?? '')),
+		'original_enquiry' => $enquiry,
+		'stage'            => $suppressed ? 'opted_out' : 'captured',
+		'qualification'    => $suppressed ? 'opted_out' : 'new',
+		'priority'         => in_array($d['priority'] ?? '', ['low', 'normal', 'high'], true) ? $d['priority'] : 'normal',
+		'contact_pref'     => isset(pqt_crm_channels()[$d['contact_pref'] ?? '']) ? $d['contact_pref'] : '',
+		'consent_channels' => implode(',', array_intersect(array_map('sanitize_key', (array) ($d['consent_channels'] ?? [])), array_keys(pqt_crm_channels()))),
+		'consent_note'     => $s('consent_note', 255),
+		'opted_out'        => $suppressed ? 1 : 0,
+		'owner_id'         => $owner,
+		'assigned_at'      => $owner ? $now : null,
+		'event_key'        => $key !== '' ? $key : null,
+		'discovery_id'     => absint($d['discovery_id'] ?? 0),
+		'created_by'       => $me ? (int) $me->id : 0,
+		'created_kind'     => $kind,
+		'created_at'       => $now,
+		'updated_at'       => $now,
+	];
+	if ($row['consent_channels'] !== '') $row['consent_at'] = $now;
+	if (!$wpdb->insert($t, $row)) return [0, 'The lead could not be saved. Please try again.'];
+	$id = (int) $wpdb->insert_id;
+
+	pqt_crm_lead_event($id, 'created', 'Lead created from ' . pqt_crm_label($sources, $source) . ($row['source_detail'] ? ' (' . $row['source_detail'] . ')' : '') . '.', [], $kind);
+	if ($suppressed) pqt_crm_lead_event($id, 'system', 'This phone or email opted out before. Automatic messages are blocked for this lead.', [], 'automation');
+	if ($owner) {
+		$o = pqt_crm_account($owner);
+		pqt_crm_lead_event($id, 'assign', 'Assigned to ' . ($o ? $o->display_name : 'a team member') . '.', ['to' => $owner], $kind);
+	} elseif ($kind !== 'human') {
+		pqt_crm_auto_assign($id);
+	}
+	if ($kind === 'human') pqt_crm_log('lead_add', pqt_crm_lead_ref($id) . ' ' . ($name ?: 'new lead'));
+	do_action('pqt_crm_lead_captured', $id, $kind);
+	return [$id, 'created'];
+}
+
+/* ---------- assignment ---------- */
+
+/**
+ * Give a lead to someone, with a comment. Records who handed it over, or that automation did.
+ */
+function pqt_crm_assign_lead($lead, $to, $comment = '', $kind = 'human') {
+	$to_acc = $to ? pqt_crm_account($to) : null;
+	if ($to && (!$to_acc || $to_acc->status !== 'active' || !pqt_crm_can('pqt_own_leads', $to_acc))) return 'That person cannot receive leads.';
+	if ((int) $lead->owner_id === (int) $to) return 'The lead is already with that person.';
+	$from = $lead->owner_id ? pqt_crm_account($lead->owner_id) : null;
+	$fields = ['owner_id' => (int) $to, 'assigned_at' => $to ? pqt_crm_now() : null];
+	if ($to && in_array($lead->stage, ['captured', 'eligibility', 'qualified'], true)) $fields['stage'] = 'assigned';
+	pqt_crm_touch_lead($lead->id, $fields);
+	$text = $to ? ($from ? 'Handed over from ' . $from->display_name . ' to ' . $to_acc->display_name . '.' : 'Assigned to ' . $to_acc->display_name . '.') : 'Moved back to unassigned.';
+	if ($comment !== '') $text .= "\n\n" . $comment;
+	pqt_crm_lead_event($lead->id, 'assign', $text, ['from' => (int) $lead->owner_id, 'to' => (int) $to], $kind);
+	if ($kind === 'human') pqt_crm_log('lead_assign', pqt_crm_lead_ref($lead) . ': ' . ($to_acc ? 'to ' . $to_acc->display_name : 'unassigned') . ($comment !== '' ? ' (' . mb_substr($comment, 0, 120) . ')' : ''), (int) $to);
+	do_action('pqt_crm_lead_assigned', (int) $lead->id, (int) $to, $kind);
+	return '';
+}
+
+/** Automatic assignment for leads that arrive without an owner, following Settings > Assignment. */
+function pqt_crm_auto_assign($lead_id) {
+	$lead = pqt_crm_lead($lead_id);
+	if (!$lead || $lead->owner_id || $lead->opted_out) return;
+	$set = pqt_crm_settings('assignment');
+	$strategy = $set['strategy'] ?? 'manual';
+	if ($strategy === 'manual') return;
+
+	// The same customer's earlier lead keeps its owner (existing customer ownership).
+	global $wpdb;
+	$t = pqt_crm_table('crm_leads');
+	if ($lead->phone_norm !== '' || $lead->email !== '') {
+		$prev = (int) $wpdb->get_var($wpdb->prepare("SELECT owner_id FROM $t WHERE id <> %d AND owner_id > 0 AND deleted_at IS NULL AND ((phone_norm <> '' AND phone_norm = %s) OR (email <> '' AND email = %s)) ORDER BY id DESC LIMIT 1", $lead->id, $lead->phone_norm, $lead->email));
+		$pa = $prev ? pqt_crm_account($prev) : null;
+		if ($pa && $pa->status === 'active') {
+			pqt_crm_assign_lead($lead, $prev, 'Returning customer: given to the person who handled them before.', 'automation');
+			return;
+		}
+	}
+
+	$pool = array_map('intval', (array) ($set['pool'] ?? []));
+	$people = array_values(array_filter(pqt_crm_lead_assignees(), fn($a) => in_array((int) $a->id, $pool, true) && empty(($set['away'] ?? [])[$a->id])));
+	if ($strategy === 'service' && $lead->service) {
+		$spec = array_map('intval', (array) (($set['specialists'] ?? [])[$lead->service] ?? []));
+		$match = array_values(array_filter($people, fn($a) => in_array((int) $a->id, $spec, true)));
+		if ($match) $people = $match;
+	}
+	if (!$people) {
+		$def = (int) ($set['default_owner'] ?? 0);
+		if ($def) pqt_crm_assign_lead($lead, $def, 'Nobody in the assignment list is available: given to the default person.', 'automation');
+		return;
+	}
+	// Round robin: the person who received an automatic lead longest ago.
+	$last = get_option('pqt_crm_rr_last', []);
+	usort($people, fn($a, $b) => ($last[$a->id] ?? 0) <=> ($last[$b->id] ?? 0));
+	$pick = $people[0];
+	$last[$pick->id] = time();
+	update_option('pqt_crm_rr_last', $last, false);
+	pqt_crm_assign_lead($lead, $pick->id, $strategy === 'service' ? 'Automatic assignment by service.' : 'Automatic assignment (round robin).', 'automation');
+}
+
+/* ---------- lists and counts ---------- */
+
+/**
+ * Leads for the list screen. $f: view (all|mine|unassigned|inbound|outbound|qualified|closed),
+ * q, source, stage, service, owner, from, to. Team overview rows are returned for everyone; the
+ * template masks contact details the viewer may not see.
+ */
+function pqt_crm_lead_list(array $f, $limit = 200) {
+	global $wpdb;
+	$me = pqt_crm_me();
+	$t = pqt_crm_table('crm_leads');
+	$w = ['deleted_at IS NULL'];
+	$a = [];
+	$view = $f['view'] ?? 'all';
+	if ($view === 'mine') { $w[] = 'owner_id = %d'; $a[] = $me->id; }
+	if ($view === 'unassigned') $w[] = 'owner_id = 0';
+	if ($view === 'inbound') $w[] = "direction = 'inbound'";
+	if ($view === 'outbound') $w[] = "direction = 'outbound'";
+	if ($view === 'qualified') $w[] = "qualification IN ('qualified','ready_quote','ready_consult','ready_booking')";
+	if ($view === 'closed') $w[] = "stage IN ('booked','lost','closed','opted_out')";
+	elseif ($view !== 'all') $w[] = "stage NOT IN ('booked','lost','closed','opted_out')";
+	foreach (['source', 'stage', 'service'] as $k) {
+		if (!empty($f[$k])) { $w[] = "$k = %s"; $a[] = $f[$k]; }
+	}
+	if (!empty($f['owner'])) { $w[] = 'owner_id = %d'; $a[] = (int) $f['owner']; }
+	if (!empty($f['from'])) { $w[] = 'created_at >= %s'; $a[] = $f['from'] . ' 00:00:00'; }
+	if (!empty($f['to'])) { $w[] = 'created_at <= %s'; $a[] = $f['to'] . ' 23:59:59'; }
+	if (!empty($f['q'])) {
+		$q = '%' . $wpdb->esc_like($f['q']) . '%';
+		$full = pqt_crm_can('pqt_view_all_leads');
+		// People without full access can search by name and enquiry, not by other people's contact details.
+		if ($full) { $w[] = '(name LIKE %s OR phone LIKE %s OR email LIKE %s OR original_enquiry LIKE %s OR city LIKE %s)'; array_push($a, $q, $q, $q, $q, $q); }
+		else { $w[] = '(name LIKE %s OR original_enquiry LIKE %s OR ((phone LIKE %s OR email LIKE %s) AND owner_id = %d))'; array_push($a, $q, $q, $q, $q, $me->id); }
+	}
+	$a[] = (int) $limit;
+	$sql = "SELECT * FROM $t WHERE " . implode(' AND ', $w) . ' ORDER BY (next_action_at IS NULL), next_action_at, id DESC LIMIT %d';
+	return $wpdb->get_results($wpdb->prepare($sql, $a));
+}
+
+/** Simple counts for tabs and the overview. */
+function pqt_crm_lead_counts($owner = 0) {
+	global $wpdb;
+	$t = pqt_crm_table('crm_leads');
+	$open = "deleted_at IS NULL AND stage NOT IN ('booked','lost','closed','opted_out')";
+	$o = $owner ? $wpdb->prepare(' AND owner_id = %d', $owner) : '';
+	return [
+		'open'       => (int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE $open$o"),
+		'unassigned' => (int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE $open AND owner_id = 0"),
+		'inbound'    => (int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE $open AND direction = 'inbound'$o"),
+		'outbound'   => (int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE $open AND direction = 'outbound'$o"),
+		'qualified'  => (int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE $open AND qualification IN ('qualified','ready_quote','ready_consult','ready_booking')$o"),
+		'booked'     => (int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE deleted_at IS NULL AND stage = 'booked'$o"),
+		'today'      => (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t WHERE deleted_at IS NULL AND created_at >= %s$o", gmdate('Y-m-d 00:00:00'))),
+	];
+}
+
+/* ---------- tasks ---------- */
+
+function pqt_crm_add_task($lead_id, $owner_id, $kind, $due_gmt, $note, $by_kind = 'human') {
+	global $wpdb;
+	$me = pqt_crm_me();
+	$wpdb->insert(pqt_crm_table('crm_tasks'), [
+		'lead_id'      => (int) $lead_id,
+		'owner_id'     => (int) $owner_id,
+		'kind'         => in_array($kind, ['call', 'follow_up', 'task', 'callback'], true) ? $kind : 'task',
+		'due_at'       => $due_gmt,
+		'note'         => mb_substr((string) $note, 0, 500),
+		'created_by'   => $me ? (int) $me->id : 0,
+		'created_kind' => $by_kind,
+		'created_at'   => pqt_crm_now(),
+	]);
+	if ($lead_id) pqt_crm_refresh_next_action($lead_id);
+	return (int) $wpdb->insert_id;
+}
+
+function pqt_crm_refresh_next_action($lead_id) {
+	global $wpdb;
+	$next = $wpdb->get_var($wpdb->prepare('SELECT MIN(due_at) FROM ' . pqt_crm_table('crm_tasks') . " WHERE lead_id = %d AND status = 'open'", $lead_id));
+	pqt_crm_touch_lead($lead_id, ['next_action_at' => $next ?: null]);
+}
+
+function pqt_crm_task_kinds() {
+	return ['call' => 'Call', 'callback' => 'Customer-requested callback', 'follow_up' => 'Follow-up', 'task' => 'Task'];
+}
+
+/** Open tasks for one person, or (owner 0 and $all) for everyone. */
+function pqt_crm_tasks_for($owner_id, $status = 'open', $limit = 200) {
+	global $wpdb;
+	$t = pqt_crm_table('crm_tasks');
+	if ($owner_id) return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE owner_id = %d AND status = %s ORDER BY due_at LIMIT %d", $owner_id, $status, $limit));
+	return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE status = %s ORDER BY due_at LIMIT %d", $status, $limit));
+}
+
+function pqt_crm_lead_tasks($lead_id) {
+	global $wpdb;
+	return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_tasks') . " WHERE lead_id = %d ORDER BY status = 'open' DESC, due_at", $lead_id));
+}
+
+/* ---------- conversations ---------- */
+
+function pqt_crm_conversation_for($lead_id, $channel) {
+	global $wpdb;
+	$t = pqt_crm_table('crm_conversations');
+	$c = $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE lead_id = %d AND channel = %s ORDER BY id DESC LIMIT 1", $lead_id, $channel));
+	if ($c) return $c;
+	$wpdb->insert($t, ['lead_id' => (int) $lead_id, 'channel' => $channel, 'created_at' => pqt_crm_now()]);
+	return $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE id = %d", $wpdb->insert_id));
+}
+
+/**
+ * Store a message. $sender: customer | human | ai | automation. $status: logged (written down by
+ * staff, e.g. a phone call or a WhatsApp sent from the phone), simulated (test mode), queued, sent,
+ * delivered, read, failed, received. $external_id makes webhook deliveries idempotent.
+ */
+function pqt_crm_add_message($conv, $direction, $sender, $body, $status = 'logged', $external_id = null, $sender_id = 0) {
+	global $wpdb;
+	if ($external_id !== null) {
+		$seen = $wpdb->get_var($wpdb->prepare('SELECT id FROM ' . pqt_crm_table('crm_messages') . ' WHERE external_id = %s', $external_id));
+		if ($seen) return (int) $seen;
+	}
+	$wpdb->insert(pqt_crm_table('crm_messages'), [
+		'conversation_id' => (int) $conv->id,
+		'direction'       => $direction === 'in' ? 'in' : 'out',
+		'sender_kind'     => $sender,
+		'sender_id'       => (int) $sender_id,
+		'body'            => mb_substr((string) $body, 0, 5000),
+		'status'          => $status,
+		'external_id'     => $external_id,
+		'created_at'      => pqt_crm_now(),
+	]);
+	$id = (int) $wpdb->insert_id;
+	$upd = ['last_message_at' => pqt_crm_now()];
+	if ($direction === 'in') {
+		$upd['unread'] = (int) $conv->unread + 1;
+		if (in_array($conv->channel, ['whatsapp', 'messenger', 'instagram'], true)) $upd['window_until'] = gmdate('Y-m-d H:i:s', time() + DAY_IN_SECONDS);
+	}
+	$wpdb->update(pqt_crm_table('crm_conversations'), $upd, ['id' => (int) $conv->id]);
+	if ($conv->lead_id) pqt_crm_touch_lead($conv->lead_id, ['last_contact_at' => pqt_crm_now()]);
+	return $id;
+}
+
+function pqt_crm_lead_messages($lead_id) {
+	global $wpdb;
+	return $wpdb->get_results($wpdb->prepare('SELECT m.*, c.channel FROM ' . pqt_crm_table('crm_messages') . ' m JOIN ' . pqt_crm_table('crm_conversations') . ' c ON c.id = m.conversation_id WHERE c.lead_id = %d ORDER BY m.id', $lead_id));
+}
+
+/** Conversations the viewer may open, newest first. */
+function pqt_crm_inbox($channel = '', $limit = 100) {
+	global $wpdb;
+	$me = pqt_crm_me();
+	$c = pqt_crm_table('crm_conversations');
+	$l = pqt_crm_table('crm_leads');
+	$w = ['l.deleted_at IS NULL'];
+	$a = [];
+	if (!pqt_crm_can('pqt_view_all_leads')) { $w[] = 'l.owner_id = %d'; $a[] = $me->id; }
+	if ($channel !== '') { $w[] = 'c.channel = %s'; $a[] = $channel; }
+	$a[] = (int) $limit;
+	return $wpdb->get_results($wpdb->prepare("SELECT c.*, l.name, l.service, l.owner_id, l.ai_paused AS lead_ai_paused, l.opted_out,
+		(SELECT body FROM " . pqt_crm_table('crm_messages') . " m WHERE m.conversation_id = c.id ORDER BY m.id DESC LIMIT 1) AS last_body,
+		(SELECT sender_kind FROM " . pqt_crm_table('crm_messages') . " m WHERE m.conversation_id = c.id ORDER BY m.id DESC LIMIT 1) AS last_sender
+		FROM $c c JOIN $l l ON l.id = c.lead_id WHERE " . implode(' AND ', $w) . ' AND c.last_message_at IS NOT NULL ORDER BY c.last_message_at DESC LIMIT %d', $a));
+}
+
+/* ---------- contact eligibility ---------- */
+
+/**
+ * Which channels automation may use for this lead, and why not for the others. Staff can still
+ * call or reply by hand; this decides only automatic messages.
+ *
+ * @return array channel => [bool allowed, reason]
+ */
+function pqt_crm_eligibility($lead) {
+	$out = [];
+	$consent = array_filter(explode(',', (string) $lead->consent_channels));
+	$set = pqt_crm_settings('general');
+	$chan = pqt_crm_settings('channels');
+	foreach (['whatsapp' => 'phone', 'email' => 'email', 'messenger' => '', 'instagram' => ''] as $ch => $needs) {
+		if ($lead->opted_out) { $out[$ch] = [false, 'Customer opted out']; continue; }
+		if (!empty($set['emergency_stop'])) { $out[$ch] = [false, 'Emergency stop is on']; continue; }
+		if (empty($chan[$ch . '_enabled'])) { $out[$ch] = [false, 'Channel switched off in Settings']; continue; }
+		if ($needs === 'phone' && $lead->phone_norm === '') { $out[$ch] = [false, 'No phone number']; continue; }
+		if ($needs === 'email' && $lead->email === '') { $out[$ch] = [false, 'No email']; continue; }
+		if ($needs === '' && !pqt_crm_has_thread($lead->id, $ch)) { $out[$ch] = [false, 'Customer has not messaged us here']; continue; }
+		if ($needs !== '' && !in_array($ch, $consent, true)) { $out[$ch] = [false, 'No permission recorded for this channel']; continue; }
+		$out[$ch] = [true, !empty($set['test_mode']) ? 'Allowed (test mode: messages are simulated)' : 'Allowed'];
+	}
+	return $out;
+}
+
+function pqt_crm_has_thread($lead_id, $channel) {
+	global $wpdb;
+	return (bool) $wpdb->get_var($wpdb->prepare('SELECT c.id FROM ' . pqt_crm_table('crm_conversations') . ' c JOIN ' . pqt_crm_table('crm_messages') . " m ON m.conversation_id = c.id WHERE c.lead_id = %d AND c.channel = %s AND m.direction = 'in' LIMIT 1", $lead_id, $channel));
+}
+
+/* ---------- outbound discoveries ---------- */
+
+function pqt_crm_discovery($id) {
+	global $wpdb;
+	return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_discoveries') . ' WHERE id = %d', $id)) ?: null;
+}
+
+/** Record a found public enquiry. The same link is never stored twice. Returns [id, created|duplicate] or [0, error]. */
+function pqt_crm_add_discovery(array $d, $kind = 'human') {
+	global $wpdb;
+	$t = pqt_crm_table('crm_discoveries');
+	$url = esc_url_raw((string) ($d['source_url'] ?? ''));
+	$text = mb_substr(sanitize_textarea_field((string) ($d['enquiry'] ?? '')), 0, 5000);
+	if ($text === '') return [0, 'Please paste the enquiry text.'];
+	$hash = $url !== '' ? hash('sha256', strtolower(preg_replace('/[?#].*$/', '', $url))) : null;
+	if ($hash) {
+		$seen = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE url_hash = %s", $hash));
+		if ($seen) return [$seen, 'duplicate'];
+	}
+	$me = $kind === 'human' ? pqt_crm_me() : null;
+	$now = pqt_crm_now();
+	$pub = !empty($d['published_at']) ? gmdate('Y-m-d H:i:s', strtotime($d['published_at'])) : null;
+	$wpdb->insert($t, [
+		'source'          => mb_substr(sanitize_text_field((string) ($d['source'] ?? 'manual')), 0, 40),
+		'source_url'      => $url,
+		'url_hash'        => $hash,
+		'author'          => mb_substr(sanitize_text_field((string) ($d['author'] ?? '')), 0, 120),
+		'enquiry'         => $text,
+		'published_at'    => $pub,
+		'keyword'         => mb_substr(sanitize_text_field((string) ($d['keyword'] ?? '')), 0, 190),
+		'service'         => isset(pqt_crm_services()[$d['service'] ?? '']) ? $d['service'] : '',
+		'travel_info'     => mb_substr(sanitize_text_field((string) ($d['travel_info'] ?? '')), 0, 255),
+		'relevance'       => min(100, absint($d['relevance'] ?? 0)),
+		'suggested_reply' => mb_substr(sanitize_textarea_field((string) ($d['suggested_reply'] ?? '')), 0, 3000),
+		'channels'        => mb_substr(sanitize_text_field((string) ($d['channels'] ?? '')), 0, 190),
+		'eligibility'     => 'review',
+		'status'          => $kind === 'human' ? 'relevant' : 'discovered',
+		'found_by'        => $me ? (int) $me->id : 0,
+		'found_kind'      => $kind,
+		'note'            => mb_substr(sanitize_text_field((string) ($d['note'] ?? '')), 0, 500),
+		'created_at'      => $now,
+		'updated_at'      => $now,
+	]);
+	$id = (int) $wpdb->insert_id;
+	if ($kind === 'human') pqt_crm_log('discovery_add', 'Found enquiry #' . $id . ($url ? ' ' . $url : ''));
+	return [$id, 'created'];
+}
+
+function pqt_crm_discoveries($status = '', $limit = 200) {
+	global $wpdb;
+	$t = pqt_crm_table('crm_discoveries');
+	if ($status !== '') return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE status = %s ORDER BY id DESC LIMIT %d", $status, $limit));
+	return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE status NOT IN ('irrelevant','duplicate','closed') ORDER BY id DESC LIMIT %d", $limit));
+}
+
+function pqt_crm_discovery_counts() {
+	global $wpdb;
+	$rows = $wpdb->get_results('SELECT status, COUNT(*) n FROM ' . pqt_crm_table('crm_discoveries') . ' GROUP BY status');
+	$out = array_fill_keys(array_keys(pqt_crm_discovery_statuses()), 0);
+	foreach ($rows as $r) $out[$r->status] = (int) $r->n;
+	return $out;
+}
