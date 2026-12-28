@@ -49,8 +49,38 @@ $sw = function ($name, $label, $help, $on) {
       </ul>
       <h3 class="form-sec">Opt-outs</h3>
       <p class="small"><?php global $wpdb; echo (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . pqt_crm_table('crm_suppression')); ?> phone numbers or emails are blocked from automatic messages. They are stored as one-way codes, so the list itself reveals no contact details.</p>
+      <h3 class="form-sec">Background worker</h3>
+      <?php
+      global $wpdb;
+      $wl = get_option('pqt_crm_worker_last');
+      $qs = pqt_crm_queue_stats();
+      $late = !$wl || time() - (int) $wl['at'] > 600;
+      $fails = $wpdb->get_results('SELECT * FROM ' . pqt_crm_table('crm_integration_log') . ' WHERE ok = 0 ORDER BY id DESC LIMIT 15');
+      $dead = $wpdb->get_results('SELECT id, type, attempts, last_error, finished_at FROM ' . pqt_crm_table('crm_jobs') . " WHERE status = 'dead' ORDER BY id DESC LIMIT 15");
+      ?>
+      <ul class="chan">
+        <li><strong>Last run</strong><span class="pill pill--<?php echo $late ? 'off' : 'on'; ?>"><?php echo $wl ? esc_html(pqt_crm_when(gmdate('Y-m-d H:i:s', (int) $wl['at'])) . ' · ' . (int) $wl['done'] . ' done') : 'Never'; ?></span></li>
+        <li><strong>Waiting</strong><span class="pill pill--<?php echo $qs['queued'] > 100 ? 'warn' : 'on'; ?>"><?php echo (int) $qs['queued']; ?></span></li>
+        <li><strong>Stopped retrying</strong><span class="pill pill--<?php echo $qs['dead'] ? 'off' : 'on'; ?>"><?php echo (int) $qs['dead']; ?></span></li>
+      </ul>
+      <?php if ($late) : ?><p class="hint">The worker runs every minute from the server's cron. If it has not run for more than 10 minutes, the cron job in hosting is missing or failing.</p><?php endif; ?>
+
       <h3 class="form-sec">Errors and delivery failures</h3>
-      <div class="empty"><p>No integration errors. Failed messages and webhook problems will be listed here once channels are connected.</p></div>
+      <?php if ($fails) : ?>
+        <div class="table-wrap"><table class="table"><thead><tr><th>When</th><th>Service</th><th>What</th><th>Error</th></tr></thead><tbody>
+          <?php foreach ($fails as $f) : ?><tr><td class="nowrap"><?php echo esc_html(pqt_crm_when($f->created_at)); ?></td><td><?php echo esc_html($f->channel); ?></td><td><?php echo esc_html(str_replace('_', ' ', $f->action)); ?><?php echo $f->http_code ? ' (' . (int) $f->http_code . ')' : ''; ?></td><td class="small"><?php echo esc_html($f->error); ?></td></tr><?php endforeach; ?>
+        </tbody></table></div>
+      <?php else : ?><div class="empty"><p>No failed calls to outside services.</p></div><?php endif; ?>
+      <?php if ($dead) : ?>
+        <h3 class="form-sec">Jobs that stopped retrying</h3>
+        <ul class="tasks"><?php foreach ($dead as $j) : ?><li><span><strong><?php echo esc_html(str_replace('_', ' ', $j->type)); ?></strong> · tried <?php echo (int) $j->attempts; ?> times<small><?php echo esc_html($j->last_error); ?></small></span>
+          <form method="post" action="<?php echo $self; // phpcs:ignore ?>"><?php echo $csrf . $hid; // phpcs:ignore ?><button class="btn btn--ghost btn--sm" type="submit" name="retry_job" value="<?php echo (int) $j->id; ?>">Retry</button></form></li><?php endforeach; ?></ul>
+      <?php endif; ?>
+
+      <h3 class="form-sec">Webhook addresses</h3>
+      <p class="small">Give these to Meta (WhatsApp, Messenger, Instagram, Lead Ads) and Google Ads lead forms when the accounts are approved. Requests without the correct signature or key are refused.</p>
+      <dl class="dl small"><dt>Meta</dt><dd><code><?php echo esc_html(rest_url(PQT_CRM_REST_NS . '/hook/meta')); ?></code></dd><dt>Google Ads</dt><dd><code><?php echo esc_html(rest_url(PQT_CRM_REST_NS . '/hook/google')); ?></code></dd></dl>
+
       <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form">
         <?php echo $csrf . $hid; // phpcs:ignore ?>
         <label class="field"><span class="field__label">Keep the activity log for (days)</span><input class="input input--sm" type="number" name="log_retention_days" min="30" max="3650" value="<?php echo (int) $s['log_retention_days']; ?>"></label>

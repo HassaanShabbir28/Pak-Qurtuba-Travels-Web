@@ -9,12 +9,7 @@
 
 defined('ABSPATH') || exit;
 
-function pqt_crm_add_rewrites() {
-	add_rewrite_rule('^' . PQT_CRM_SLUG . '/?$', 'index.php?pqt_crm=overview', 'top');
-	add_rewrite_rule('^' . PQT_CRM_SLUG . '/([a-z0-9-]+)/?$', 'index.php?pqt_crm=$matches[1]', 'top');
-}
-add_action('init', 'pqt_crm_add_rewrites');
-add_filter('query_vars', fn($v) => array_merge($v, ['pqt_crm']));
+// URL rules and the query var are registered in pqt-crm.php, so they exist on every request.
 
 /**
  * Signed-in CRM pages: slug => [menu label, icon, capability, view, short description for the assistant, in menu].
@@ -69,6 +64,13 @@ add_action('template_redirect', function () {
 		}
 		$error = pqt_crm_is_post() ? pqt_crm_handle_login() : '';
 		pqt_crm_view('login', ['error' => $error]);
+		exit;
+	}
+	if ($page === 'verify-code') {
+		if (!pqt_crm_mfa_pending()) { wp_safe_redirect(pqt_crm_url('login')); exit; }
+		$error = pqt_crm_is_post() ? pqt_crm_handle_mfa_verify() : '';
+		if ($error && !pqt_crm_mfa_pending()) { pqt_crm_view('login', ['error' => $error]); exit; }
+		pqt_crm_view('verify-code', ['error' => $error]);
 		exit;
 	}
 	if ($page === 'forgot') {

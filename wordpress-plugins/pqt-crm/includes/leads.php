@@ -26,6 +26,7 @@ function pqt_crm_install_lead_tables() {
 
 	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_leads') . " (
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		contact_id bigint(20) unsigned NOT NULL DEFAULT 0,
 		name varchar(120) NOT NULL DEFAULT '',
 		phone varchar(40) NOT NULL DEFAULT '',
 		phone_norm varchar(20) NOT NULL DEFAULT '',
@@ -74,6 +75,7 @@ function pqt_crm_install_lead_tables() {
 		deleted_at datetime NULL,
 		PRIMARY KEY  (id),
 		UNIQUE KEY event_key (event_key),
+		KEY contact_id (contact_id),
 		KEY owner_id (owner_id),
 		KEY stage (stage),
 		KEY phone_norm (phone_norm),
@@ -123,6 +125,8 @@ function pqt_crm_install_lead_tables() {
 		ai_paused tinyint(1) NOT NULL DEFAULT 0,
 		window_until datetime NULL,
 		last_message_at datetime NULL,
+		last_body varchar(300) NOT NULL DEFAULT '',
+		last_sender varchar(12) NOT NULL DEFAULT '',
 		unread smallint(5) unsigned NOT NULL DEFAULT 0,
 		created_at datetime NOT NULL,
 		PRIMARY KEY  (id),
@@ -172,6 +176,21 @@ function pqt_crm_install_lead_tables() {
 		PRIMARY KEY  (id),
 		UNIQUE KEY url_hash (url_hash),
 		KEY status (status)
+	) $c;");
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_contacts') . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		name varchar(120) NOT NULL DEFAULT '',
+		phone varchar(40) NOT NULL DEFAULT '',
+		phone_norm varchar(20) NOT NULL DEFAULT '',
+		email varchar(190) NOT NULL DEFAULT '',
+		city varchar(80) NOT NULL DEFAULT '',
+		country varchar(60) NOT NULL DEFAULT '',
+		created_at datetime NOT NULL,
+		updated_at datetime NOT NULL,
+		PRIMARY KEY  (id),
+		KEY phone_norm (phone_norm),
+		KEY email (email)
 	) $c;");
 
 	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_suppression') . " (
@@ -424,6 +443,40 @@ function pqt_crm_suppress($lead, $reason) {
 	}
 }
 
+/* ---------- contacts: one record per person, shared by all their leads ---------- */
+
+/**
+ * Find the person by phone or email, or create them. Fills empty fields, never overwrites.
+ * Returns the contact id (0 when there is nothing to identify the person by).
+ */
+function pqt_crm_contact_for($name, $phone, $email, $city = '', $country = '') {
+	global $wpdb;
+	$t = pqt_crm_table('crm_contacts');
+	$pn = pqt_crm_norm_phone($phone);
+	$em = strtolower(trim((string) $email));
+	if ($pn === '' && $em === '') return 0;
+	$c = null;
+	if ($pn !== '') $c = $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE phone_norm = %s ORDER BY id LIMIT 1", $pn));
+	if (!$c && $em !== '') $c = $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE email = %s ORDER BY id LIMIT 1", $em));
+	$now = pqt_crm_now();
+	if ($c) {
+		$fill = [];
+		foreach (['name' => $name, 'phone' => $phone, 'email' => $em, 'city' => $city, 'country' => $country] as $k => $v) if ($c->$k === '' && (string) $v !== '') $fill[$k] = mb_substr((string) $v, 0, 190);
+		if (isset($fill['phone'])) $fill['phone_norm'] = $pn;
+		if ($fill) { $fill['updated_at'] = $now; $wpdb->update($t, $fill, ['id' => $c->id]); }
+		return (int) $c->id;
+	}
+	$wpdb->insert($t, ['name' => mb_substr((string) $name, 0, 120), 'phone' => mb_substr((string) $phone, 0, 40), 'phone_norm' => $pn, 'email' => $em, 'city' => mb_substr((string) $city, 0, 80), 'country' => mb_substr((string) $country, 0, 60), 'created_at' => $now, 'updated_at' => $now]);
+	return (int) $wpdb->insert_id;
+}
+
+/** Every lead of the same person (for the lead page). */
+function pqt_crm_contact_leads($contact_id, $except = 0) {
+	global $wpdb;
+	if (!$contact_id) return [];
+	return $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_leads') . ' WHERE contact_id = %d AND id <> %d AND deleted_at IS NULL ORDER BY id DESC LIMIT 20', $contact_id, $except));
+}
+
 /* ---------- capture: the single entry point for every source ---------- */
 
 /** Open (not closed) lead with the same phone or email, created in the last 120 days. */
@@ -476,6 +529,23 @@ function pqt_crm_capture_lead(array $d, $kind = 'human') {
 	$name = $s('name', 120);
 	if ($name === '' && $phone === '' && $email === '' && $enquiry === '' && $req === '') return [0, 'Please add at least a name, phone, email or the enquiry text.'];
 
+	// Two events for the same new person can arrive at the same moment (e.g. a form and a WhatsApp
+	// message). A short lock on the person's phone/email makes find-or-create happen one at a time.
+	$lock = 'pqt_lead_' . md5(pqt_crm_norm_phone($phone) . '|' . $email);
+	$locked = ($phone !== '' || $email !== '') ? (bool) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 10)', $lock)) : false;
+	try {
+		return pqt_crm_capture_locked($d, $kind, compact('key', 'source', 'service', 'phone', 'email', 'enquiry', 'req', 'name', 's'));
+	} finally {
+		if ($locked) $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+	}
+}
+
+/** The find-or-create part of pqt_crm_capture_lead(), run under the person's lock. */
+function pqt_crm_capture_locked(array $d, $kind, array $v) {
+	global $wpdb;
+	extract($v); // phpcs:ignore -- key, source, service, phone, email, enquiry, req, name, s
+	$t = pqt_crm_table('crm_leads');
+	$sources = pqt_crm_sources();
 	$me = $kind === 'human' ? pqt_crm_me() : null;
 	$dup = pqt_crm_find_duplicate($phone, $email);
 	if ($dup) {
@@ -494,6 +564,7 @@ function pqt_crm_capture_lead(array $d, $kind = 'human') {
 	$owner = (int) ($d['owner_id'] ?? 0);
 	$suppressed = pqt_crm_is_suppressed($phone, $email);
 	$row = [
+		'contact_id'       => pqt_crm_contact_for($name, $phone, $email, $s('city', 80), $s('country', 60)),
 		'name'             => $name,
 		'phone'            => $phone,
 		'phone_norm'       => pqt_crm_norm_phone($phone),
@@ -619,7 +690,7 @@ function pqt_crm_auto_assign($lead_id) {
  * q, source, stage, service, owner, from, to. Team overview rows are returned for everyone; the
  * template masks contact details the viewer may not see.
  */
-function pqt_crm_lead_list(array $f, $limit = 200) {
+function pqt_crm_lead_list(array $f, $limit = 50, $page = 1, &$total = null) {
 	global $wpdb;
 	$me = pqt_crm_me();
 	$t = pqt_crm_table('crm_leads');
@@ -646,9 +717,11 @@ function pqt_crm_lead_list(array $f, $limit = 200) {
 		if ($full) { $w[] = '(name LIKE %s OR phone LIKE %s OR email LIKE %s OR original_enquiry LIKE %s OR city LIKE %s)'; array_push($a, $q, $q, $q, $q, $q); }
 		else { $w[] = '(name LIKE %s OR original_enquiry LIKE %s OR ((phone LIKE %s OR email LIKE %s) AND owner_id = %d))'; array_push($a, $q, $q, $q, $q, $me->id); }
 	}
+	$where = implode(' AND ', $w);
+	$total = (int) $wpdb->get_var($a ? $wpdb->prepare("SELECT COUNT(*) FROM $t WHERE $where", $a) : "SELECT COUNT(*) FROM $t WHERE $where");
 	$a[] = (int) $limit;
-	$sql = "SELECT * FROM $t WHERE " . implode(' AND ', $w) . ' ORDER BY (next_action_at IS NULL), next_action_at, id DESC LIMIT %d';
-	return $wpdb->get_results($wpdb->prepare($sql, $a));
+	$a[] = max(0, ((int) $page - 1) * (int) $limit);
+	return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE $where ORDER BY (next_action_at IS NULL), next_action_at, id DESC LIMIT %d OFFSET %d", $a));
 }
 
 /** Simple counts for tabs and the overview. */
@@ -728,22 +801,15 @@ function pqt_crm_conversation_for($lead_id, $channel) {
  */
 function pqt_crm_add_message($conv, $direction, $sender, $body, $status = 'logged', $external_id = null, $sender_id = 0) {
 	global $wpdb;
-	if ($external_id !== null) {
-		$seen = $wpdb->get_var($wpdb->prepare('SELECT id FROM ' . pqt_crm_table('crm_messages') . ' WHERE external_id = %s', $external_id));
-		if ($seen) return (int) $seen;
-	}
-	$wpdb->insert(pqt_crm_table('crm_messages'), [
-		'conversation_id' => (int) $conv->id,
-		'direction'       => $direction === 'in' ? 'in' : 'out',
-		'sender_kind'     => $sender,
-		'sender_id'       => (int) $sender_id,
-		'body'            => mb_substr((string) $body, 0, 5000),
-		'status'          => $status,
-		'external_id'     => $external_id,
-		'created_at'      => pqt_crm_now(),
-	]);
+	$t = pqt_crm_table('crm_messages');
+	// INSERT IGNORE + the UNIQUE external_id: a webhook delivered twice, even at the same moment, is stored once.
+	$wpdb->query($wpdb->prepare(
+		"INSERT IGNORE INTO $t (conversation_id, direction, sender_kind, sender_id, body, status, external_id, created_at) VALUES (%d, %s, %s, %d, %s, %s, " . ($external_id === null ? 'NULL' : '%s') . ', %s)',
+		array_values(array_filter([(int) $conv->id, $direction === 'in' ? 'in' : 'out', $sender, (int) $sender_id, mb_substr((string) $body, 0, 5000), $status, $external_id, pqt_crm_now()], fn($x) => $x !== null))
+	));
 	$id = (int) $wpdb->insert_id;
-	$upd = ['last_message_at' => pqt_crm_now()];
+	if (!$id) return $external_id !== null ? (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE external_id = %s", $external_id)) : 0;
+	$upd = ['last_message_at' => pqt_crm_now(), 'last_body' => mb_substr((string) $body, 0, 300), 'last_sender' => $sender];
 	if ($direction === 'in') {
 		$upd['unread'] = (int) $conv->unread + 1;
 		if (in_array($conv->channel, ['whatsapp', 'messenger', 'instagram'], true)) $upd['window_until'] = gmdate('Y-m-d H:i:s', time() + DAY_IN_SECONDS);
@@ -769,9 +835,7 @@ function pqt_crm_inbox($channel = '', $limit = 100) {
 	if (!pqt_crm_can('pqt_view_all_leads')) { $w[] = 'l.owner_id = %d'; $a[] = $me->id; }
 	if ($channel !== '') { $w[] = 'c.channel = %s'; $a[] = $channel; }
 	$a[] = (int) $limit;
-	return $wpdb->get_results($wpdb->prepare("SELECT c.*, l.name, l.service, l.owner_id, l.ai_paused AS lead_ai_paused, l.opted_out,
-		(SELECT body FROM " . pqt_crm_table('crm_messages') . " m WHERE m.conversation_id = c.id ORDER BY m.id DESC LIMIT 1) AS last_body,
-		(SELECT sender_kind FROM " . pqt_crm_table('crm_messages') . " m WHERE m.conversation_id = c.id ORDER BY m.id DESC LIMIT 1) AS last_sender
+	return $wpdb->get_results($wpdb->prepare("SELECT c.*, l.name, l.service, l.owner_id, l.ai_paused AS lead_ai_paused, l.opted_out
 		FROM $c c JOIN $l l ON l.id = c.lead_id WHERE " . implode(' AND ', $w) . ' AND c.last_message_at IS NOT NULL ORDER BY c.last_message_at DESC LIMIT %d', $a));
 }
 

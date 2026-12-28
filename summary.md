@@ -463,3 +463,19 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Tests: 77/77 pass on staging, test data removed. Backups: staging-crm-plugin-v04-20261228.tgz, staging-db-pre-crm05-20261228.sql. Live untouched.
 
 - CRM architecture audit written: docs/CRM-Architecture-Audit.md (48 questions answered, options A/B/C compared, findings C1-L3, recommendation: keep plugin + DB queue + cron CLI worker; no n8n/VPS yet). No CRM code changed.
+
+## CRM v0.6: architecture audit fixes (staging only, 2026-12-28)
+- Public website pages no longer load CRM code. Only /crm/, the CRM REST hooks, cron and CLI load it (C1).
+- Database job queue with a separate PHP worker. Staging system cron runs it every minute. The job queue has:
+  - atomic claim, leases, back-off retries and a dead-letter list with a Retry button;
+  - daily purge and an hourly health check with email alert (C2, H2).
+- Signed webhooks: Meta (HMAC signature) and Google Ads lead forms (key). Each event is stored once, answered fast (about 350 ms) and processed by the worker.
+- Channel layer: WhatsApp Cloud API, Messenger, Instagram and email. Every send is queued and checked twice: emergency stop, opt-out, channel switch, takeover, 24h window and consent.
+  - Test mode simulates sends.
+  - Delivery reconciliation: a timeout or a worker crash gives "not confirmed". The message is never resent automatically.
+- Dedicated encryption key PQT_CRM_SECRET_KEY, set in staging wp-config. It was generated on the server and never shown. Old keys can still be read, so it can be rotated (H3).
+- Two-step sign-in (authenticator app with 8 backup codes) under My account. The Supervisor can switch it off for a person who lost their phone, or run `wp pqt-crm mfa-reset` (H5).
+- Contacts table (one person, many enquiries), lock during capture to prevent duplicates, migrations with a version number, and lead list pagination.
+- Regression tests are in the repo in pqt-crm/tests. Staging: v0.4 102/102, v0.5 77/77, v0.6 54/54. Test data was cleaned and the owner's 5 accounts were kept. A README was added.
+- Backups: ~/backups/staging-crm-plugin-v05-20261228.tgz and staging-db-pre-crm06-20261228.sql.
+- Deferred: views still contain some logic (M6). Load testing and a restore drill come next, before production automation.

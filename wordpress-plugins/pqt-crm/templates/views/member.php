@@ -69,6 +69,12 @@ $self  = esc_url(add_query_arg('id', $m->id, pqt_crm_url('member')));
       <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="reset_link">
       <button class="btn btn--ghost" type="submit" data-loading-text="Sending…"><?php echo pqt_crm_has_password($m) ? 'Email them a reset link' : 'Resend invitation'; ?></button>
     </form>
+    <?php if (pqt_crm_mfa_on($m)) : ?>
+    <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="btn-row" data-confirm="Switch off two-step sign-in for this person? Use this only if they lost their phone and backup codes.">
+      <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="mfa_off">
+      <span class="muted small">Two-step sign-in is on.</span><button class="btn btn--ghost" type="submit">Switch it off (lost phone)</button>
+    </form>
+    <?php endif; ?>
     <p class="muted small">Or set a new password yourself and give it to them privately. This signs them out of every device.</p>
     <form method="post" action="<?php echo $self; // phpcs:ignore ?>" novalidate data-validate>
       <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="password">

@@ -104,7 +104,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
             $who = $m->sender_kind === 'customer' ? 'Customer' : ($m->sender_kind === 'ai' ? 'AI assistant' : ($m->sender_kind === 'automation' ? 'Automation' : (($x = pqt_crm_account($m->sender_id)) ? $x->display_name : 'Team'))); ?>
             <li class="thread__msg thread__msg--<?php echo esc_attr($m->direction); ?> thread__msg--<?php echo esc_attr($m->sender_kind); ?>">
               <span class="thread__meta"><?php echo esc_html($who); ?> · <?php echo esc_html($channels[$m->channel] ?? $m->channel); ?> · <?php echo esc_html(pqt_crm_when($m->created_at)); ?>
-                <?php if ($m->status === 'logged') : ?> · <em>written down by staff</em><?php elseif ($m->status === 'simulated') : ?> · <em>test mode, not sent</em><?php elseif ($m->status === 'failed') : ?> · <strong class="danger">failed</strong><?php elseif (!in_array($m->status, ['received'], true)) : ?> · <?php echo esc_html($m->status); ?><?php endif; ?></span>
+                <?php if ($m->status === 'logged') : ?> · <em>written down by staff</em><?php elseif ($m->status === 'simulated') : ?> · <em>test mode, not sent</em><?php elseif ($m->status === 'failed') : ?> · <strong class="danger">failed</strong><?php elseif ($m->status === 'unknown') : ?> · <strong class="danger">not confirmed, check before sending again</strong><?php elseif (!in_array($m->status, ['received'], true)) : ?> · <?php echo esc_html($m->status); ?><?php endif; ?></span>
               <p><?php echo nl2br(esc_html($m->body)); ?></p>
             </li>
           <?php endforeach; ?>
@@ -221,6 +221,15 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
       <form method="post" action="<?php echo $self; // phpcs:ignore ?>" data-confirm="Mark this customer as opted out? Automation will never contact this phone or email again."><?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="opt_out"><input type="hidden" name="reason" value="Customer asked not to be contacted"><button class="btn btn--ghost btn--sm btn--warn" type="submit">Customer opted out</button></form>
       <?php else : ?><p class="small"><strong>Opted out</strong> <?php echo esc_html($local($lead->opted_out_at)); ?>. Automatic messages are blocked for good.</p><?php endif; ?>
     </section>
+
+    <?php $others = array_filter(pqt_crm_contact_leads($lead->contact_id, $lead->id), 'pqt_crm_can_view_lead'); if ($others) : ?>
+    <section class="card reveal">
+      <h3 class="card__title"><svg class="i"><use href="#i-users"/></svg> Other enquiries from this person</h3>
+      <ul class="tasks">
+        <?php foreach ($others as $o) : ?><li><span><a href="<?php echo esc_url(add_query_arg('id', $o->id, pqt_crm_url('lead'))); ?>"><?php echo esc_html(pqt_crm_lead_title($o) . ' (' . pqt_crm_lead_ref($o) . ')'); ?></a><small><?php echo esc_html(($stages[$o->stage][0] ?? $o->stage) . ' · ' . wp_date('j M Y', strtotime($o->created_at . ' UTC'))); ?></small></span></li><?php endforeach; ?>
+      </ul>
+    </section>
+    <?php endif; ?>
 
     <section class="card reveal" id="details">
       <h3 class="card__title"><svg class="i"><use href="#i-user"/></svg> Customer and requirements</h3>

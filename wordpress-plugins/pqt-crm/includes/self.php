@@ -35,6 +35,19 @@ function pqt_crm_handle_self_action() {
 
 	if ($do === 'transfer_cancel') return pqt_crm_transfer_cancel($me);
 
+	if ($do === 'mfa_enable') { // finishes a setup that was started with the password
+		if (pqt_crm_mfa_on($me) || !$me->mfa_secret) return ['error', 'Please start the setup again.'];
+		$r = pqt_crm_mfa_confirm($me, (string) wp_unslash($_POST['code'] ?? ''));
+		if (!is_array($r)) return ['error', $r];
+		set_transient('pqt_crm_mfa_show_' . $me->id, $r, 10 * MINUTE_IN_SECONDS);
+		pqt_crm_log('self_mfa_on', '', $me->id);
+		return ['success', 'Two-step sign-in is on. Save your backup codes below now: they are shown only once.'];
+	}
+	if ($do === 'mfa_cancel') {
+		if (!pqt_crm_mfa_on($me)) pqt_crm_mfa_disable($me->id);
+		return ['success', 'Setup cancelled.'];
+	}
+
 	// Everything below needs the current password again.
 	$cur = (string) wp_unslash($_POST['current'] ?? '');
 	if (!$me->pass_hash || !password_verify($cur, $me->pass_hash)) return ['error', 'Your current password is not correct.'];
@@ -60,6 +73,19 @@ function pqt_crm_handle_self_action() {
 		if ($sent) pqt_crm_mail($me->email, 'Your CRM email is being changed', 'Someone signed in to your CRM account asked to change its email to ' . $email . '. If this was not you, change your password now and tell your Supervisor.');
 		pqt_crm_log('self_email_start', '', $me->id);
 		return [$sent ? 'success' : 'error', $sent ? 'We emailed a confirmation link to ' . $email . '. Your email changes after you open it.' : 'The confirmation email could not be sent. Please try again later.'];
+	}
+
+	if ($do === 'mfa_start') {
+		if (pqt_crm_mfa_on($me)) return ['error', 'Two-step sign-in is already on.'];
+		pqt_crm_mfa_start($me);
+		return ['success', 'Now add the key to your authenticator app and type the code it shows.'];
+	}
+	if ($do === 'mfa_off') {
+		if (!pqt_crm_mfa_on($me)) return ['error', 'Two-step sign-in is already off.'];
+		if (pqt_crm_mfa_check($me, (string) wp_unslash($_POST['code'] ?? '')) === '') return ['error', 'That code is not right.'];
+		pqt_crm_mfa_disable($me->id);
+		pqt_crm_log('self_mfa_off', '', $me->id);
+		return ['success', 'Two-step sign-in is off.'];
 	}
 
 	if ($do === 'transfer') return pqt_crm_transfer_start($me);
@@ -181,6 +207,7 @@ function pqt_crm_handle_accept_transfer($tok) {
 	}
 	$wpdb->update($acc, ['role' => 'pqt_super'], ['id' => $to->id]);
 	$wpdb->update($acc, $out === 'disable' ? ['role' => 'pqt_admin', 'status' => 'disabled'] : ['role' => $out], ['id' => $from->id]);
+	pqt_crm_account(1, 'flush');
 	$wpdb->query($wpdb->prepare('UPDATE ' . pqt_crm_table('crm_tokens') . ' SET used_at = %s WHERE type = %s AND used_at IS NULL', pqt_crm_now(), 'transfer'));
 	$ok = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $acc WHERE role = %s", 'pqt_super')) === 1;
 	$wpdb->query($ok ? 'COMMIT' : 'ROLLBACK');

@@ -7,6 +7,8 @@
  *   wp pqt-crm status
  *   wp pqt-crm migrate --owner-email=<email> [--yes]
  *   wp pqt-crm recover-owner --email=<email> --yes
+ *   wp pqt-crm worker [--seconds=50]
+ *   wp pqt-crm mfa-reset --email=<email> --yes
  *
  * @package PqtCrm
  */
@@ -15,6 +17,38 @@ defined('ABSPATH') || exit;
 if (!defined('WP_CLI') || !WP_CLI) return;
 
 WP_CLI::add_command('pqt-crm', new class {
+
+	/**
+	 * Run the background worker once (same as the cron job).
+	 *
+	 * ## OPTIONS
+	 * [--seconds=<n>]
+	 * : Stop after this many seconds. Default 50.
+	 */
+	public function worker($args, $assoc) {
+		$r = pqt_crm_worker_run((int) ($assoc['seconds'] ?? 50));
+		WP_CLI::line(wp_json_encode($r));
+		WP_CLI::line('Queue: ' . wp_json_encode(pqt_crm_queue_stats()));
+	}
+
+	/**
+	 * Switch off two-step sign-in for one account (lost phone and lost backup codes).
+	 *
+	 * ## OPTIONS
+	 * --email=<email>
+	 * : The account's email.
+	 * --yes
+	 * : Do it.
+	 */
+	public function mfa_reset($args, $assoc) {
+		$a = pqt_crm_account_by_login((string) ($assoc['email'] ?? ''));
+		if (!$a) WP_CLI::error('No CRM account with that email.');
+		if (empty($assoc['yes'])) WP_CLI::error('Add --yes to switch off two-step sign-in for ' . $a->display_name . '.');
+		pqt_crm_mfa_disable($a->id);
+		pqt_crm_revoke_sessions($a->id);
+		pqt_crm_log('mfa_reset', 'Two-step sign-in switched off from the server (recovery)', (int) $a->id, 0, 'Server command');
+		WP_CLI::success('Two-step sign-in is off for ' . $a->display_name . '. They should set it up again after signing in.');
+	}
 
 	/** Show accounts, roles and the owner. */
 	public function status() {
@@ -128,6 +162,7 @@ WP_CLI::add_command('pqt-crm', new class {
 		$old = $wpdb->get_col($wpdb->prepare("SELECT id FROM $acc WHERE role = %s AND id <> %d FOR UPDATE", 'pqt_super', $a->id));
 		foreach ($old as $oid) $wpdb->update($acc, ['role' => 'pqt_admin'], ['id' => $oid]);
 		$wpdb->update($acc, ['role' => 'pqt_super', 'status' => 'active', 'deleted_at' => null], ['id' => $a->id]);
+		pqt_crm_account(1, 'flush');
 		$wpdb->query('COMMIT');
 		$wpdb->get_var("SELECT RELEASE_LOCK('pqt_crm_owner')");
 		foreach (array_merge($old, [$a->id]) as $oid) pqt_crm_revoke_sessions($oid);

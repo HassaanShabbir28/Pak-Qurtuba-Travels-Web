@@ -82,6 +82,11 @@ function pqt_crm_handle_team_action() {
 	if (!pqt_crm_can_manage($a)) return ['error', 'You cannot change this account.'];
 
 	switch ($do) {
+		case 'mfa_off':
+			if (!pqt_crm_mfa_on($a)) return ['error', 'Two-step sign-in is already off for this account.'];
+			pqt_crm_mfa_disable($id);
+			pqt_crm_log('team_mfa_off', '', $id);
+			return ['success', 'Two-step sign-in was switched off. They can sign in with the password and set it up again.'];
 		case 'details':
 			$name  = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
 			$email = pqt_crm_normal_email(sanitize_email(wp_unslash($_POST['email'] ?? '')));
@@ -151,6 +156,7 @@ function pqt_crm_handle_team_action() {
 			// Keep their history readable: the activity rows keep the name recorded at the time.
 			$wpdb->update(pqt_crm_table('activity'), ['actor_name' => $a->display_name], ['user_id' => $id, 'actor_name' => '']);
 			$wpdb->delete(pqt_crm_table('crm_accounts'), ['id' => $id]);
+			pqt_crm_account(1, 'flush');
 			pqt_crm_log('team_purge', $a->display_name . ' (@' . $a->username . ')');
 			return ['success', $a->display_name . ' was deleted permanently. Their past activity stays in the log.'];
 	}

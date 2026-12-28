@@ -90,6 +90,7 @@ function pqt_crm_handle_lead_action() {
 				$dup = pqt_crm_find_duplicate($fields['phone'], $fields['email'], $lead->id);
 				if ($dup && pqt_crm_can_view_lead($dup)) pqt_crm_lead_event($lead->id, 'system', 'Possible duplicate: ' . pqt_crm_lead_ref($dup) . ' has the same phone or email.', ['dup' => (int) $dup->id], 'automation');
 			}
+			$fields['contact_id'] = pqt_crm_contact_for($fields['name'], $fields['phone'], $fields['email'], $fields['city'], $fields['country']) ?: (int) $lead->contact_id;
 			pqt_crm_touch_lead($lead->id, $fields);
 			pqt_crm_lead_event($lead->id, 'edit', 'Updated: ' . implode(', ', $changed) . '.');
 			return ['success', 'Lead details saved.'];

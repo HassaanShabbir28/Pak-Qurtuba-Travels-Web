@@ -2,8 +2,11 @@
 /**
  * Automation settings (Supervisor and Admins): one option per tab, plus encrypted credentials.
  *
- * Credentials (API keys, access tokens, app secrets) are encrypted with libsodium using a key derived
- * from this site's secret salts, are write-only in the interface (a saved key is never shown again,
+ * Credentials (API keys, access tokens, app secrets) are encrypted with libsodium. The key is the
+ * constant PQT_CRM_SECRET_KEY in wp-config.php (32 random bytes, base64), kept separate from the
+ * WordPress salts so rotating the salts does not lose the saved keys. Without that constant the key
+ * is derived from the salts (older installs); values saved that way are still readable and are
+ * re-encrypted with the new key the next time they are saved. They are write-only in the interface (a saved key is never shown again,
  * only "Saved"), and are never written to logs. Only the CRM Supervisor can change them.
  *
  * @package PqtCrm
@@ -130,8 +133,18 @@ function pqt_crm_secret_fields() {
 	];
 }
 
+/** Encryption keys: [current, older ones still accepted for reading]. */
+function pqt_crm_secret_keys() {
+	$legacy = sodium_crypto_generichash('pqt-crm-secrets|' . wp_salt('auth') . wp_salt('secure_auth'), '', SODIUM_CRYPTO_SECRETBOX_KEYBYTES);
+	if (defined('PQT_CRM_SECRET_KEY')) {
+		$k = base64_decode((string) PQT_CRM_SECRET_KEY, true);
+		if ($k !== false && strlen($k) === SODIUM_CRYPTO_SECRETBOX_KEYBYTES) return [$k, $legacy];
+	}
+	return [$legacy];
+}
+
 function pqt_crm_secret_key() {
-	return sodium_crypto_generichash('pqt-crm-secrets|' . wp_salt('auth') . wp_salt('secure_auth'), '', SODIUM_CRYPTO_SECRETBOX_KEYBYTES);
+	return pqt_crm_secret_keys()[0];
 }
 
 function pqt_crm_secret_set($name, $value) {
@@ -152,8 +165,16 @@ function pqt_crm_secret($name) {
 	if (empty($all[$name]['v'])) return '';
 	$raw = base64_decode($all[$name]['v'], true);
 	if ($raw === false || strlen($raw) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) return '';
-	$plain = sodium_crypto_secretbox_open(substr($raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), substr($raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), pqt_crm_secret_key());
-	return $plain === false ? '' : $plain;
+	foreach (pqt_crm_secret_keys() as $key) {
+		$plain = sodium_crypto_secretbox_open(substr($raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), substr($raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), $key);
+		if ($plain !== false) return $plain;
+	}
+	return '';
+}
+
+/** Saved but cannot be decrypted (e.g. the key in wp-config.php changed): must be entered again. */
+function pqt_crm_secret_unreadable($name) {
+	return pqt_crm_secret_saved_at($name) > 0 && pqt_crm_secret($name) === '';
 }
 
 function pqt_crm_secret_saved_at($name) {
@@ -169,6 +190,7 @@ function pqt_crm_connection_status($group) {
 	$fields = array_keys(pqt_crm_secret_fields()[$group][1] ?? []);
 	$have = array_filter($fields, fn($f) => pqt_crm_secret_saved_at($f) > 0);
 	if (!$have) return ['Waiting for credentials', 'off'];
+	foreach ($have as $f) if (pqt_crm_secret_unreadable($f)) return ['A saved key cannot be read: enter it again', 'off'];
 	if (count($have) < count($fields)) return ['Partly set up', 'warn'];
 	$ok = get_option('pqt_crm_verified_' . $group);
 	return $ok ? ['Connected', 'on'] : ['Saved, not yet verified', 'warn'];
@@ -189,6 +211,13 @@ function pqt_crm_handle_settings_action() {
 	$line = fn($k, $max = 190) => mb_substr(sanitize_text_field((string) ($p[$k] ?? '')), 0, $max);
 	$int = fn($k, $min, $max) => max($min, min($max, (int) ($p[$k] ?? $min)));
 	$time = fn($k, $def) => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) ($p[$k] ?? '')) ? $p[$k] : $def;
+
+	// Retry a background job that stopped retrying (Security tab).
+	if (isset($p['retry_job'])) {
+		$ok = pqt_crm_retry_job((int) $p['retry_job']);
+		if ($ok) pqt_crm_log('job_retry', 'Background job #' . (int) $p['retry_job'] . ' queued again');
+		return $ok ? ['success', 'The job will run again within a minute.'] : ['error', 'That job is not waiting for a retry.'];
+	}
 
 	// The emergency stop has its own button and works from any tab.
 	if (isset($p['emergency'])) {

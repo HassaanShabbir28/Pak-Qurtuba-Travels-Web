@@ -1,0 +1,306 @@
+<?php
+/**
+ * Background work: a job queue in the database, run by a worker that the server's cron starts every
+ * minute (bin/worker.php). Nothing here depends on website visitors or on anyone being signed in.
+ *
+ *   pqt_crm_jobs             queued work: type, payload, unique dedupe key, attempts, lease, last error
+ *   pqt_crm_webhook_events   raw incoming webhook events, stored once per provider event id
+ *   pqt_crm_integration_log  every call to or from an outside service: channel, result, error (no secrets)
+ *
+ * Reliability rules:
+ *   - A job is claimed with a lease (locked_until). If the worker dies, the lease expires and another
+ *     run picks the job up again.
+ *   - Failures retry with growing delays (1 min, 5 min, 30 min, 2 h, 12 h), then the job is marked
+ *     "dead" and shown in Settings › Security with a Retry button.
+ *   - A dedupe key makes the same piece of work (e.g. "reply to WhatsApp message X") impossible to queue twice.
+ *
+ * @package PqtCrm
+ */
+
+defined('ABSPATH') || exit;
+
+function pqt_crm_install_queue_tables() {
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$c = $wpdb->get_charset_collate();
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_jobs') . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		type varchar(40) NOT NULL,
+		payload longtext NULL,
+		dedupe_key varchar(190) NULL,
+		priority tinyint(3) unsigned NOT NULL DEFAULT 5,
+		status varchar(12) NOT NULL DEFAULT 'queued',
+		attempts smallint(5) unsigned NOT NULL DEFAULT 0,
+		max_attempts smallint(5) unsigned NOT NULL DEFAULT 6,
+		run_after datetime NOT NULL,
+		locked_until datetime NULL,
+		lock_token char(32) NULL,
+		last_error varchar(500) NOT NULL DEFAULT '',
+		created_at datetime NOT NULL,
+		finished_at datetime NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY dedupe_key (dedupe_key),
+		KEY due (status,run_after,priority),
+		KEY lock_token (lock_token)
+	) $c;");
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_webhook_events') . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		provider varchar(20) NOT NULL,
+		event_id varchar(190) NOT NULL,
+		payload longtext NULL,
+		status varchar(20) NOT NULL DEFAULT 'received',
+		note varchar(255) NOT NULL DEFAULT '',
+		received_at datetime NOT NULL,
+		processed_at datetime NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY provider_event (provider,event_id),
+		KEY received_at (received_at)
+	) $c;");
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_integration_log') . " (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		channel varchar(20) NOT NULL,
+		action varchar(40) NOT NULL,
+		ok tinyint(1) NOT NULL DEFAULT 1,
+		http_code smallint(5) unsigned NOT NULL DEFAULT 0,
+		error varchar(500) NOT NULL DEFAULT '',
+		ref varchar(190) NOT NULL DEFAULT '',
+		created_at datetime NOT NULL,
+		PRIMARY KEY  (id),
+		KEY channel_ok (channel,ok,created_at),
+		KEY created_at (created_at)
+	) $c;");
+}
+
+/* ---------- migrations: numbered, each runs once, recorded in pqt_crm_db_version ---------- */
+
+/**
+ * Data migrations that dbDelta cannot express (renames, backfills). Add new steps at the end with
+ * the next number; never edit or reorder old ones.
+ */
+function pqt_crm_migrations() {
+	return [
+		1 => function () { // v0.6: give every existing lead a contact record
+			global $wpdb;
+			$rows = $wpdb->get_results('SELECT * FROM ' . pqt_crm_table('crm_leads') . ' WHERE contact_id = 0 ORDER BY id');
+			foreach ($rows as $l) {
+				$cid = pqt_crm_contact_for($l->name, $l->phone, $l->email, $l->city, $l->country);
+				if ($cid) $wpdb->update(pqt_crm_table('crm_leads'), ['contact_id' => $cid], ['id' => $l->id]);
+			}
+		},
+		2 => function () { // v0.6: remember the last message on each conversation (faster inbox)
+			global $wpdb;
+			$m = pqt_crm_table('crm_messages');
+			foreach ($wpdb->get_col('SELECT id FROM ' . pqt_crm_table('crm_conversations')) as $cid) {
+				$last = $wpdb->get_row($wpdb->prepare("SELECT body, sender_kind FROM $m WHERE conversation_id = %d ORDER BY id DESC LIMIT 1", $cid));
+				if ($last) $wpdb->update(pqt_crm_table('crm_conversations'), ['last_body' => mb_substr((string) $last->body, 0, 300), 'last_sender' => $last->sender_kind], ['id' => $cid]);
+			}
+		},
+	];
+}
+
+function pqt_crm_run_migrations() {
+	$done = (int) get_option('pqt_crm_db_version', 0);
+	foreach (pqt_crm_migrations() as $n => $fn) {
+		if ($n <= $done) continue;
+		$fn();
+		update_option('pqt_crm_db_version', $n, false);
+		$done = $n;
+	}
+}
+
+/* ---------- queue ---------- */
+
+/**
+ * Queue a job. Returns the job id, or the existing id when the dedupe key was already used.
+ *
+ * @param string      $type      handled by the filter "pqt_crm_job_{$type}"
+ * @param array       $payload   JSON-safe data; never put secrets here
+ * @param string|null $dedupe    unique key for this piece of work
+ * @param int         $delay     seconds before it may run
+ */
+function pqt_crm_queue($type, array $payload = [], $dedupe = null, $delay = 0, $priority = 5) {
+	global $wpdb;
+	$t = pqt_crm_table('crm_jobs');
+	$now = time();
+	$wpdb->query($wpdb->prepare(
+		"INSERT IGNORE INTO $t (type, payload, dedupe_key, priority, status, run_after, created_at) VALUES (%s, %s, " . ($dedupe === null ? 'NULL' : '%s') . ", %d, 'queued', %s, %s)",
+		array_values(array_filter([substr($type, 0, 40), wp_json_encode($payload), $dedupe === null ? null : substr($dedupe, 0, 190), (int) $priority, gmdate('Y-m-d H:i:s', $now + max(0, (int) $delay)), gmdate('Y-m-d H:i:s', $now)], fn($v) => $v !== null))
+	));
+	if ($wpdb->insert_id) return (int) $wpdb->insert_id;
+	return $dedupe !== null ? (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE dedupe_key = %s", $dedupe)) : 0;
+}
+
+/** Claim up to $n due jobs for this run. */
+function pqt_crm_claim_jobs($n, $lease = 120) {
+	global $wpdb;
+	$t = pqt_crm_table('crm_jobs');
+	$token = bin2hex(random_bytes(16));
+	$now = gmdate('Y-m-d H:i:s');
+	$wpdb->query($wpdb->prepare(
+		"UPDATE $t SET status = 'running', lock_token = %s, locked_until = %s, attempts = attempts + 1
+		 WHERE (status = 'queued' AND run_after <= %s) OR (status = 'running' AND locked_until < %s)
+		 ORDER BY priority, id LIMIT %d",
+		$token, gmdate('Y-m-d H:i:s', time() + $lease), $now, $now, (int) $n
+	));
+	return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE lock_token = %s ORDER BY priority, id", $token));
+}
+
+/** Delay before retry number $attempt. */
+function pqt_crm_backoff($attempt) {
+	return [60, 300, 1800, 7200, 43200][min(4, max(0, $attempt - 1))];
+}
+
+/**
+ * Run one claimed job. Handlers return true (done), or throw / return a string error (retry).
+ * A handler may return ['retry_in' => seconds] for rate limits (does not count as a failure).
+ */
+function pqt_crm_run_job($job) {
+	global $wpdb;
+	$t = pqt_crm_table('crm_jobs');
+	$payload = json_decode((string) $job->payload, true) ?: [];
+	try {
+		$res = apply_filters('pqt_crm_job_' . $job->type, null, $payload, $job);
+		if ($res === null) $res = 'No handler for job type "' . $job->type . '".';
+	} catch (\Throwable $e) {
+		$res = $e->getMessage();
+	}
+	if ($res === true) {
+		$wpdb->update($t, ['status' => 'done', 'finished_at' => pqt_crm_now(), 'lock_token' => null, 'locked_until' => null, 'last_error' => ''], ['id' => $job->id]);
+		return true;
+	}
+	if (is_array($res) && isset($res['retry_in'])) {
+		$wpdb->update($t, ['status' => 'queued', 'attempts' => max(0, (int) $job->attempts - 1), 'run_after' => gmdate('Y-m-d H:i:s', time() + (int) $res['retry_in']), 'lock_token' => null, 'locked_until' => null, 'last_error' => mb_substr((string) ($res['reason'] ?? 'Waiting (rate limit)'), 0, 500)], ['id' => $job->id]);
+		return false;
+	}
+	$err = mb_substr(is_string($res) ? $res : 'Job failed.', 0, 500);
+	$dead = (int) $job->attempts >= (int) $job->max_attempts;
+	$wpdb->update($t, [
+		'status'       => $dead ? 'dead' : 'queued',
+		'run_after'    => gmdate('Y-m-d H:i:s', time() + pqt_crm_backoff((int) $job->attempts)),
+		'lock_token'   => null,
+		'locked_until' => null,
+		'last_error'   => $err,
+		'finished_at'  => $dead ? pqt_crm_now() : null,
+	], ['id' => $job->id]);
+	pqt_crm_ilog('worker', 'job_' . $job->type, false, 0, $err, 'job#' . $job->id);
+	if ($dead) do_action('pqt_crm_job_dead', $job);
+	return false;
+}
+
+/**
+ * One worker run: called by bin/worker.php (system cron) and `wp pqt-crm worker`.
+ * Only one run at a time (database lock). Stops before $seconds so runs never overlap.
+ */
+function pqt_crm_worker_run($seconds = 50, $batch = 10) {
+	global $wpdb;
+	if (!$wpdb->get_var("SELECT GET_LOCK('pqt_crm_worker', 0)")) return ['skipped' => 'another run is active'];
+	$start = microtime(true);
+	$done = 0;
+	$failed = 0;
+	try {
+		pqt_crm_schedule_periodic();
+		while (microtime(true) - $start < $seconds) {
+			$jobs = pqt_crm_claim_jobs($batch);
+			if (!$jobs) break;
+			foreach ($jobs as $j) {
+				pqt_crm_run_job($j) ? $done++ : $failed++;
+				if (microtime(true) - $start >= $seconds) break;
+			}
+		}
+	} finally {
+		update_option('pqt_crm_worker_last', ['at' => time(), 'done' => $done, 'failed' => $failed, 'secs' => round(microtime(true) - $start, 2)], false);
+		$wpdb->query("SELECT RELEASE_LOCK('pqt_crm_worker')");
+	}
+	return ['done' => $done, 'failed' => $failed];
+}
+
+/** Periodic jobs, queued at most once per period thanks to their dedupe keys. */
+function pqt_crm_schedule_periodic() {
+	pqt_crm_queue('purge', [], 'purge-' . gmdate('Y-m-d'), 0, 9);
+	pqt_crm_queue('health', [], 'health-' . gmdate('Y-m-d-H'), 0, 9);
+}
+
+/** Run a specific job right after the current response has been sent (near real-time webhooks). */
+function pqt_crm_run_after_response($job_id) {
+	static $ids = [];
+	$ids[] = (int) $job_id;
+	if (count($ids) > 1) return;
+	add_action('shutdown', function () use (&$ids) {
+		if (function_exists('litespeed_finish_request')) litespeed_finish_request();
+		elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+		global $wpdb;
+		$t = pqt_crm_table('crm_jobs');
+		foreach ($ids as $id) {
+			$token = bin2hex(random_bytes(16));
+			$wpdb->query($wpdb->prepare("UPDATE $t SET status = 'running', lock_token = %s, locked_until = %s, attempts = attempts + 1 WHERE id = %d AND status = 'queued' AND run_after <= %s", $token, gmdate('Y-m-d H:i:s', time() + 120), $id, gmdate('Y-m-d H:i:s')));
+			$job = $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE lock_token = %s", $token));
+			if ($job) pqt_crm_run_job($job); // if this request is cut off, the lease expires and the cron worker retries
+		}
+	}, 9999);
+}
+
+/* ---------- built-in jobs ---------- */
+
+/** Daily clean-up, following Settings › Security. */
+add_filter('pqt_crm_job_purge', function () {
+	global $wpdb;
+	$days = max(30, (int) (pqt_crm_settings('security')['log_retention_days'] ?? 365));
+	$cut = fn($d) => gmdate('Y-m-d H:i:s', time() - $d * DAY_IN_SECONDS);
+	$wpdb->query($wpdb->prepare('DELETE FROM ' . pqt_crm_table('activity') . ' WHERE created_at < %s', $cut($days)));
+	$wpdb->query($wpdb->prepare('DELETE FROM ' . pqt_crm_table('crm_integration_log') . ' WHERE created_at < %s', $cut(90)));
+	$wpdb->query($wpdb->prepare('UPDATE ' . pqt_crm_table('crm_webhook_events') . " SET payload = NULL WHERE received_at < %s AND payload IS NOT NULL", $cut(30))); // raw payloads hold personal data
+	$wpdb->query($wpdb->prepare('DELETE FROM ' . pqt_crm_table('crm_webhook_events') . ' WHERE received_at < %s', $cut(180)));
+	$wpdb->query($wpdb->prepare('DELETE FROM ' . pqt_crm_table('crm_jobs') . " WHERE status = 'done' AND finished_at < %s", $cut(14)));
+	$wpdb->query($wpdb->prepare('DELETE FROM ' . pqt_crm_table('crm_sessions') . ' WHERE expires_at < %s OR revoked_at < %s', $cut(30), $cut(30)));
+	$wpdb->query($wpdb->prepare('DELETE FROM ' . pqt_crm_table('crm_tokens') . ' WHERE expires_at < %s', $cut(30)));
+	return true;
+}, 10, 3);
+
+/** Hourly health check: records problems so Settings › Security can show them. */
+add_filter('pqt_crm_job_health', function () {
+	global $wpdb;
+	$dead = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . pqt_crm_table('crm_jobs') . " WHERE status = 'dead'");
+	$fails = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . pqt_crm_table('crm_integration_log') . ' WHERE ok = 0 AND created_at > %s', gmdate('Y-m-d H:i:s', time() - HOUR_IN_SECONDS)));
+	update_option('pqt_crm_health', ['at' => time(), 'dead' => $dead, 'fails_1h' => $fails], false);
+	if ($fails >= 10 || $dead >= 5) {
+		$key = 'pqt_crm_health_mail_' . gmdate('Y-m-d');
+		if (!get_transient($key) && ($o = pqt_crm_owner())) {
+			set_transient($key, 1, DAY_IN_SECONDS);
+			pqt_crm_mail($o->email, 'CRM automation needs attention', "Hello,\n\nIn the last hour the CRM recorded $fails failed calls to outside services, and $dead background jobs have stopped retrying.\n\nOpen CRM › Automation settings › Security & health to see what failed.\n\nPak Qurtuba CRM");
+		}
+	}
+	return true;
+}, 10, 3);
+
+/* ---------- integration log ---------- */
+
+/** Record a call to or from an outside service. Never pass tokens, keys or message bodies here. */
+function pqt_crm_ilog($channel, $action, $ok, $http = 0, $error = '', $ref = '') {
+	global $wpdb;
+	$wpdb->insert(pqt_crm_table('crm_integration_log'), [
+		'channel'    => substr($channel, 0, 20),
+		'action'     => substr($action, 0, 40),
+		'ok'         => $ok ? 1 : 0,
+		'http_code'  => (int) $http,
+		'error'      => mb_substr(preg_replace('/(access_token|token|key|secret)=[^&\s]+/i', '$1=***', (string) $error), 0, 500),
+		'ref'        => mb_substr((string) $ref, 0, 190),
+		'created_at' => pqt_crm_now(),
+	]);
+}
+
+/** Queue numbers for the Security tab. */
+function pqt_crm_queue_stats() {
+	global $wpdb;
+	$out = ['queued' => 0, 'running' => 0, 'dead' => 0, 'done' => 0];
+	foreach ($wpdb->get_results('SELECT status, COUNT(*) n FROM ' . pqt_crm_table('crm_jobs') . ' GROUP BY status') as $r) $out[$r->status] = (int) $r->n;
+	return $out;
+}
+
+/** Retry a dead job (Supervisor/Admin from Settings › Security). */
+function pqt_crm_retry_job($id) {
+	global $wpdb;
+	return (bool) $wpdb->update(pqt_crm_table('crm_jobs'), ['status' => 'queued', 'attempts' => 0, 'run_after' => pqt_crm_now(), 'last_error' => '', 'finished_at' => null], ['id' => (int) $id, 'status' => 'dead']);
+}

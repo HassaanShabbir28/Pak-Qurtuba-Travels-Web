@@ -101,11 +101,18 @@ function pqt_crm_install_tables() {
 
 /* ---------- reading accounts ---------- */
 
-function pqt_crm_account($id) {
+/** One account by id. Cached for the request (lists and timelines look up the same people often). */
+function pqt_crm_account($id, $fresh = false) {
 	global $wpdb;
+	static $cache = [];
 	$id = (int) $id;
 	if ($id <= 0) return null;
-	return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_accounts') . ' WHERE id = %d', $id)) ?: null;
+	if ($fresh === 'flush') { $cache = []; return null; }
+	// Only web requests cache: the worker and server commands run longer and must see changes at once.
+	if (!$fresh && PHP_SAPI !== 'cli' && array_key_exists($id, $cache)) return $cache[$id] ? clone $cache[$id] : null;
+	$row = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_accounts') . ' WHERE id = %d', $id)) ?: null;
+	$cache[$id] = $row;
+	return $row ? clone $row : null;
 }
 
 function pqt_crm_normal_username($u) {
@@ -160,6 +167,7 @@ function pqt_crm_has_password($a) {
 function pqt_crm_update_account($id, array $fields) {
 	global $wpdb;
 	$ok = false !== $wpdb->update(pqt_crm_table('crm_accounts'), $fields, ['id' => (int) $id]);
+	pqt_crm_account(1, 'flush');
 	// Keep the signed-in account in step, so the page drawn after a save shows the new values.
 	$me = $ok && function_exists('pqt_crm_me') ? pqt_crm_me() : null;
 	if ($me && (int) $me->id === (int) $id) foreach ($fields as $k => $v) $me->$k = $v;

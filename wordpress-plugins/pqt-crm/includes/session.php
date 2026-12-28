@@ -192,10 +192,12 @@ function pqt_crm_handle_login() {
 	pqt_crm_limit_clear('login', $uid);
 	if (pqt_crm_needs_rehash($a->pass_hash)) pqt_crm_update_account($a->id, ['pass_hash' => pqt_crm_hash_password($password)]);
 
+	$to = (string) wp_unslash($_POST['redirect_to'] ?? '');
+	if (pqt_crm_mfa_on($a)) pqt_crm_mfa_begin($a, !empty($_POST['rememberme']), $to); // exits
+
 	pqt_crm_session_start($a, !empty($_POST['rememberme']));
 	pqt_crm_log('login', '', 0, (int) $a->id, $a->display_name);
 
-	$to = (string) wp_unslash($_POST['redirect_to'] ?? '');
 	wp_safe_redirect(pqt_crm_safe_return($to));
 	exit;
 }

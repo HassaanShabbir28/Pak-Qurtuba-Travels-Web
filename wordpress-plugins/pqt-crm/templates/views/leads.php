@@ -19,7 +19,10 @@ $f = [
 	'from'    => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g['from'] ?? '') ? $g['from'] : '',
 	'to'      => preg_match('/^\d{4}-\d{2}-\d{2}$/', $g['to'] ?? '') ? $g['to'] : '',
 ];
-$leads   = pqt_crm_lead_list($f);
+$pg      = max(1, absint($g['pg'] ?? 1));
+$total   = 0;
+$leads   = pqt_crm_lead_list($f, 50, $pg, $total);
+$pages   = max(1, (int) ceil($total / 50));
 $c       = pqt_crm_lead_counts();
 $mine    = pqt_crm_lead_counts($me->id);
 $people  = pqt_crm_lead_assignees();
@@ -103,6 +106,13 @@ $base = pqt_crm_url('leads');
       </tbody>
     </table>
   </div>
+  <?php if ($pages > 1) : ?>
+  <nav class="pager" aria-label="Pages">
+    <span class="muted small"><?php echo (int) (($pg - 1) * 50 + 1); ?>–<?php echo (int) min($total, $pg * 50); ?> of <?php echo (int) $total; ?></span>
+    <?php if ($pg > 1) : ?><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('pg', $pg - 1)); ?>" rel="prev">Previous</a><?php endif; ?>
+    <?php if ($pg < $pages) : ?><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('pg', $pg + 1)); ?>" rel="next">Next</a><?php endif; ?>
+  </nav>
+  <?php endif; ?>
   <?php if (!$all) : ?><p class="hint">You can open leads that are yours<?php echo pqt_crm_can('pqt_auto_leads') ? ' and unassigned ones' : ''; ?>. Other people's leads are shown so you know who is handling whom; their contact details are hidden.</p><?php endif; ?>
   <?php else : ?>
     <div class="state">

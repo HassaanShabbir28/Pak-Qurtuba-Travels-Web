@@ -57,6 +57,41 @@ $pwfield = function ($name, $label, $auto, $gen = false) {
       <li>Forgot it? Sign out and press <strong>Forgot password?</strong> to get an emailed link.</li>
     </ul>
 
+    <h3 class="card__title" id="two-step"><svg class="i"><use href="#i-lock"/></svg> Two-step sign-in</h3>
+    <?php $mfa_codes = get_transient('pqt_crm_mfa_show_' . $me->id); if ($mfa_codes) delete_transient('pqt_crm_mfa_show_' . $me->id); ?>
+    <?php if (pqt_crm_mfa_on($me)) : ?>
+      <p class="notice notice--success">On. After your password, the CRM asks for the 6-digit code from your authenticator app.</p>
+      <?php if ($mfa_codes) : ?>
+        <p><strong>Backup codes</strong> (each works once, if you lose your phone). Write them down or save them somewhere safe now. They will not be shown again.</p>
+        <pre class="codes"><?php echo esc_html(implode("\n", $mfa_codes)); ?></pre>
+      <?php endif; ?>
+      <form method="post" novalidate data-validate data-confirm="Turn off two-step sign-in?">
+        <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="mfa_off">
+        <?php $pwfield('current', 'Current password', 'current-password'); ?>
+        <label class="field"><span class="field__label">Code from the app</span><input class="input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="12"><span class="field__error">Please type the code.</span></label>
+        <div class="form-actions"><button class="btn btn--ghost" type="submit">Turn off</button></div>
+      </form>
+    <?php elseif ($me->mfa_secret) : $mfa_key = pqt_crm_decrypt($me->mfa_secret); ?>
+      <ol class="tips">
+        <li>Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or Authy).</li>
+        <li>In the app choose <strong>Enter a setup key</strong>. Account: <strong>Pak Qurtuba CRM</strong>, key: <code class="mfa-key"><?php echo esc_html(trim(chunk_split($mfa_key, 4, ' '))); ?></code>, type: time based. On a phone you can also <a href="<?php echo esc_url(pqt_crm_mfa_uri($me, $mfa_key), ['otpauth']); ?>">open it in the app</a>.</li>
+        <li>Type the 6-digit code the app shows.</li>
+      </ol>
+      <form method="post" novalidate data-validate>
+        <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="mfa_enable">
+        <label class="field"><span class="field__label">Code from the app</span><input class="input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="7"><span class="field__error">Please type the code.</span></label>
+        <div class="form-actions"><button class="btn btn--primary" type="submit">Turn on</button></div>
+      </form>
+      <form method="post"><?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="mfa_cancel"><button class="btn btn--ghost" type="submit">Cancel setup</button></form>
+    <?php else : ?>
+      <p>Off. With two-step sign-in, someone who learns your password still cannot sign in without your phone.<?php if (pqt_crm_can('pqt_manage_team')) echo ' <strong>Strongly recommended for your role.</strong>'; ?></p>
+      <form method="post" novalidate data-validate>
+        <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="mfa_start">
+        <?php $pwfield('current', 'Current password', 'current-password'); ?>
+        <div class="form-actions"><button class="btn btn--primary" type="submit">Set up two-step sign-in</button></div>
+      </form>
+    <?php endif; ?>
+
     <h3 class="card__title"><svg class="i"><use href="#i-user"/></svg> Change email</h3>
     <?php if ($pending) : ?><p class="notice notice--success">Waiting for confirmation of <strong><?php echo esc_html($pending->data['email'] ?? ''); ?></strong>. Open the link we emailed there.</p><?php endif; ?>
     <form method="post" novalidate data-validate>
