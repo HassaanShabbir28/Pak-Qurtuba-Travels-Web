@@ -188,7 +188,7 @@ $log('calculator settings saved');
 if (!empty($img['all']) && !get_field('popup_images', 'option')) {
 	update_field('field_pqpop_popup_images', [$img['all']], 'option');
 	update_field('field_pqpop_popup_enabled', 1, 'option');
-	update_field('field_pqpop_popup_delay', 5, 'option');
+	update_field('field_pqpop_popup_delay', 3, 'option');
 	update_field('field_pqpop_popup_frequency', 'session', 'option');
 	update_field('field_pqpop_popup_title', 'Ramadan Umrah Packages 2027', 'option');
 	update_field('field_pqpop_popup_end', '2027-03-14 23:59:00', 'option');

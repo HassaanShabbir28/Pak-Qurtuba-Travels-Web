@@ -436,3 +436,4 @@ Last updated: 23 December 2026
 - Update (28 Dec): phone number moved to the top bar; "Package Calculator" is now a button beside "Get a quote" (removed from the menu links); Umrah is a dropdown with All Umrah packages, the 4 Ramadan packages and the calculator (header + mobile); estimate box sticks while scrolling; popup shows on every homepage load (Theme Options > popup frequency), image never cropped. Script: tools/seed-menu-umrah.php.
 - 2026-12-28: Calculator print/PDF fix: no blank pages (only the estimate prints), logo waits to load. Staging.
 - 2026-12-28: Calculator, Ramadan 2027 packages, popup, header changes deployed to LIVE (backups: ~/backups/live-theme-20261228.tgz, live-db-20261228.sql). Platinum Sharing 340,000 confirmed by owner.
+- 2026-12-28: WhatsApp icon fixed site-wide (icon--fill) and popup delay 5s -> 3s, staging + live.

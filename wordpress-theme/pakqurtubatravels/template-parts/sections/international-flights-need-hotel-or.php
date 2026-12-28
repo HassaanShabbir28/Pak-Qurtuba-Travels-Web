@@ -21,7 +21,7 @@ if (!pq_section_on($prefix)) return;
       </div>
       <div class="cta-band__actions">
         <a class="btn btn--gold"<?php pq_link_attrs(pq_f($p, 'button')); ?>><?php pq_link_title(pq_f($p, 'button')); ?></a>
-        <a class="btn btn--whatsapp"<?php pq_link_attrs(pq_f($p, 'button_2')); ?>><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> <?php pq_link_title(pq_f($p, 'button_2')); ?></a>
+        <a class="btn btn--whatsapp"<?php pq_link_attrs(pq_f($p, 'button_2')); ?>><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg> <?php pq_link_title(pq_f($p, 'button_2')); ?></a>
       </div>
     </div>
   </div>

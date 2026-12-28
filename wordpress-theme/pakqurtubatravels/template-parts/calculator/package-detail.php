@@ -22,7 +22,7 @@ $place = fn($h) => array_filter([$h['distance'] ? $h['distance'] . ' from the Ha
       <p class="lead"><?php echo esc_html($p['summary']); ?></p>
       <div class="page-hero__actions">
         <a class="btn btn--gold btn--lg" href="<?php echo esc_url(pq_calc_url($p['code'])); ?>"><?php echo esc_html(pq_calc('calc_pkg_button', 'Calculate estimate')); ?> <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-        <a class="btn btn--whatsapp btn--lg" href="<?php echo esc_url($c['whatsapp_href']); ?>" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ask on WhatsApp</a>
+        <a class="btn btn--whatsapp btn--lg" href="<?php echo esc_url($c['whatsapp_href']); ?>" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ask on WhatsApp</a>
       </div>
       <ul class="page-hero__facts" role="list">
         <?php if ($p['from'] !== null) : ?><li><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>From <?php echo esc_html(pq_calc_money($p['from'])); ?> per person</li><?php endif; ?>

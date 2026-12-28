@@ -58,7 +58,7 @@ while (have_posts()) :
         <p><?php pq_h(get_field('guide_side_text')); ?></p>
         <div class="contact-lines">
           <a href="<?php echo esc_url($c['phone_href']); ?>"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><?php pq_t($c['phone_display']); ?></a>
-          <a href="<?php echo esc_url($c['whatsapp_href']); ?>" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg><?php pq_t($c['whatsapp_display']); ?></a>
+          <a href="<?php echo esc_url($c['whatsapp_href']); ?>" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg><?php pq_t($c['whatsapp_display']); ?></a>
           <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><?php pq_t($c['hours']); ?></span>
         </div>
         <?php if ($side_btn) : ?><a class="btn btn--gold btn--block"<?php pq_link_attrs($side_btn); ?>><?php pq_link_title($side_btn); ?></a><?php endif; ?>

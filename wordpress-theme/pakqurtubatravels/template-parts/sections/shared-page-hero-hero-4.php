@@ -23,7 +23,7 @@ if (!pq_section_on($prefix)) return;
       <p class="lead"><?php pq_h(pq_f($p, 'intro')); ?></p>
       <div class="page-hero__actions">
         <a class="btn btn--gold btn--lg"<?php pq_link_attrs(pq_f($p, 'button')); ?>><?php pq_link_title(pq_f($p, 'button')); ?> <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-        <a class="btn btn--whatsapp btn--lg"<?php pq_link_attrs(pq_f($p, 'button_2')); ?>><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> <?php pq_link_title(pq_f($p, 'button_2')); ?></a>
+        <a class="btn btn--whatsapp btn--lg"<?php pq_link_attrs(pq_f($p, 'button_2')); ?>><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg> <?php pq_link_title(pq_f($p, 'button_2')); ?></a>
       </div>
       <ul class="page-hero__facts" role="list"><?php foreach (pq_rows(pq_f($p, 'items')) as $i => $row) : ?><li><svg class="icon" aria-hidden="true"><use href="#i-<?php echo esc_attr($row['icon']); ?>"/></svg><?php pq_h($row['item']); ?></li><?php endforeach; ?></ul>
     </div>

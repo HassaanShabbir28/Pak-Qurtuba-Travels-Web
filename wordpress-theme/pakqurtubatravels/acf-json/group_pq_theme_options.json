@@ -1144,7 +1144,7 @@
                 "class": "",
                 "id": ""
             },
-            "default_value": 5,
+            "default_value": 3,
             "min": 0,
             "max": 60,
             "step": 1

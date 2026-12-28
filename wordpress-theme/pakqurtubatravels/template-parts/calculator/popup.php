@@ -6,7 +6,7 @@ defined('ABSPATH') || exit;
 $imgs = array_map('intval', (array) get_field('popup_images', 'option'));
 $b1 = get_field('popup_button', 'option') ?: ['url' => '/umrah-packages/#ramadan-2027', 'title' => 'View Ramadan Packages', 'target' => ''];
 $b2 = get_field('popup_button_2', 'option') ?: ['url' => pq_calc_url(), 'title' => 'Calculate Package Estimate', 'target' => ''];
-$cfg = ['delay' => (int) pq_opt('popup_delay', 5), 'freq' => (string) pq_opt('popup_frequency', 'session'), 'key' => 'pq_popup_' . substr(md5(implode(',', $imgs) . get_field('popup_start', 'option')), 0, 8)];
+$cfg = ['delay' => (int) pq_opt('popup_delay', 3), 'freq' => (string) pq_opt('popup_frequency', 'session'), 'key' => 'pq_popup_' . substr(md5(implode(',', $imgs) . get_field('popup_start', 'option')), 0, 8)];
 ?>
 <dialog class="pqc-popup" id="pqc-popup" aria-labelledby="pqc-popup-title" data-config="<?php echo esc_attr(wp_json_encode($cfg)); ?>">
   <div class="pqc-popup__box">

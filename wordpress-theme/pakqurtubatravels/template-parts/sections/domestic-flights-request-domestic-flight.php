@@ -19,7 +19,7 @@ if (!pq_section_on($prefix)) return;
       <h2><?php pq_h(pq_f($p, 'title')); ?></h2>
       <ul class="contact-lines">
         <li><a<?php pq_link_attrs(pq_f($p, 'item')); ?>><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> <?php pq_link_title(pq_f($p, 'item')); ?></a></li>
-        <li><a<?php pq_link_attrs(pq_f($p, 'item_2')); ?>><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> <?php pq_link_title(pq_f($p, 'item_2')); ?></a></li>
+        <li><a<?php pq_link_attrs(pq_f($p, 'item_2')); ?>><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg> <?php pq_link_title(pq_f($p, 'item_2')); ?></a></li>
         <li><span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> <?php pq_h(pq_f($p, 'item_3')); ?></span></li>
       </ul>
       <p><?php pq_h(pq_f($p, 'text')); ?></p>
