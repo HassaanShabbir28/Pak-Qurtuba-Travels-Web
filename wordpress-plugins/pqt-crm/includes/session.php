@@ -129,7 +129,7 @@ function pqt_crm_csrf_ok($action, $value = null) {
 /** Forms shown before signing in (login, forgot, reset, accept): a short-lived signed form token. */
 function pqt_crm_form_token($action) {
 	$t = time();
-	return $t . '.' . hash_hmac('sha256', $action . '|' . $t . '|' . pqt_crm_ip(), wp_salt('nonce'));
+	return $t . '.' . hash_hmac('sha256', $action . '|' . $t, wp_salt('nonce'));
 }
 
 function pqt_crm_form_token_field($action) {
@@ -140,7 +140,7 @@ function pqt_crm_form_token_ok($action) {
 	$v = (string) wp_unslash($_POST['_ft'] ?? '');
 	$p = explode('.', $v, 2);
 	if (count($p) !== 2 || !ctype_digit($p[0]) || (int) $p[0] < time() - 2 * HOUR_IN_SECONDS) return false;
-	return hash_equals(hash_hmac('sha256', $action . '|' . $p[0] . '|' . pqt_crm_ip(), wp_salt('nonce')), $p[1]);
+	return hash_equals(hash_hmac('sha256', $action . '|' . $p[0], wp_salt('nonce')), $p[1]);
 }
 
 /* ---------- rate limits ---------- */

@@ -179,7 +179,13 @@ function pqt_crm_handle_password_request() {
 
 /** The emailed link page: choose a password (reset or first setup). Returns [type, message, done]. */
 function pqt_crm_handle_reset($tok) {
-	if (!pqt_crm_form_token_ok('reset')) return ['error', 'Your session expired. Please try again.', false];
+	$r = pqt_crm_reset_attempt($tok);
+	if ($r[0] === 'error') pqt_crm_log('password_set_failed', $r[1], (int) $tok->account_id, 0);
+	return $r;
+}
+
+function pqt_crm_reset_attempt($tok) {
+	if (!pqt_crm_form_token_ok('reset')) return ['error', 'This page was open too long. Please press Save password again.', false];
 	$pw  = (string) wp_unslash($_POST['password'] ?? '');
 	$pw2 = (string) wp_unslash($_POST['password2'] ?? '');
 	$a   = pqt_crm_account($tok->account_id);

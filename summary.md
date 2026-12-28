@@ -449,3 +449,5 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Staging migrated: Hassaan (mhshabbir19) is the only Supervisor, setup link emailed; demo WP users (Test Agent, Test CEO, old Hassaan WP user) deleted; 1 reversible password copy removed; old WP CRM roles/caps removed.
 - Backups: ~/backups/staging-crm-plugin-v03-20261228.tgz, ~/backups/staging-db-pre-crm04-20261228.sql. Rollback = restore both.
 - 2026-12-28: Staging email fixed (WP Mail SMTP user/from had become info@staging..., password copied from live server-side). CRM setup link re-sent to the Supervisor.
+
+- CRM staging fix: password-link form no longer tied to IP; failed password set attempts now logged.

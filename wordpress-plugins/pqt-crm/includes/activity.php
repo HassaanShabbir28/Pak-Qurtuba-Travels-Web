@@ -78,6 +78,7 @@ function pqt_crm_activity_text($row) {
 		'team_purge'       => '%s deleted an account permanently',
 		'password_request' => 'Password reset requested',
 		'password_reset'   => '%s set a new password from an emailed link',
+		'password_set_failed' => 'Choosing a password from an emailed link did not work',
 		'account_setup'    => '%s set their password and activated their account',
 		'member_preview'   => '%s opened a read-only dashboard preview',
 		'view_as_start'    => '%s viewed a team member dashboard',
