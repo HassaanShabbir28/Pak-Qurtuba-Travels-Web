@@ -278,3 +278,18 @@ body.crm-auth{margin:0}
 .input-wrap--inline{max-width:240px}
 .who-filter{display:flex;gap:.4rem;margin:0}.who-filter select{min-width:200px}
 .self-photo{margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+/* v0.4: read-only preview, ownership transfer */
+.preview-head{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;border-color:#f3cd7c;background:linear-gradient(0deg,#fff,#fff9ec)}
+.preview-head__info{flex:1;min-width:240px}
+.preview-head__info h2{font:600 1.45rem var(--serif);color:var(--navy-900);margin:.2rem 0 .5rem}
+.preview-head__info .muted{margin:.6rem 0 0}
+.preview-head__act{margin:0}
+.preview-tag{display:inline-flex;align-items:center;gap:.4rem;margin:0;padding:.25rem .7rem;border-radius:999px;background:var(--gold-100);color:#7a5103;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.preview-tag .i{width:16px;height:16px}
+.role-badge--pqt_super{background:var(--navy-700);color:#fff}
+.self-name{display:flex;gap:.6rem;align-items:flex-end;flex-wrap:wrap;margin:1.2rem 0 0}
+.self-name .field{flex:1;min-width:200px;margin:0}
+.transfer .form-grid{margin-top:1rem}
+.transfer-dl{margin:0 0 1rem}
+.decline-form{margin:.6rem 0 0}
+.card .card__title + .notice{margin-top:.5rem}

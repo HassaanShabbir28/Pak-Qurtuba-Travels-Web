@@ -55,6 +55,7 @@
       if (btn) { btn.disabled = true; btn.textContent = btn.getAttribute('data-loading-text'); }
     });
   });
+  $$('[data-autosubmit-plain]').forEach(function (el) { el.addEventListener('change', function () { el.form.submit(); }); });
   $$('[data-autosubmit]').forEach(function (el) {
     el.addEventListener('change', function () {
       if (window.confirm('Change this role now?')) el.form.submit(); else el.form.reset();
@@ -98,30 +99,30 @@
       } },
     { id: 'roles', words: ['roles', 'difference', 'supervisor', 'crm admin', 'admin', 'manager', 'team member', 'operator', 'ceo'], chip: 'Explain the roles',
       answer: function () {
-        return 'CRM Supervisor: full control of the CRM, every account and every dashboard.\n\nAdmin - PQT CRM (for example the CEO): full control of the CRM and the team, including adding other admins. An admin cannot open or change the Supervisor account.\n\nManager: sees all leads, assigns work and follows team performance.\n\nTeam Member: works on their own leads, calls and follow-ups.\n\nAuto Leads Operator: reviews automatically found enquiries and research posts.';
+        return 'CRM Supervisor: the one CRM owner. Full control, creates Admins, and is the only one who can transfer ownership.\n\nAdmin - PQT CRM (for example the CEO): runs the CRM and manages Managers, Team Members and Operators. Cannot change the Supervisor or other Admins.\n\nManager: sees all leads, assigns work, follows team performance and can preview Team Members\' dashboards.\n\nTeam Member: works on their own leads, calls and follow-ups.\n\nAuto Leads Operator: reviews automatically found enquiries and research posts.';
       } },
     { id: 'add', cap: 'pqt_manage_team', words: ['add', 'new member', 'new employee', 'create account', 'create user', 'hire', 'invite', 'username'], chip: 'Add a team member',
       answer: function () {
-        return 'Open ' + link('team', 'Team') + ' and scroll to "Add a team member". Enter their name, work email, a username and a password (press Generate for a strong one), pick a role and, if you like, a photo. Press Add team member.\n\nThe username and password are shown once in a box with a Copy button. Give them to the person privately.';
+        return 'Open ' + link('team', 'Team') + ' and scroll to "Add a team member". Enter their name, work email and a username, pick a role and, if you like, a photo. Leave the password empty and they get an emailed invitation to choose their own password (recommended). If you type a password instead, give it to them privately: it is never shown again.';
       } },
     { id: 'member', cap: 'pqt_manage_team', words: ['details', 'edit member', 'change role', 'promote', 'make manager', 'switch role', 'photo', 'picture'],
-      answer: function () { return 'In ' + link('team', 'Team') + ', press Open next to the person. There you can edit their name, email and photo, set a new password, change their role, and deactivate them. Every change is saved in the activity log.'; } },
+      answer: function () { return 'In ' + link('team', 'Team') + ', press Manage next to the person. There you can edit their name, email and photo, send a reset link or set a new password, change their role, and deactivate them. Every change is saved in the activity log.'; } },
     { id: 'setpw', cap: 'pqt_manage_team', words: ['see password', 'show password', 'view password', 'their password', 'reset their', 'password request'], chip: 'Reset a member password',
-      answer: function () { return 'Open the person from ' + link('team', 'Team') + '. Under Password press Show to see it, or set a new one. Passwords set before this feature show as "Not saved yet" until they are next changed. Password requests from the sign-in page appear at the top of the Team page.'; } },
+      answer: function () { return 'Nobody can see a saved password, not even the Supervisor. Open the person from ' + link('team', 'Team') + ' and press "Email them a reset link", or set a new password and give it to them privately. People who used Forgot password appear at the top of the Team page.'; } },
     { id: 'disable', cap: 'pqt_manage_team', words: ['remove', 'deactivate', 'disable', 'left the company', 'leaver', 'block', 'fire', 'delete', 'bin'], chip: 'Someone left the company',
-      answer: function () { return 'Open the person from ' + link('team', 'Team') + ' and press Deactivate. They are signed out everywhere and cannot sign in. To remove them, press Move to Bin. In the ' + link('bin', 'Bin') + ' you can Restore them or Delete permanently.'; } },
-    { id: 'viewas', cap: 'pqt_manage_team', words: ['view as', 'their dashboard', 'see dashboard', 'login as', 'open dashboard'], chip: 'See someone\'s dashboard',
-      answer: function () { return 'Open the person from ' + link('team', 'Team') + ' and press "View their dashboard". You see their dashboard read only, while staying signed in as yourself. Press Return to my dashboard to come back. This is logged.' + (ctx.role === 'pqt_super' ? '' : ' The Supervisor dashboard cannot be opened.'); } },
+      answer: function () { return 'Open the person from ' + link('team', 'Team') + ' (Manage) and press Deactivate. They are signed out everywhere and cannot sign in. To remove them, press Move to Bin. In the ' + link('bin', 'Bin') + ' you can Restore them or Delete permanently.'; } },
+    { id: 'viewas', cap: 'pqt_preview_members', words: ['view as', 'their dashboard', 'see dashboard', 'login as', 'open dashboard'], chip: 'See someone\'s dashboard',
+      answer: function () { return 'In ' + link('team', 'Team') + ' press Preview next to the person. It opens a read-only page about them; you stay signed in as yourself and every other page is still yours. Previews are logged.' + (ctx.role === 'pqt_super' ? '' : ' You can only preview people below your own role.'); } },
     { id: 'myaccount', words: ['my photo', 'profile picture', 'profile pic', 'my password', 'change my', 'dp'], chip: 'Change my photo or password',
-      answer: function () { return 'Open ' + link('account', 'My account') + '. You can upload a new photo, see your password and change it (you need your current password).'; } },
+      answer: function () { return 'Open ' + link('account', 'My account') + '. You can change your name, photo, email (we email a confirmation link) and password (you need your current password).' + (ctx.role === 'pqt_super' ? ' Transfer CRM ownership is at the bottom of that page.' : ''); } },
     { id: 'password', words: ['password', 'forgot', 'reset', 'change password', 'cannot sign in', 'locked', "can't login", 'login problem'], chip: 'Forgot password',
-      answer: function () { return 'On the sign-in page press "Forgot password?" and send a request. Your Supervisor or admin sets a new password and gives it to you.\n\nAfter 5 wrong attempts, sign-in pauses for 15 minutes for safety.'; } },
+      answer: function () { return 'On the sign-in page press "Forgot password?" and enter your username or email. We email you a link that works once for 1 hour. If it does not arrive, ask your admin to send a new link.\n\nAfter 5 wrong attempts, sign-in pauses for 15 minutes for safety.'; } },
     { id: 'activity', cap: 'pqt_view_reports', words: ['activity', 'log', 'history', 'who did', 'audit', 'track'], chip: 'Who did what?',
       answer: function () { return 'The ' + link('activity', 'Activity log') + ' shows every sign-in, failed sign-in and team change, with who did it, when, and from which IP address. Use the search box to find a person or an action.'; } },
     { id: 'safety', words: ['safe', 'security', 'secure', 'hack', 'share account', 'private'], chip: 'Is my account safe?',
-      answer: function () { return 'Your password is stored encrypted and nobody can read it. Every sign-in is logged. Please do not share your account, and sign out on shared computers. If you think someone used your account, tell your admin: they can sign you out of every device at once.'; } },
+      answer: function () { return 'Your password is stored as a one-way hash: nobody, not even the Supervisor, can read it. Every sign-in is logged. Please do not share your account, and sign out on shared computers. If you think someone used your account, tell your admin: they can sign you out of every device at once.'; } },
     { id: 'wpadmin', words: ['website dashboard', 'wp-admin', 'wordpress', 'edit website', 'website pages'],
-      answer: function () { return ctx.role === 'pqt_super' ? 'As CRM Supervisor you can use the website dashboard as before.' : 'For website changes, please ask the CRM Supervisor.'; } },
+      answer: function () { return 'The CRM and the website dashboard have separate sign-ins. A CRM account gives no access to the website dashboard, and a website login does not open the CRM.'; } },
     { id: 'leads', words: ['lead', 'leads', 'enquiry', 'inquiry', 'customer', 'booking', 'follow up', 'follow-up', 'assign', 'report', 'call'], chip: 'Where are the leads?',
       answer: function () { return 'Leads, assignments, follow-ups and reports are the next steps being built. Until then, website enquiries still arrive by email and are saved under Leads in the website dashboard, so nothing is missed.'; } },
     { id: 'mobile', words: ['phone', 'mobile', 'tablet', 'menu'],
@@ -177,7 +178,7 @@
   $('[data-ai-close]', panel).addEventListener('click', close);
   panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   form.addEventListener('submit', function (e) { e.preventDefault(); var q = input.value.trim(); if (!q) return; input.value = ''; reply(q); });
-  /* v0.2: generate password, copy credentials, photo preview */
+  /* generate password, photo preview */
   document.addEventListener('click', function (e) {
     var g = e.target.closest('[data-generate]');
     if (g) {

@@ -25,12 +25,14 @@ $signed_out = isset($_GET['signed_out']);
   <section class="auth__panel">
     <form class="auth__form" method="post" action="<?php echo esc_url(pqt_crm_url('login')); ?>" novalidate>
       <h1 class="auth__title">Team sign in</h1>
-      <p class="auth__lead">Use the email or username your admin gave you.</p>
+      <p class="auth__lead">Use your CRM email or username. Your website (WordPress) login does not work here.</p>
 
       <?php if ($error) : ?>
         <div class="notice notice--error" role="alert"><?php echo esc_html($error); ?></div>
       <?php elseif ($signed_out) : ?>
         <div class="notice notice--success" role="status">You have signed out.</div>
+      <?php elseif (isset($_GET['done'])) : ?>
+        <div class="notice notice--success" role="status">Saved. Please sign in with your new password.</div>
       <?php endif; ?>
 
       <label class="field">
@@ -48,9 +50,10 @@ $signed_out = isset($_GET['signed_out']);
         <label class="check"><input type="checkbox" name="rememberme" value="1"> Keep me signed in</label>
         <a href="<?php echo esc_url(pqt_crm_url('forgot')); ?>">Forgot password?</a>
       </div>
-      <?php wp_nonce_field('pqt_crm_login', 'pqt_login_nonce'); ?>
+      <?php echo pqt_crm_form_token_field('login'); // phpcs:ignore ?>
+      <input type="hidden" name="redirect_to" value="<?php echo esc_attr(pqt_crm_safe_return((string) wp_unslash($_REQUEST['redirect_to'] ?? ''))); ?>">
       <button class="btn btn--primary btn--block" type="submit" data-loading-text="Signing in…">Sign in</button>
-      <p class="auth__foot">Problems signing in? Ask your CRM admin. After 5 wrong attempts, sign-in pauses for 15 minutes.</p>
+      <p class="auth__foot">Problems signing in? Use Forgot password, or ask your CRM admin. After 5 wrong attempts, sign-in pauses for 15 minutes.</p>
       <a class="back-link" href="<?php echo esc_url(home_url('/')); ?>"><span class="back-link__icon"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span>Back to the website</a>
     </form>
   </section>

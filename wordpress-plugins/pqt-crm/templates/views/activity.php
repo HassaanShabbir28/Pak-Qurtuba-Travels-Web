@@ -1,14 +1,12 @@
 <?php
 /**
- * Activity log (admins and managers).
+ * Activity log (Supervisor, Admins and Managers). Every row is credited to the person who actually did it.
  */
 defined('ABSPATH') || exit;
 $who    = absint($_GET['member'] ?? 0);
-$people = pqt_crm_team_members();
-$me     = wp_get_current_user();
-if (!in_array($me->ID, wp_list_pluck($people, 'ID'), true)) array_unshift($people, $me);
+$people = pqt_crm_accounts(['active', 'disabled', 'deleted']);
 $rows   = pqt_crm_recent_activity(200, $who);
-$picked = $who ? get_userdata($who) : null;
+$picked = $who ? pqt_crm_account($who) : null;
 ?>
 <section class="card reveal">
   <div class="card__head">
@@ -16,9 +14,9 @@ $picked = $who ? get_userdata($who) : null;
     <div class="card__tools">
     <form method="get" action="<?php echo esc_url(pqt_crm_url('activity')); ?>" class="who-filter">
       <label class="sr" for="who">Team member</label>
-      <select class="input input--sm" id="who" name="member" data-autosubmit>
+      <select class="input input--sm" id="who" name="member" data-autosubmit-plain>
         <option value="0">Everyone</option>
-        <?php foreach ($people as $p) : ?><option value="<?php echo (int) $p->ID; ?>"<?php selected($who, $p->ID); ?>><?php echo esc_html($p->display_name . ' · ' . pqt_crm_role_label(pqt_crm_user_role($p))); ?></option><?php endforeach; ?>
+        <?php foreach ($people as $p) : ?><option value="<?php echo (int) $p->id; ?>"<?php selected($who, (int) $p->id); ?>><?php echo esc_html($p->display_name . ' · ' . pqt_crm_role_label($p->role)); ?></option><?php endforeach; ?>
       </select>
       <noscript><button class="btn btn--sm btn--ghost" type="submit">Show</button></noscript>
     </form>

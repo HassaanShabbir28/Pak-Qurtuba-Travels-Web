@@ -9,16 +9,15 @@
  */
 defined('ABSPATH') || exit;
 
-$user   = wp_get_current_user();      // who is signed in (top bar)
-$role   = pqt_crm_user_role($user);
-$viewed = pqt_crm_viewed_user();       // whose dashboard is shown, when viewing someone
-$subj   = $viewed ?: $user;
+$me    = pqt_crm_me();                // the person actually signed in: everything here is theirs
+$role  = $me->role;
 $pages = pqt_crm_pages();
 include __DIR__ . '/head.php';
 
 // What the assistant knows about: only the pages this person can open.
+$first = preg_split('/\s+/', trim($me->display_name))[0] ?? $me->display_name;
 $assistant = [
-	'name'  => $user->first_name ?: $user->display_name,
+	'name'  => $first,
 	'role'  => $role,
 	'roleLabel' => pqt_crm_role_label($role),
 	'page'  => $page,
@@ -26,11 +25,11 @@ $assistant = [
 	'caps'  => [],
 ];
 foreach ($pages as $slug => [$label, , $cap, , $desc, $in_menu]) {
-	if (pqt_crm_subject_can($cap) && $in_menu) $assistant['pages'][] = ['slug' => $slug, 'label' => $label, 'desc' => $desc, 'url' => pqt_crm_url($slug === 'overview' ? '' : $slug)];
+	if (pqt_crm_can($cap) && $in_menu) $assistant['pages'][] = ['slug' => $slug, 'label' => $label, 'desc' => $desc, 'url' => pqt_crm_url($slug === 'overview' ? '' : $slug)];
 }
-foreach (pqt_crm_caps() as $cap => $text) if (pqt_crm_subject_can($cap)) $assistant['caps'][] = $cap;
+foreach (pqt_crm_caps() as $cap => $text) if (pqt_crm_can($cap)) $assistant['caps'][] = $cap;
 ?>
-<body class="crm<?php echo $viewed ? ' is-viewing' : ''; ?>">
+<body class="crm">
 <?php include __DIR__ . '/icons.php'; ?>
 <a class="skip" href="#main">Skip to content</a>
 <div class="app">
@@ -44,8 +43,8 @@ foreach (pqt_crm_caps() as $cap => $text) if (pqt_crm_subject_can($cap)) $assist
     </div>
     <nav class="nav">
       <?php foreach ($pages as $slug => [$label, $icon, $cap, , , $in_menu]) :
-        if (!$in_menu || !pqt_crm_subject_can($cap)) continue;
-        $active = $slug === $page || ($page === 'member' && $slug === 'team'); ?>
+        if (!$in_menu || !pqt_crm_can($cap)) continue;
+        $active = $slug === $page || (in_array($page, ['member', 'member-dashboard'], true) && $slug === 'team'); ?>
         <a class="nav__link<?php echo $active ? ' is-active' : ''; ?>" href="<?php echo esc_url(pqt_crm_url($slug === 'overview' ? '' : $slug)); ?>"<?php echo $active ? ' aria-current="page"' : ''; ?>>
           <svg class="i"><use href="#i-<?php echo esc_attr($icon); ?>"/></svg><span><?php echo esc_html($label); ?></span>
         </a>
@@ -68,38 +67,19 @@ foreach (pqt_crm_caps() as $cap => $text) if (pqt_crm_subject_can($cap)) $assist
       <div class="top__user">
         <span class="role-badge role-badge--<?php echo esc_attr($role); ?>"><?php echo esc_html(pqt_crm_role_label($role)); ?></span>
         <details class="menu">
-          <summary class="menu__btn" aria-label="Account menu"><?php echo pqt_crm_avatar($user); // phpcs:ignore -- escaped inside ?></summary>
+          <summary class="menu__btn" aria-label="Account menu"><?php echo pqt_crm_avatar($me); // phpcs:ignore -- escaped inside ?></summary>
           <div class="menu__list">
-            <p class="menu__name"><?php echo esc_html($user->display_name); ?><small><?php echo esc_html($user->user_email); ?></small></p>
+            <p class="menu__name"><?php echo esc_html($me->display_name); ?><small><?php echo esc_html($me->email); ?></small></p>
             <a href="<?php echo esc_url(pqt_crm_url('account')); ?>">My account</a>
-            <a href="<?php echo esc_url(wp_nonce_url(pqt_crm_url('logout'), 'pqt_crm_logout')); ?>">Sign out</a>
+            <a href="<?php echo esc_url(pqt_crm_logout_url()); ?>">Sign out</a>
           </div>
         </details>
       </div>
     </header>
 
-    <?php if ($viewed) : ?>
-      <div class="viewas" role="status">
-        <?php echo pqt_crm_avatar($viewed); // phpcs:ignore ?>
-        <span>Viewing <strong><?php echo esc_html($viewed->display_name); ?></strong>'s dashboard (<?php echo esc_html(pqt_crm_role_label(pqt_crm_user_role($viewed))); ?>). Read only: you are still signed in as yourself.</span>
-        <a class="btn btn--sm btn--gold" href="<?php echo esc_url(pqt_crm_url('return')); ?>"><svg class="i"><use href="#i-arrow-left"/></svg> Return to my dashboard</a>
-      </div>
-    <?php endif; ?>
     <main class="content" id="main" tabindex="-1">
       <?php if ($notice) : ?>
         <div class="notice notice--<?php echo esc_attr($notice[0]); ?> reveal" role="<?php echo $notice[0] === 'error' ? 'alert' : 'status'; ?>"><?php echo esc_html($notice[1]); ?></div>
-        <?php if (!empty($notice[2]['password'])) : ?>
-          <div class="creds reveal">
-            <p class="creds__title"><svg class="i"><use href="#i-key"/></svg> Sign-in details · shown once</p>
-            <dl class="creds__list">
-              <dt>Sign-in page</dt><dd><code><?php echo esc_html($notice[2]['url']); ?></code></dd>
-              <dt>Username</dt><dd><code><?php echo esc_html($notice[2]['username']); ?></code></dd>
-              <dt>Password</dt><dd><code data-secret><?php echo esc_html($notice[2]['password']); ?></code></dd>
-            </dl>
-            <button class="btn btn--sm btn--ghost" type="button" data-copy-creds>Copy details</button>
-            <p class="hint">Share privately (in person or a direct message). After you leave this page the password cannot be shown again, only replaced.</p>
-          </div>
-        <?php endif; ?>
       <?php endif; ?>
       <?php include __DIR__ . '/views/' . basename($view) . '.php'; ?>
     </main>

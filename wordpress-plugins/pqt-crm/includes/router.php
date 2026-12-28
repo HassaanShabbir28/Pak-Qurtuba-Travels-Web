@@ -1,9 +1,8 @@
 <?php
 /**
  * Serves /crm/ pages with their own light layout (no theme, no page builder).
- * Every CRM response is private: no caching, no indexing.
- *
- * Pages: register more in pqt_crm_pages() as later steps add them.
+ * Every CRM response is private: no caching, no indexing. Authorization uses only the CRM session
+ * (never the WordPress login) and is checked on every request for the person actually signed in.
  *
  * @package PqtCrm
  */
@@ -18,28 +17,35 @@ add_action('init', 'pqt_crm_add_rewrites');
 add_filter('query_vars', fn($v) => array_merge($v, ['pqt_crm']));
 
 /**
- * CRM pages: slug => [menu label, icon, capability, view, short description for the assistant, in menu].
+ * Signed-in CRM pages: slug => [menu label, icon, capability, view, short description for the assistant, in menu].
  */
 function pqt_crm_pages() {
 	return apply_filters('pqt_crm_pages', [
-		'overview' => ['Overview', 'home', 'pqt_access', 'overview', 'Your start page: your role, what you can do, and recent activity.', true],
-		'team'     => ['Team', 'users', 'pqt_manage_team', 'team', 'Add team members with their username and password, change roles, deactivate, and handle password requests.', true],
-		'member'   => ['Team member', 'user', 'pqt_manage_team', 'member', 'One member: details, photo, new password, role, deactivate, Bin, and view their dashboard.', false],
-		'bin'      => ['Bin', 'trash', 'pqt_manage_team', 'bin', 'Deleted accounts. Restore them, or delete them for good.', true],
-		'activity' => ['Activity log', 'log', 'pqt_view_reports', 'activity', 'Every sign-in and change, with who did it and when. Filter by team member.', true],
-		'account'  => ['My account', 'user', 'pqt_access', 'account', 'Your details, photo, password and role.', true],
+		'overview'         => ['Overview', 'home', 'pqt_access', 'overview', 'Your start page: your role, what you can do, and recent activity.', true],
+		'team'             => ['Team', 'users', 'pqt_preview_members', 'team', 'Team members, their roles and status. Admins add and manage accounts here.', true],
+		'member'           => ['Team member', 'user', 'pqt_manage_team', 'member', 'One member: details, photo, new password or reset link, role, deactivate, Bin.', false],
+		'member-dashboard' => ['Dashboard preview', 'eye', 'pqt_preview_members', 'member-dashboard', 'A read-only preview of one team member\'s dashboard.', false],
+		'bin'              => ['Bin', 'trash', 'pqt_manage_team', 'bin', 'Deleted accounts. Restore them, or delete them for good.', true],
+		'activity'         => ['Activity log', 'log', 'pqt_view_reports', 'activity', 'Every sign-in and change, with who did it and when. Filter by team member.', true],
+		'account'          => ['My account', 'user', 'pqt_access', 'account', 'Your details, photo, email and password.', true],
 	]);
 }
 
 /** Private, uncached, not indexed. LiteSpeed and the CDN must never store these pages. */
 function pqt_crm_private_headers() {
 	nocache_headers();
+	header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private', true);
 	header('X-Robots-Tag: noindex, nofollow, noarchive', true);
 	header('X-LiteSpeed-Cache-Control: no-cache', true);
 	header('X-Frame-Options: DENY', true);
-	header('Referrer-Policy: same-origin', true);
+	header('X-Content-Type-Options: nosniff', true);
+	header('Referrer-Policy: no-referrer', true);
 	do_action('litespeed_control_set_nocache', 'pqt crm');
 	if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
+}
+
+function pqt_crm_is_post() {
+	return 'POST' === ($_SERVER['REQUEST_METHOD'] ?? 'GET');
 }
 
 add_action('template_redirect', function () {
@@ -47,31 +53,50 @@ add_action('template_redirect', function () {
 	if (!$page) return;
 	pqt_crm_private_headers();
 
+	/* ---------- pages that work without signing in ---------- */
 	if ($page === 'logout') pqt_crm_handle_logout();
-	if ($page === 'return') pqt_crm_end_view_as();
-
-	if ($page === 'forgot') {
-		$notice = ('POST' === $_SERVER['REQUEST_METHOD']) ? pqt_crm_handle_password_request() : null;
-		pqt_crm_view('forgot', ['notice' => $notice]);
-		exit;
-	}
 
 	if ($page === 'login') {
-		if (is_user_logged_in() && pqt_crm_user_role()) {
+		if (pqt_crm_me()) {
 			wp_safe_redirect(pqt_crm_url());
 			exit;
 		}
-		$error = ('POST' === $_SERVER['REQUEST_METHOD']) ? pqt_crm_handle_login() : '';
+		$error = pqt_crm_is_post() ? pqt_crm_handle_login() : '';
 		pqt_crm_view('login', ['error' => $error]);
 		exit;
 	}
-
-	if (!is_user_logged_in()) {
-		wp_safe_redirect(pqt_crm_url('login'));
+	if ($page === 'forgot') {
+		$notice = pqt_crm_is_post() ? pqt_crm_handle_password_request() : null;
+		pqt_crm_view('forgot', ['notice' => $notice]);
 		exit;
 	}
-	if (!pqt_crm_user_role() || !current_user_can('pqt_access')) {
-		pqt_crm_view('layout', ['page' => 'denied', 'view' => 'denied', 'title' => 'No access', 'notice' => null]);
+	if ($page === 'reset') {
+		$tok = pqt_crm_token_find((string) wp_unslash($_GET['t'] ?? ''), 'reset') ?: pqt_crm_token_find((string) wp_unslash($_GET['t'] ?? ''), 'setup');
+		$notice = ($tok && pqt_crm_is_post()) ? pqt_crm_handle_reset($tok) : null;
+		pqt_crm_view('reset', ['tok' => $tok, 'notice' => $notice]);
+		exit;
+	}
+	if ($page === 'verify-email') {
+		pqt_crm_view('message', ['title' => 'Confirm email', 'notice' => pqt_crm_handle_verify_email()]);
+		exit;
+	}
+	if ($page === 'accept-transfer') {
+		$tok = pqt_crm_token_find((string) wp_unslash($_GET['t'] ?? ''), 'transfer');
+		$notice = ($tok && pqt_crm_is_post()) ? pqt_crm_handle_accept_transfer($tok) : null;
+		pqt_crm_view('accept', ['tok' => $tok, 'notice' => $notice]);
+		exit;
+	}
+
+	/* ---------- everything else needs a CRM session ---------- */
+	$me = pqt_crm_me();
+	if (!$me) {
+		if (pqt_crm_is_post()) {
+			status_header(401);
+			pqt_crm_view('login', ['error' => 'Please sign in to the CRM first.']);
+			exit;
+		}
+		$back = home_url(add_query_arg([], wp_unslash($_SERVER['REQUEST_URI'] ?? '/')));
+		wp_safe_redirect(add_query_arg('redirect_to', rawurlencode(pqt_crm_safe_return($back)), pqt_crm_url('login')));
 		exit;
 	}
 
@@ -82,28 +107,30 @@ add_action('template_redirect', function () {
 		exit;
 	}
 	[$label, , $cap, $view] = $pages[$page];
-	if (!pqt_crm_subject_can($cap)) {
+	if (!pqt_crm_can($cap)) {
 		status_header(403);
 		pqt_crm_view('layout', ['page' => $page, 'view' => 'denied', 'title' => 'No access', 'notice' => null]);
 		exit;
 	}
 
 	$notice = null;
-	if ('POST' === $_SERVER['REQUEST_METHOD'] && pqt_crm_viewed_user()) {
-		$notice = ['error', 'This dashboard is open read only. Press Return to my dashboard to make changes.'];
-	} elseif ($page === 'account' && 'POST' === $_SERVER['REQUEST_METHOD']) {
-		$notice = pqt_crm_handle_self_action();
-	} elseif (in_array($page, ['team', 'member', 'bin'], true) && 'POST' === $_SERVER['REQUEST_METHOD']) {
-		if (($_POST['do'] ?? '') === 'viewas') {
-			$notice = ['error', pqt_crm_start_view_as()];
-		} else {
+	if (pqt_crm_is_post()) {
+		if ($page === 'member-dashboard') {
+			// Previews are read only: nothing can be changed from here, whatever is sent.
+			status_header(405);
+			$notice = ['error', 'This is a read-only preview. Nothing was changed.'];
+		} elseif ($page === 'account') {
+			$notice = pqt_crm_handle_self_action();
+		} elseif (in_array($page, ['team', 'member', 'bin'], true)) {
 			$notice = pqt_crm_handle_team_action();
-			// After a permanent delete there is no member page to show.
-			if ($page === 'member' && ($_POST['do'] ?? '') === 'purge' && $notice[0] === 'success') $page = $view = 'bin';
+			if ($page === 'member' && ($_POST['do'] ?? '') === 'purge' && $notice[0] === 'success') $view = 'bin';
+		} else {
+			status_header(405);
+			$notice = ['error', 'Nothing to save on this page.'];
 		}
 	}
 
-	pqt_crm_view('layout', ['page' => $page, 'view' => $view, 'title' => $pages[$page][0], 'notice' => $notice]);
+	pqt_crm_view('layout', ['page' => $page, 'view' => $view, 'title' => $label, 'notice' => $notice]);
 	exit;
 }, 0);
 

@@ -437,3 +437,14 @@ Last updated: 23 December 2026
 - 2026-12-28: Calculator print/PDF fix: no blank pages (only the estimate prints), logo waits to load. Staging.
 - 2026-12-28: Calculator, Ramadan 2027 packages, popup, header changes deployed to LIVE (backups: ~/backups/live-theme-20261228.tgz, live-db-20261228.sql). Platinum Sharing 340,000 confirmed by owner.
 - 2026-12-28: WhatsApp icon fixed site-wide (icon--fill) and popup delay 5s -> 3s, staging + live.
+
+## CRM v0.4 (28 Dec 2026, staging only, waiting for owner approval)
+Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View their dashboard" leaked into every page, passwords could be revealed.
+- Root causes: roles.php made every WordPress Administrator `pqt_super`; CRM accounts were WP users signing in with wp_signon; viewas.php kept a site-wide cookie so pqt_crm_subject() swapped the account on every page; vault.php kept an AES copy of each password and the UI decrypted it.
+- Fix: CRM has its own tables (`{prefix}pqt_crm_accounts`, `pqt_crm_sessions`, `pqt_crm_tokens`; activity log kept with actor_name/subject_id/legacy). Argon2id hashes, random session tokens stored as SHA-256, `__Host-` HttpOnly Secure SameSite=Lax cookie, per-session CSRF, login rate limits, generic errors, no-store headers. WordPress login gives no CRM access and CRM login gives no wp-admin access.
+- Roles: CRM Supervisor (exactly one, owner) > Admin > Manager > Team Member / Auto Leads Operator. Only the Supervisor creates Admins. Nobody can see a saved password.
+- Preview: /crm/member-dashboard/?id=N, read-only, scoped per request, logged (actor + subject). POST is rejected. Supervisor previews anyone, Admin previews Manager and below, Manager previews Team Members/Operators.
+- Ownership transfer: My account > Transfer CRM ownership (current password + confirm), emailed single-use link (48h), recipient sets own password, atomic swap under a DB lock, sessions revoked, audit + emails; cancel and decline supported.
+- Server commands: `wp pqt-crm status`, `wp pqt-crm migrate --owner-email=... --yes`, `wp pqt-crm recover-owner --email=... --yes` (documented company recovery, needs hosting access).
+- Staging migrated: Hassaan (mhshabbir19) is the only Supervisor, setup link emailed; demo WP users (Test Agent, Test CEO, old Hassaan WP user) deleted; 1 reversible password copy removed; old WP CRM roles/caps removed.
+- Backups: ~/backups/staging-crm-plugin-v03-20261228.tgz, ~/backups/staging-db-pre-crm04-20261228.sql. Rollback = restore both.

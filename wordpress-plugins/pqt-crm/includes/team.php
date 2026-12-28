@@ -1,219 +1,193 @@
 <?php
 /**
- * Team accounts.
+ * Team accounts: add, edit, set or reset passwords, roles, deactivate, Bin.
  *
- * - The CRM Supervisor (website administrator) manages everyone, including Admins.
- * - Admins manage staff (Manager, Team Member, Auto Leads Operator) but never the Supervisor,
- *   and cannot see the Supervisor in their lists.
- * - Whoever creates an account sets its username and password. Passwords are stored hashed by
- *   WordPress, so nobody can read an existing password; it can only be replaced with a new one.
- * - Deleting moves an account to the Bin first (it cannot sign in). It can be restored, or
- *   deleted for good from the Bin.
+ * - The CRM Supervisor manages everyone except themselves, and is the only one who creates Admins.
+ * - Admins manage Managers, Team Members and Operators. They cannot touch the Supervisor or other Admins.
+ * - Nobody can read an existing password. A manager of the account can only set a new one, or email
+ *   the person a single-use reset link.
+ * - Deleting moves an account to the Bin first. It can be restored, or deleted for good.
  *
  * @package PqtCrm
  */
 
 defined('ABSPATH') || exit;
 
-function pqt_crm_is_supervisor($user = null) {
-	return pqt_crm_user_role($user) === 'pqt_super';
-}
-
-/** CRM accounts the current user may see. $bin = true lists the Bin instead. */
+/** Accounts the actor may see in the Team list (or the Bin). */
 function pqt_crm_team_members($bin = false) {
-	$roles = array_keys(pqt_crm_roles());
-	if (pqt_crm_is_supervisor()) $roles[] = 'administrator';
-	$users = get_users(['role__in' => $roles, 'orderby' => 'display_name']);
-	return array_values(array_filter($users, fn($u) => (bool) get_user_meta($u->ID, 'pqt_deleted', true) === $bin));
+	$list = pqt_crm_accounts($bin ? ['deleted'] : ['active', 'disabled']);
+	return array_values(array_filter($list, fn($a) => $bin ? pqt_crm_can_manage($a) : pqt_crm_can_see_member($a)));
 }
 
-/** Password reset requests waiting for an admin. */
+/** Password reset requests made with "Forgot password?" that this actor can act on. */
 function pqt_crm_password_requests() {
-	return array_values(array_filter(pqt_crm_team_members(), fn($u) => get_user_meta($u->ID, 'pqt_pw_request', true) && pqt_crm_can_edit_member($u)));
+	global $wpdb;
+	$ids = $wpdb->get_col($wpdb->prepare('SELECT DISTINCT subject_id FROM ' . pqt_crm_table('activity') . ' WHERE action = %s AND created_at > %s AND subject_id > 0', 'password_request', gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS)));
+	$out = [];
+	foreach ($ids as $id) {
+		$a = pqt_crm_account($id);
+		if ($a && $a->status === 'active' && pqt_crm_can_manage($a) && (!$a->pass_changed_at || $a->pass_changed_at < gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS))) $out[] = $a;
+	}
+	return $out;
 }
 
-/** Avatar: uploaded photo, or initials on a brand colour. */
-function pqt_crm_avatar($user, $class = '') {
-	$id = (int) get_user_meta($user->ID, 'pqt_avatar', true);
-	$src = $id ? wp_get_attachment_image_url($id, 'thumbnail') : '';
-	if ($src) return '<img class="avatar ' . esc_attr($class) . '" src="' . esc_url($src) . '" alt="" width="40" height="40" loading="lazy">';
-	$palette = ['#033b8e', '#0b4bb0', '#12805c', '#b97c06', '#6b3fa0', '#c4232a'];
-	$bg = $palette[$user->ID % count($palette)];
-	return '<span class="avatar ' . esc_attr($class) . '" style="background:' . esc_attr($bg) . ';color:#fff">' . esc_html(pqt_crm_initials($user->display_name)) . '</span>';
-}
-
-/** Strong random password that is still easy to read out and type. */
-function pqt_crm_generate_password() {
-	$words = ['Kaaba', 'Madina', 'Safa', 'Marwa', 'Zamzam', 'Qurtuba', 'Falcon', 'Cedar', 'Harbor', 'Summit', 'Orbit', 'Meadow'];
-	return $words[random_int(0, 11)] . '-' . $words[random_int(0, 11)] . '-' . random_int(1000, 9999) . '!' . wp_generate_password(4, false);
-}
-
-/** Password rules for passwords chosen by an admin. Returns an error or ''. */
-function pqt_crm_password_problem($pw) {
-	if (strlen($pw) < 10) return 'The password must be at least 10 characters.';
-	if (!preg_match('/[A-Za-z]/', $pw) || !preg_match('/\d/', $pw)) return 'Use letters and numbers in the password.';
-	return '';
-}
-
-/** Save an uploaded profile photo (JPG, PNG or WebP, up to 2 MB). Returns an error or ''. */
-function pqt_crm_save_avatar($user_id) {
-	if (empty($_FILES['avatar']['name'])) return '';
-	$f = $_FILES['avatar'];
-	if ($f['error'] !== UPLOAD_ERR_OK) return 'The photo could not be uploaded.';
-	if ($f['size'] > 2 * MB_IN_BYTES) return 'The photo must be smaller than 2 MB.';
-	$type = wp_check_filetype_and_ext($f['tmp_name'], $f['name'], ['jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp']);
-	if (empty($type['type'])) return 'Please upload a JPG, PNG or WebP photo.';
-	require_once ABSPATH . 'wp-admin/includes/file.php';
-	require_once ABSPATH . 'wp-admin/includes/image.php';
-	require_once ABSPATH . 'wp-admin/includes/media.php';
-	$id = media_handle_upload('avatar', 0, ['post_title' => 'CRM profile photo']);
-	if (is_wp_error($id)) return $id->get_error_message();
-	$old = (int) get_user_meta($user_id, 'pqt_avatar', true);
-	if ($old) wp_delete_attachment($old, true);
-	update_user_meta($user_id, 'pqt_avatar', $id);
-	return '';
+function pqt_crm_status_label($a) {
+	if ($a->status === 'deleted') return 'In Bin';
+	if ($a->status === 'disabled') return 'Deactivated';
+	if (!pqt_crm_has_password($a)) return 'Invitation pending';
+	return 'Active';
 }
 
 /**
- * Handle a POSTed team action. Returns [type, message, extra] for the notice.
- * extra['password'] is shown once after a password is set, so the admin can pass it on.
+ * Handle a POSTed team action. Returns [type, message].
  */
 function pqt_crm_handle_team_action() {
-	if (!current_user_can('pqt_manage_team')) return ['error', 'You do not have permission to manage the team.'];
-	if (!isset($_POST['pqt_team_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['pqt_team_nonce'])), 'pqt_crm_team')) {
-		return ['error', 'Your session expired. Please try again.'];
-	}
+	if (!pqt_crm_can('pqt_manage_team')) return ['error', 'You do not have permission to manage the team.'];
+	if (!pqt_crm_csrf_ok('team')) return ['error', 'Your session expired. Please try again.'];
+	$me    = pqt_crm_me();
 	$do    = sanitize_key($_POST['do'] ?? '');
 	$roles = pqt_crm_assignable_roles();
 
 	if ($do === 'add') {
 		$name  = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
-		$email = sanitize_email(wp_unslash($_POST['email'] ?? ''));
-		$login = sanitize_user(wp_unslash($_POST['username'] ?? ''), true);
+		$email = pqt_crm_normal_email(sanitize_email(wp_unslash($_POST['email'] ?? '')));
+		$login = pqt_crm_normal_username(sanitize_text_field(wp_unslash($_POST['username'] ?? '')));
 		$role  = sanitize_key($_POST['role'] ?? '');
 		$pw    = (string) wp_unslash($_POST['password'] ?? '');
 		if ($name === '' || !is_email($email)) return ['error', 'Please enter a name and a valid email address.'];
-		if ($login === '' || strlen($login) < 3) return ['error', 'Please choose a username of at least 3 letters or numbers.'];
-		if (username_exists($login)) return ['error', 'That username is already taken.'];
-		if (email_exists($email)) return ['error', 'An account with this email already exists.'];
-		if (!isset($roles[$role])) return ['error', 'Please choose a role.'];
-		if ($e = pqt_crm_password_problem($pw)) return ['error', $e];
+		if (!preg_match('/^[a-z0-9._-]{3,40}$/', $login)) return ['error', 'Usernames are 3 to 40 letters, numbers, dots, dashes or underscores.'];
+		if (pqt_crm_username_taken($login)) return ['error', 'That username is already taken.'];
+		if (pqt_crm_email_taken($email)) return ['error', 'An account with this email already exists.'];
+		if (!isset($roles[$role])) return ['error', 'Please choose a role you are allowed to give.'];
+		if ($pw !== '' && ($e = pqt_crm_password_problem($pw, (object) ['username' => $login, 'email' => $email]))) return ['error', $e];
 
-		$parts = preg_split('/\s+/', $name, 2);
-		$id = wp_insert_user([
-			'user_login' => $login, 'user_email' => $email, 'user_pass' => $pw,
-			'display_name' => $name, 'first_name' => $parts[0] ?? '', 'last_name' => $parts[1] ?? '', 'role' => $role,
-		]);
-		if (is_wp_error($id)) return ['error', $id->get_error_message()];
-		update_user_meta($id, 'show_admin_bar_front', 'false');
+		$id = pqt_crm_create_account(['username' => $login, 'email' => $email, 'display_name' => $name, 'role' => $role, 'password' => $pw, 'created_by' => $me->id]);
+		if (!is_int($id)) return ['error', $id];
 		$photo = pqt_crm_save_avatar($id);
-		pqt_crm_log('team_add', $name . ' as ' . $roles[$role][0], 'user', $id);
-		return ['success', $name . ' was added as ' . $roles[$role][0] . '. Share the sign-in details below with them privately.' . ($photo ? ' Photo not saved: ' . $photo : ''),
-			['username' => $login, 'password' => $pw, 'url' => pqt_crm_url('login')]];
+		$a = pqt_crm_account($id);
+		pqt_crm_log('team_add', $name . ' as ' . $roles[$role][0], $id);
+		if ($pw === '') {
+			$sent = pqt_crm_send_setup($a, $me->id);
+			pqt_crm_log('team_invite', $name, $id);
+			return [$sent ? 'success' : 'error', $sent
+				? $name . ' was added as ' . $roles[$role][0] . '. An invitation was emailed to ' . $email . ' so they can choose their own password (valid 72 hours).'
+				: $name . ' was added, but the invitation email could not be sent. Open them and set a password instead, or press Resend invitation later.'];
+		}
+		return ['success', $name . ' was added as ' . $roles[$role][0] . '. Give them the password you typed privately (in person or a direct message). It cannot be shown again.' . ($photo ? ' Photo not saved: ' . $photo : '')];
 	}
 
-	$id   = absint($_POST['user_id'] ?? 0);
-	$user = $id ? get_userdata($id) : null;
-	if (!$user) return ['error', 'That team member was not found.'];
-	if (!pqt_crm_can_edit_member($user)) return ['error', 'You cannot change this account.'];
+	$id = absint($_POST['user_id'] ?? 0);
+	$a  = pqt_crm_account($id);
+	if (!$a) return ['error', 'That team member was not found.'];
+	if (!pqt_crm_can_manage($a)) return ['error', 'You cannot change this account.'];
 
 	switch ($do) {
 		case 'details':
 			$name  = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
-			$email = sanitize_email(wp_unslash($_POST['email'] ?? ''));
+			$email = pqt_crm_normal_email(sanitize_email(wp_unslash($_POST['email'] ?? '')));
 			if ($name === '' || !is_email($email)) return ['error', 'Please enter a name and a valid email address.'];
-			$other = email_exists($email);
-			if ($other && $other !== $id) return ['error', 'Another account already uses this email.'];
-			$parts = preg_split('/\s+/', $name, 2);
-			wp_update_user(['ID' => $id, 'display_name' => $name, 'first_name' => $parts[0] ?? '', 'last_name' => $parts[1] ?? '', 'user_email' => $email]);
-			if (!empty($_POST['remove_avatar'])) {
-				$old = (int) get_user_meta($id, 'pqt_avatar', true);
-				if ($old) wp_delete_attachment($old, true);
-				delete_user_meta($id, 'pqt_avatar');
-			}
+			if (pqt_crm_email_taken($email, $id)) return ['error', 'Another account already uses this email.'];
+			pqt_crm_update_account($id, ['display_name' => $name, 'email' => $email]);
+			if ($email !== $a->email) pqt_crm_tokens_cancel($id, ['reset', 'setup', 'email']);
+			if (!empty($_POST['remove_avatar'])) pqt_crm_remove_avatar($id);
 			$photo = pqt_crm_save_avatar($id);
-			pqt_crm_log('team_edit', $name, 'user', $id);
+			pqt_crm_log('team_edit', $name . ($email !== $a->email ? ' (email changed)' : ''), $id);
 			return [$photo ? 'error' : 'success', $photo ? 'Details saved, but the photo was not: ' . $photo : 'Details saved.'];
 
 		case 'password':
 			$pw = (string) wp_unslash($_POST['password'] ?? '');
-			if ($e = pqt_crm_password_problem($pw)) return ['error', $e];
-			wp_set_password($pw, $id); // also signs them out of every device
-			delete_user_meta($id, 'pqt_pw_request');
-			delete_transient('pqt_crm_fail_' . md5(strtolower($user->user_login) . '|' . pqt_crm_ip()));
-			pqt_crm_log('team_password', $user->display_name, 'user', $id);
-			return ['success', 'New password set for ' . $user->display_name . '. They have been signed out everywhere. Share the new details privately.',
-				['username' => $user->user_login, 'password' => $pw, 'url' => pqt_crm_url('login')]];
+			if ($e = pqt_crm_password_problem($pw, $a)) return ['error', $e];
+			pqt_crm_set_password($id, $pw);
+			pqt_crm_log('team_password', $a->display_name, $id);
+			return ['success', 'New password set for ' . $a->display_name . '. They were signed out of every device. Give them the password you typed privately.'];
+
+		case 'reset_link':
+			$fn = pqt_crm_has_password($a) ? 'pqt_crm_send_reset' : 'pqt_crm_send_setup';
+			$sent = $fn($a, $me->id);
+			pqt_crm_log(pqt_crm_has_password($a) ? 'team_reset_link' : 'team_invite', $a->display_name, $id);
+			return [$sent ? 'success' : 'error', $sent ? 'A single-use link was emailed to ' . $a->email . '.' : 'The email could not be sent. You can set a new password instead.'];
 
 		case 'role':
 			$role = sanitize_key($_POST['role'] ?? '');
-			if (!isset($roles[$role])) return ['error', 'Please choose a role.'];
-			$user->set_role($role);
-			pqt_crm_log('team_role', $user->display_name . ' is now ' . $roles[$role][0], 'user', $id);
-			return ['success', $user->display_name . ' is now ' . $roles[$role][0] . '.'];
+			if (!isset($roles[$role])) return ['error', 'Please choose a role you are allowed to give.'];
+			if ($role === $a->role) return ['success', 'No change.'];
+			pqt_crm_update_account($id, ['role' => $role]);
+			pqt_crm_revoke_sessions($id); // permissions changed: sign in again
+			pqt_crm_log('team_role', $a->display_name . ' is now ' . $roles[$role][0], $id);
+			return ['success', $a->display_name . ' is now ' . $roles[$role][0] . '. They were signed out so the new permissions apply at once.'];
 
 		case 'disable':
-			update_user_meta($id, 'pqt_disabled', 1);
-			WP_Session_Tokens::get_instance($id)->destroy_all();
-			pqt_crm_log('team_disable', $user->display_name, 'user', $id);
-			return ['success', $user->display_name . ' was deactivated and signed out of every device.'];
+			pqt_crm_update_account($id, ['status' => 'disabled']);
+			pqt_crm_revoke_sessions($id);
+			pqt_crm_tokens_cancel($id, ['reset', 'setup', 'email', 'transfer']);
+			pqt_crm_log('team_disable', $a->display_name, $id);
+			return ['success', $a->display_name . ' was deactivated and signed out of every device.'];
 
 		case 'enable':
-			delete_user_meta($id, 'pqt_disabled');
-			pqt_crm_log('team_enable', $user->display_name, 'user', $id);
-			return ['success', $user->display_name . ' can sign in again.'];
+			if ($a->status !== 'disabled') return ['error', 'This account is not deactivated.'];
+			pqt_crm_update_account($id, ['status' => 'active']);
+			pqt_crm_log('team_enable', $a->display_name, $id);
+			return ['success', $a->display_name . ' can sign in again.'];
 
 		case 'trash':
-			update_user_meta($id, 'pqt_disabled', 1);
-			update_user_meta($id, 'pqt_deleted', current_time('mysql', true));
-			WP_Session_Tokens::get_instance($id)->destroy_all();
-			pqt_crm_log('team_trash', $user->display_name, 'user', $id);
-			return ['success', $user->display_name . ' was moved to the Bin. You can restore them from the Bin.'];
+			pqt_crm_update_account($id, ['status' => 'deleted', 'deleted_at' => pqt_crm_now()]);
+			pqt_crm_revoke_sessions($id);
+			pqt_crm_tokens_cancel($id, ['reset', 'setup', 'email', 'transfer']);
+			pqt_crm_log('team_trash', $a->display_name, $id);
+			return ['success', $a->display_name . ' was moved to the Bin. You can restore them from the Bin.'];
 
 		case 'restore':
-			delete_user_meta($id, 'pqt_deleted');
-			pqt_crm_log('team_restore', $user->display_name . ' (still deactivated until you reactivate)', 'user', $id);
-			return ['success', $user->display_name . ' was restored. They stay deactivated until you press Reactivate.'];
+			if ($a->status !== 'deleted') return ['error', 'This account is not in the Bin.'];
+			pqt_crm_update_account($id, ['status' => 'disabled', 'deleted_at' => null]);
+			pqt_crm_log('team_restore', $a->display_name . ' (deactivated until reactivated)', $id);
+			return ['success', $a->display_name . ' was restored. They stay deactivated until you press Reactivate.'];
 
 		case 'purge':
-			if (!get_user_meta($id, 'pqt_deleted', true)) return ['error', 'Move the account to the Bin first.'];
-			require_once ABSPATH . 'wp-admin/includes/user.php';
-			$name = $user->display_name;
-			$old = (int) get_user_meta($id, 'pqt_avatar', true);
-			if ($old) wp_delete_attachment($old, true);
-			wp_delete_user($id, get_current_user_id()); // anything they owned is kept and given to you
-			pqt_crm_log('team_purge', $name);
-			return ['success', $name . ' was deleted permanently.'];
+			if ($a->status !== 'deleted') return ['error', 'Move the account to the Bin first.'];
+			global $wpdb;
+			pqt_crm_remove_avatar($id);
+			$wpdb->delete(pqt_crm_table('crm_sessions'), ['account_id' => $id]);
+			$wpdb->delete(pqt_crm_table('crm_tokens'), ['account_id' => $id]);
+			// Keep their history readable: the activity rows keep the name recorded at the time.
+			$wpdb->update(pqt_crm_table('activity'), ['actor_name' => $a->display_name], ['user_id' => $id, 'actor_name' => '']);
+			$wpdb->delete(pqt_crm_table('crm_accounts'), ['id' => $id]);
+			pqt_crm_log('team_purge', $a->display_name . ' (@' . $a->username . ')');
+			return ['success', $a->display_name . ' was deleted permanently. Their past activity stays in the log.'];
 	}
 	return ['error', 'Unknown action.'];
 }
 
-/* ---------- forgotten password: a request to the admins, not an email link ---------- */
+/* ---------- forgotten password: an emailed single-use link ---------- */
 
 /** Handle the public "forgot password" form. Always gives the same answer, so it reveals nothing. */
 function pqt_crm_handle_password_request() {
-	if (!isset($_POST['pqt_forgot_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['pqt_forgot_nonce'])), 'pqt_crm_forgot')) {
-		return ['error', 'Your session expired. Please try again.'];
-	}
-	$who  = sanitize_text_field(wp_unslash($_POST['who'] ?? ''));
-	$key  = 'pqt_crm_pwreq_' . md5(pqt_crm_ip());
-	$sent = (int) get_transient($key);
-	if ($who !== '' && $sent < 5) {
-		set_transient($key, $sent + 1, HOUR_IN_SECONDS);
-		$user = is_email($who) ? get_user_by('email', $who) : get_user_by('login', $who);
-		if ($user && pqt_crm_user_role($user) && !pqt_crm_is_supervisor($user) && !get_user_meta($user->ID, 'pqt_deleted', true)) {
-			update_user_meta($user->ID, 'pqt_pw_request', current_time('mysql', true));
-			pqt_crm_log('password_request', $user->display_name, 'user', $user->ID, $user->ID);
-			// Tell the people who can reset it: the Supervisor(s), and Admins for staff accounts.
-			$to = get_users(['role__in' => pqt_crm_user_role($user) === 'pqt_admin' ? ['administrator'] : ['administrator', 'pqt_admin'], 'fields' => ['user_email']]);
-			$emails = array_filter(array_map(fn($u) => $u->user_email, $to));
-			if ($emails) {
-				wp_mail($emails, 'CRM password request: ' . $user->display_name,
-					$user->display_name . ' (' . $user->user_login . ') asked for a new CRM password.' . "\n\n" .
-					'Set a new one here: ' . add_query_arg('id', $user->ID, pqt_crm_url('member')) . "\n\n" .
-					'If they did not ask for this, you can ignore it.');
-			}
+	if (!pqt_crm_form_token_ok('forgot')) return ['error', 'Your session expired. Please try again.'];
+	$who = sanitize_text_field(wp_unslash($_POST['who'] ?? ''));
+	$ip  = pqt_crm_ip();
+	if ($who !== '' && !pqt_crm_limited('forgotip', $ip, 5)) {
+		pqt_crm_limit_hit('forgotip', $ip, 60);
+		$a = pqt_crm_account_by_login($who);
+		if ($a && $a->status === 'active' && !pqt_crm_limited('forgotacct', (string) $a->id, 3)) {
+			pqt_crm_limit_hit('forgotacct', (string) $a->id, 60);
+			$fn = pqt_crm_has_password($a) ? 'pqt_crm_send_reset' : 'pqt_crm_send_setup';
+			$sent = $fn($a);
+			pqt_crm_log('password_request', $sent ? 'Link emailed' : 'Email could not be sent', $a->id, 0);
 		}
 	}
-	return ['success', 'Request sent. Your admin will set a new password and share it with you. If it is urgent, call your admin.'];
+	return ['success', 'If that account exists and is active, we have emailed a link to choose a new password. It works once and expires in 1 hour. Nothing arrived? Check spam, or ask your admin.'];
+}
+
+/** The emailed link page: choose a password (reset or first setup). Returns [type, message, done]. */
+function pqt_crm_handle_reset($tok) {
+	if (!pqt_crm_form_token_ok('reset')) return ['error', 'Your session expired. Please try again.', false];
+	$pw  = (string) wp_unslash($_POST['password'] ?? '');
+	$pw2 = (string) wp_unslash($_POST['password2'] ?? '');
+	$a   = pqt_crm_account($tok->account_id);
+	if (!$a || $a->status !== 'active') return ['error', 'This account is not active. Please ask your admin.', false];
+	if ($pw !== $pw2) return ['error', 'The two passwords do not match.', false];
+	if ($e = pqt_crm_password_problem($pw, $a)) return ['error', $e, false];
+	if (!pqt_crm_token_use($tok->id)) return ['error', 'This link was already used. Please ask for a new one.', false];
+	pqt_crm_set_password($a->id, $pw);
+	pqt_crm_log($tok->type === 'setup' ? 'account_setup' : 'password_reset', '', $a->id, (int) $a->id, $a->display_name);
+	return ['success', 'Your password is saved. You were signed out of other devices. Please sign in.', true];
 }

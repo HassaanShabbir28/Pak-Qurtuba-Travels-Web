@@ -1,81 +1,98 @@
 <?php
 /**
- * Activity log: who did what, and when. Used for security (logins) and, from Step 2, for leads.
+ * Activity log: who did what, and when. "Who" is always the person actually signed in (the actor);
+ * the account an action was about is the subject. Never stores passwords, session tokens or link tokens.
+ *
+ * Rows from before v0.4 (when CRM accounts were WordPress users) are marked legacy and keep the
+ * name that was recorded at migration time.
  *
  * @package PqtCrm
  */
 
 defined('ABSPATH') || exit;
 
-function pqt_crm_table($name) {
+/**
+ * Record an action.
+ *
+ * @param string   $action     short code, e.g. team_add
+ * @param string   $details    plain text, never secrets
+ * @param int      $subject_id the account the action was about
+ * @param int|null $actor_id   default: the signed-in person
+ */
+function pqt_crm_log($action, $details = '', $subject_id = 0, $actor_id = null, $actor_name = null) {
 	global $wpdb;
-	return $wpdb->prefix . 'pqt_' . $name;
-}
-
-function pqt_crm_install_tables() {
-	global $wpdb;
-	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-	$charset = $wpdb->get_charset_collate();
-	dbDelta('CREATE TABLE ' . pqt_crm_table('activity') . " (
-		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-		user_id bigint(20) unsigned NOT NULL DEFAULT 0,
-		action varchar(60) NOT NULL,
-		object_type varchar(40) NOT NULL DEFAULT '',
-		object_id bigint(20) unsigned NOT NULL DEFAULT 0,
-		details text NULL,
-		ip varchar(64) NOT NULL DEFAULT '',
-		created_at datetime NOT NULL,
-		PRIMARY KEY  (id),
-		KEY user_id (user_id),
-		KEY action (action),
-		KEY created_at (created_at)
-	) $charset;");
-}
-
-/** Record an action. Details are short plain text, never passwords. */
-function pqt_crm_log($action, $details = '', $object_type = '', $object_id = 0, $user_id = null) {
-	global $wpdb;
+	if ($actor_id === null) {
+		$me = pqt_crm_me();
+		$actor_id = $me ? (int) $me->id : 0;
+		$actor_name = $me ? $me->display_name : '';
+	} elseif ($actor_name === null) {
+		$a = pqt_crm_account($actor_id);
+		$actor_name = $a ? $a->display_name : '';
+	}
 	$wpdb->insert(pqt_crm_table('activity'), [
-		'user_id'     => $user_id === null ? get_current_user_id() : (int) $user_id,
+		'user_id'     => (int) $actor_id,
+		'actor_name'  => mb_substr((string) $actor_name, 0, 100),
+		'subject_id'  => (int) $subject_id,
 		'action'      => substr($action, 0, 60),
-		'object_type' => substr($object_type, 0, 40),
-		'object_id'   => (int) $object_id,
-		'details'     => wp_strip_all_tags((string) $details),
+		'object_type' => $subject_id ? 'account' : '',
+		'object_id'   => (int) $subject_id,
+		'details'     => mb_substr(wp_strip_all_tags((string) $details), 0, 500),
 		'ip'          => pqt_crm_ip(),
-		'created_at'  => current_time('mysql', true),
+		'created_at'  => pqt_crm_now(),
 	]);
 }
 
-/** Latest activity rows, optionally for one user. */
-function pqt_crm_recent_activity($limit = 8, $user_id = 0) {
+/** Latest rows: everyone, or actions done by one account ($actor). */
+function pqt_crm_recent_activity($limit = 8, $actor = 0) {
 	global $wpdb;
 	$t = pqt_crm_table('activity');
-	if ($user_id) return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE user_id = %d ORDER BY id DESC LIMIT %d", $user_id, $limit));
+	if ($actor) return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE user_id = %d AND legacy = 0 ORDER BY id DESC LIMIT %d", $actor, $limit));
 	return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t ORDER BY id DESC LIMIT %d", $limit));
 }
 
 /** Plain-English wording for log actions. */
 function pqt_crm_activity_text($row) {
-	$who = $row->user_id ? (get_userdata($row->user_id)->display_name ?? 'Deleted user') : 'Someone';
+	if ($row->legacy) {
+		$who = ($row->actor_name ?: 'Someone') . ' (old system)';
+	} elseif ($row->user_id) {
+		$a = pqt_crm_account($row->user_id);
+		$who = $a ? $a->display_name : ($row->actor_name ?: 'Deleted account');
+	} else {
+		$who = 'Someone';
+	}
 	$map = [
-		'login'          => '%s signed in',
-		'logout'         => '%s signed out',
-		'login_failed'   => 'Failed sign-in attempt',
-		'login_locked'   => 'Sign-in locked after repeated failures',
-		'team_add'       => '%s added a team member',
-		'team_role'      => '%s changed a role',
-		'team_disable'   => '%s deactivated an account',
-		'team_enable'    => '%s reactivated an account',
-		'team_edit'      => '%s edited account details',
-		'team_password'  => '%s set a new password',
-		'team_trash'     => '%s moved an account to the Bin',
-		'team_restore'   => '%s restored an account from the Bin',
-		'team_purge'     => '%s deleted an account permanently',
-		'password_request' => '%s asked for a new password',
-		'view_as_start'  => '%s viewed a team member dashboard',
-		'self_photo'     => '%s changed their profile photo',
-		'self_password'  => '%s changed their own password',
-		'view_as_end'    => '%s closed a team member dashboard',
+		'login'            => '%s signed in',
+		'logout'           => '%s signed out',
+		'login_failed'     => 'Failed sign-in attempt',
+		'login_locked'     => 'Sign-in paused after repeated failures',
+		'team_add'         => '%s added a team member',
+		'team_invite'      => '%s sent an invitation',
+		'team_role'        => '%s changed a role',
+		'team_disable'     => '%s deactivated an account',
+		'team_enable'      => '%s reactivated an account',
+		'team_edit'        => '%s edited account details',
+		'team_password'    => '%s set a new password for someone',
+		'team_reset_link'  => '%s sent a password reset link',
+		'team_trash'       => '%s moved an account to the Bin',
+		'team_restore'     => '%s restored an account from the Bin',
+		'team_purge'       => '%s deleted an account permanently',
+		'password_request' => 'Password reset requested',
+		'password_reset'   => '%s set a new password from an emailed link',
+		'account_setup'    => '%s set their password and activated their account',
+		'member_preview'   => '%s opened a read-only dashboard preview',
+		'view_as_start'    => '%s viewed a team member dashboard',
+		'view_as_end'      => '%s closed a team member dashboard',
+		'self_photo'       => '%s changed their profile photo',
+		'self_password'    => '%s changed their own password',
+		'self_email_start' => '%s asked to change their email',
+		'self_email'       => '%s confirmed a new email address',
+		'transfer_start'   => '%s started a CRM ownership transfer',
+		'transfer_cancel'  => '%s cancelled a CRM ownership transfer',
+		'transfer_decline' => '%s declined a CRM ownership transfer',
+		'transfer_done'    => '%s accepted and completed a CRM ownership transfer',
+		'owner_setup'      => 'CRM Supervisor set up from the server',
+		'owner_recovered'  => 'CRM Supervisor recovered from the server',
+		'migrated'         => 'CRM accounts moved to the separate CRM sign-in',
 	];
 	$text = sprintf($map[$row->action] ?? ('%s: ' . $row->action), $who);
 	return $row->details ? $text . ' · ' . $row->details : $text;
