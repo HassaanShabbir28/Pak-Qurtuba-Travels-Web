@@ -503,4 +503,4 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
   - Answers are built from the calculator data, so prices always match ACF, and expired packages drop out by themselves. Nothing is typed into the chatbot script by hand.
   - It understands: season lists ("Ramadan packages", "ramzan", "umrah 2026", "january package 3"), each package (hotels, distances, all room prices, dates, inclusions, links), hotel names (which packages use them), price questions in Roman Urdu ("kitne ka", "qeemat", "price please"), and the calculator.
   - Tested in a browser with Playwright on staging: all answers correct, 0 JS errors.
-  - On STAGING. Live is waiting for the owner's OK.
+  - Deployed to LIVE with the owner's OK. Playwright test on live: all answers correct, 0 JS errors.
