@@ -577,3 +577,4 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - A repeat enquiry now names where it came from in the history and the call-back task, for example "(Package calculator: booking request)".
 - Lead page: a calculator estimate now shows as a clean table (package, dates, travellers, each price, bold total, "estimate only" note) instead of one long paragraph. The text sent from the calculator no longer carries the disclaimer and site link.
 - Lead header badges (stage, qualification, service, High priority) now share one size and shape.
+- Cleanup: all 8 dummy CRM leads on staging (28, 54-57, 198, 222, 225) deleted with their tasks, history, conversations and opt-out rows, plus the 2 WP Leads backup copies. Live had no leads. Staff accounts kept.
