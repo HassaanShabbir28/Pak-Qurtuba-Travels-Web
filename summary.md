@@ -615,3 +615,8 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 
 ## 2026-12-29: Requirements PDF, Google Business Profile
 - Added item 10 (Google Business Profile Manager access) and a "If some documents are not available" box to docs/Company-Requirements-for-CRM-Integrations.pdf.
+
+## 2026-12-29: Find us on Google link
+- Footer: "Find us on Google" link under the address, to the Google Maps listing (cid link). Editable in Theme Options > Contact: Contact Google Maps Link and Link Text.
+- Organization schema now has hasMap and sameAs with the Maps link.
+- Live and staging updated.

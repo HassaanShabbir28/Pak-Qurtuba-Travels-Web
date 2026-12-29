@@ -48,6 +48,8 @@ function pq_contact() {
 		'email_href'       => 'mailto:' . $email,
 		'hours'            => (string) pq_opt('contact_hours', 'Mon to Sat, 10am to 9pm PKT'),
 		'address'          => (string) pq_opt('contact_address', ''),
+		'maps_url'         => (string) pq_opt('contact_google_maps_url', 'https://maps.google.com/?cid=16635197781772578031'),
+		'maps_label'       => (string) pq_opt('contact_google_maps_label', 'Find us on Google'),
 		'city'             => (string) pq_opt('contact_city', 'Lahore, Pakistan'),
 		'founded'          => (string) pq_opt('contact_founded', '2002'),
 		'facebook'         => (string) pq_opt('social_facebook', '#'),

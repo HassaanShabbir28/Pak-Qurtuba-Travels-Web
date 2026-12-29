@@ -19,6 +19,10 @@ add_filter('wpseo_schema_organization', function ($data) {
 	if ($c['address']) {
 		$data['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $c['address'], 'addressLocality' => 'Lahore', 'addressCountry' => 'PK'];
 	}
+	if ($c['maps_url']) {
+		$data['hasMap'] = $c['maps_url'];
+		$data['sameAs'] = array_values(array_unique(array_merge((array) ($data['sameAs'] ?? []), [$c['maps_url']])));
+	}
 	return $data;
 });
 

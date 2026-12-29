@@ -72,7 +72,7 @@ $bk_form = pq_opt('bookings_form');
       </div>
       <div class="footer-contact__item">
         <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
-        <div><?php pq_t(trim($c['address'] . ', ' . $c['city'], ', ')); ?></div>
+        <div><?php pq_t(trim($c['address'] . ', ' . $c['city'], ', ')); ?><?php if ($c['maps_url']) : ?><br><a href="<?php echo esc_url($c['maps_url']); ?>" target="_blank" rel="noopener"><?php pq_t($c['maps_label']); ?></a><?php endif; ?></div>
       </div>
       <div class="footer-markets" aria-label="Countries we serve">
         <?php foreach ($markets as $m) : ?><span><?php pq_t($m); ?></span><?php endforeach; ?>

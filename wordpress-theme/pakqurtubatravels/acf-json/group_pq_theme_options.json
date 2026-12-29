@@ -604,6 +604,43 @@
             "append": ""
         },
         {
+            "key": "field_pq_contact_gmaps_url",
+            "label": "Contact Google Maps Link",
+            "name": "contact_google_maps_url",
+            "aria-label": "",
+            "type": "url",
+            "instructions": "Link to the office on Google Maps. Shown under the address in the footer and used in the schema.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "https://maps.google.com/?cid=16635197781772578031",
+            "placeholder": ""
+        },
+        {
+            "key": "field_pq_contact_gmaps_label",
+            "label": "Contact Google Maps Link Text",
+            "name": "contact_google_maps_label",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text of the Google Maps link in the footer.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Find us on Google",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
             "key": "field_4bcd28d5242d6",
             "label": "Contact City",
             "name": "contact_city",
@@ -1259,5 +1296,5 @@
     "display_title": "",
     "enable_acf_abilities": true,
     "ai_description": "",
-    "modified": 1798432994
+    "modified": 1798550000
 }
