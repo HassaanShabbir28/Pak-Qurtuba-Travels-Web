@@ -629,3 +629,6 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 ## 2026-12-29: CRM Reports page, chatbot cheapest and closest hotel
 - New CRM page Reports (Supervisor, Admin, Manager): period 7/30/90/365 days; enquiries inbound vs outbound, bookings, conversion; pipeline funnel; sources with bookings; services; outbound discovery results; WhatsApp/call clicks; team performance (leads, contacted, booked, closed, tasks done, late now); running costs (Rs 0 while no paid service is on).
 - Chatbot: "cheapest" answer (5 lowest priced packages) and "closest hotel" answer (Makkah hotels nearest the Haram), both from the live package data. Discount answer no longer catches "sasta" or "cheap".
+
+## 2026-12-29: CRM user guide PDF
+- docs/CRM-User-Guide.pdf (English, with live screenshots) made for the owner: roles, sign-in, every CRM page, settings tabs, daily routine, what waits for company access. Kept on this computer only, not pushed, because the Team and Activity screenshots show staff emails and IP addresses.
