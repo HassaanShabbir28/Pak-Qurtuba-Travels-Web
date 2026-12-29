@@ -579,3 +579,6 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Lead header badges (stage, qualification, service, High priority) now share one size and shape.
 - Cleanup: all 8 dummy CRM leads on staging (28, 54-57, 198, 222, 225) deleted with their tasks, history, conversations and opt-out rows, plus the 2 WP Leads backup copies. Live had no leads. Staff accounts kept.
 - Second cleanup: 2 more test leads (227, 228) and their WP backup copy deleted, test account t8qa removed with its 30 sessions. Staging now has 0 leads and only the owner's 5 accounts.
+
+## My bookings form is no longer a sales lead (staging)
+- The "My bookings" form (Theme Options bookings_form) is for customers who already booked. If their phone or email is in the CRM (any stage, booked first), the request joins that lead as a "Booking status request" history line and the owner gets a reply task "send the customer their booking status". If the number is not in the CRM, a lead is made marked "Booking status request" so the team can look it up. Tested with two test customers (removed after); v05 77/77, v07 64/64.

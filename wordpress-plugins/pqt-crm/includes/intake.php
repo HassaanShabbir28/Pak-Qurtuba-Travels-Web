@@ -110,6 +110,60 @@ function pqt_crm_intake_form(array $data, array $meta, array $attr) {
 		'consent_note'     => $consent ? 'Ticked the consent box on the website form "' . ($meta['title'] ?? '') . '".' : '',
 		'event_key'        => 'cf7:' . md5(($meta['id'] ?? '') . '|' . wp_json_encode($data) . '|' . gmdate('YmdHi')),
 	] + pqt_crm_attr_fields($attr, (string) ($meta['url'] ?? ''));
+	if (pqt_crm_is_booking_form($meta)) return pqt_crm_booking_status_request($d, $lines);
+	return pqt_crm_intake_finish($d);
+}
+
+/** Is this the website's "My bookings" form (Theme Options), used by customers who already booked? */
+function pqt_crm_is_booking_form(array $meta) {
+	$id = (int) ($meta['id'] ?? 0);
+	if (!$id) return false;
+	$opt = function_exists('get_field') ? get_field('bookings_form', 'option') : null;
+	if (is_object($opt) && isset($opt->ID)) $opt = $opt->ID;
+	if (is_array($opt)) $opt = $opt['ID'] ?? ($opt['id'] ?? 0);
+	if (is_string($opt) && !ctype_digit($opt) && preg_match('/id="?(\d+)/', $opt, $m)) $opt = $m[1];
+	$hash = is_string($opt) && !ctype_digit($opt) ? $opt : '';
+	if ((int) $opt === $id) return true;
+	if ($hash !== '' && get_post_meta($id, '_hash', true) && strpos((string) get_post_meta($id, '_hash', true), $hash) === 0) return true;
+	return (bool) preg_match('/my bookings?|booking status/i', (string) ($meta['title'] ?? ''));
+}
+
+/**
+ * A customer asks about a booking they already have. This is not a new sales enquiry: it joins the
+ * customer's existing lead (any stage) with a reply task for its owner. Only when the number is not
+ * in the CRM yet is a lead made, marked "Booking status request" so the team can look it up.
+ */
+function pqt_crm_booking_status_request(array $d, array $lines) {
+	global $wpdb;
+	$t = pqt_crm_table('crm_leads');
+	$pn = pqt_crm_norm_phone((string) ($d['phone'] ?? ''));
+	$em = strtolower(sanitize_email((string) ($d['email'] ?? '')));
+	$key = (string) ($d['event_key'] ?? '');
+	$body = "Booking status request from the website (My bookings).\n" . implode("\n", $lines);
+	$lead = null;
+	if ($pn !== '' || $em !== '') {
+		$w = []; $a = [];
+		if ($pn !== '') { $w[] = 'phone_norm = %s'; $a[] = $pn; }
+		if ($em !== '') { $w[] = 'email = %s'; $a[] = $em; }
+		$lead = $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE (" . implode(' OR ', $w) . ") AND deleted_at IS NULL ORDER BY (stage = 'booked') DESC, id DESC LIMIT 1", $a));
+	}
+	if ($lead) {
+		if ($key !== '' && get_transient('pqt_bk_' . md5($key))) return [(int) $lead->id, 'exists'];
+		if ($key !== '') set_transient('pqt_bk_' . md5($key), 1, DAY_IN_SECONDS);
+		pqt_crm_lead_event($lead->id, 'repeat', $body, ['source' => 'website_form', 'detail' => 'Booking status request'], 'automation');
+		$owner = $lead->owner_id ? pqt_crm_account($lead->owner_id) : null;
+		if ($owner && $owner->status === 'active') {
+			$open = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . pqt_crm_table('crm_tasks') . " WHERE lead_id = %d AND owner_id = %d AND status = 'open' AND kind = 'callback'", $lead->id, $owner->id));
+			if (!$open) pqt_crm_add_task($lead->id, $owner->id, 'callback', pqt_crm_now(), 'Booking status request from the website: send the customer their booking status.', 'automation');
+		} else {
+			$wpdb->update($t, ['next_action_at' => pqt_crm_now()], ['id' => $lead->id]);
+			pqt_crm_auto_assign($lead->id);
+		}
+		return [(int) $lead->id, 'merged'];
+	}
+	$d['source_detail'] = 'Booking status request';
+	$d['original_enquiry'] = trim($body . "\n" . (string) ($d['original_enquiry'] ?? ''));
+	$d['requirements'] = '';
 	return pqt_crm_intake_finish($d);
 }
 
