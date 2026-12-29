@@ -61,6 +61,24 @@ $recent = pqt_crm_can('pqt_view_reports') ? pqt_crm_recent_activity(6, 0, true) 
   </section>
 </div>
 
+<?php if (pqt_crm_can('pqt_view_reports') && function_exists('pqt_crm_click_stats')) : $cs = pqt_crm_click_stats(7); ?>
+<section class="card reveal">
+  <h3 class="card__title"><svg class="i"><use href="#i-globe"/></svg> WhatsApp and call buttons on the website</h3>
+  <p class="card__desc">How many times visitors pressed a WhatsApp or call button in the last 7 days. These people talk to the team directly, so they do not appear as leads here.</p>
+  <div class="stats">
+    <div class="stat"><span class="stat__num"><?php echo (int) $cs['wa']; ?></span><span class="stat__label">WhatsApp clicks</span></div>
+    <div class="stat"><span class="stat__num"><?php echo (int) $cs['call']; ?></span><span class="stat__label">Call clicks</span></div>
+    <div class="stat"><span class="stat__num"><?php echo (int) $cs['today_wa']; ?></span><span class="stat__label">WhatsApp today</span></div>
+  </div>
+  <?php if ($cs['pages']) : ?>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Page</th><th class="right">WhatsApp</th><th class="right">Call</th></tr></thead>
+    <tbody><?php foreach ($cs['pages'] as $pg) : ?><tr><td><a href="<?php echo esc_url(home_url($pg->path)); ?>" target="_blank" rel="noopener"><?php echo esc_html($pg->path === '/' ? 'Home' : trim($pg->path, '/')); ?></a></td><td class="right"><?php echo (int) $pg->wa; ?></td><td class="right"><?php echo (int) $pg->calls; ?></td></tr><?php endforeach; ?></tbody>
+  </table></div>
+  <?php else : ?><p class="muted small">No clicks yet. Numbers appear here as soon as visitors use the buttons.</p><?php endif; ?>
+</section>
+<?php endif; ?>
+
 <?php if (pqt_crm_can('pqt_manage_team')) : ?>
 <section class="card reveal">
   <div class="card__head">

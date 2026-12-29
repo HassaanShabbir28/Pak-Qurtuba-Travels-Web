@@ -23,6 +23,14 @@ function pqt_crm_install_lead_tables() {
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	$c = $wpdb->get_charset_collate();
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_clicks') . " (
+		day date NOT NULL,
+		kind varchar(8) NOT NULL,
+		path varchar(190) NOT NULL,
+		place varchar(12) NOT NULL DEFAULT '',
+		n int(10) unsigned NOT NULL DEFAULT 0,
+		PRIMARY KEY  (day,kind,path,place)
+	) $c;");
 
 	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_leads') . " (
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,

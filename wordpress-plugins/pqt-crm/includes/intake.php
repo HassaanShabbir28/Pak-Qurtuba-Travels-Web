@@ -256,6 +256,44 @@ function pqt_crm_chat_lead(WP_REST_Request $r) {
 	return new WP_REST_Response(['ok' => true], 200);
 }
 
+/* ---------- WhatsApp and call clicks on the website ---------- */
+
+add_action('rest_api_init', function () {
+	register_rest_route(PQT_CRM_REST_NS, '/click', [
+		'methods' => 'POST', 'callback' => 'pqt_crm_click', 'permission_callback' => '__return_true',
+	]);
+});
+
+/** Count one WhatsApp or call button click: day, kind, page and place only. */
+function pqt_crm_click(WP_REST_Request $r) {
+	$kind = (string) $r->get_param('k');
+	if (!in_array($kind, ['wa', 'call'], true)) return new WP_REST_Response(null, 204);
+	$k = 'pqt_click_rl_' . md5(pqt_crm_ip());
+	$n = (int) get_transient($k);
+	if ($n >= 60) return new WP_REST_Response(null, 204); // at most 60 an hour from one address
+	set_transient($k, $n + 1, HOUR_IN_SECONDS);
+	$path = '/' . trim(preg_replace('~[^a-z0-9/_-]~i', '', (string) $r->get_param('p')), '/');
+	$path = mb_substr($path === '/' ? '/' : $path . '/', 0, 190);
+	$place = (string) $r->get_param('w');
+	$place = in_array($place, ['popup', 'header', 'footer', 'chat', 'page'], true) ? $place : 'page';
+	global $wpdb;
+	$wpdb->query($wpdb->prepare('INSERT INTO ' . pqt_crm_table('crm_clicks') . ' (day, kind, path, place, n) VALUES (%s, %s, %s, %s, 1) ON DUPLICATE KEY UPDATE n = n + 1', wp_date('Y-m-d', null, new DateTimeZone('Asia/Karachi')), $kind, $path, $place));
+	return new WP_REST_Response(null, 204);
+}
+
+/** Click totals for the last $days days: ['wa' => n, 'call' => n, 'pages' => [[path, wa, call], ...]]. */
+function pqt_crm_click_stats($days = 7) {
+	global $wpdb;
+	$t = pqt_crm_table('crm_clicks');
+	$from = wp_date('Y-m-d', time() - ($days - 1) * DAY_IN_SECONDS, new DateTimeZone('Asia/Karachi'));
+	$tot = ['wa' => 0, 'call' => 0];
+	foreach ($wpdb->get_results($wpdb->prepare("SELECT kind, SUM(n) n FROM $t WHERE day >= %s GROUP BY kind", $from)) as $x) $tot[$x->kind] = (int) $x->n;
+	$pages = $wpdb->get_results($wpdb->prepare("SELECT path, SUM(CASE WHEN kind = 'wa' THEN n ELSE 0 END) wa, SUM(CASE WHEN kind = 'call' THEN n ELSE 0 END) calls FROM $t WHERE day >= %s GROUP BY path ORDER BY SUM(n) DESC LIMIT 6", $from));
+	$today = wp_date('Y-m-d', null, new DateTimeZone('Asia/Karachi'));
+	$tw = (int) $wpdb->get_var($wpdb->prepare("SELECT SUM(n) FROM $t WHERE day = %s AND kind = 'wa'", $today));
+	return $tot + ['pages' => $pages, 'today_wa' => $tw];
+}
+
 /* ---------- package calculator ---------- */
 
 add_action('rest_api_init', function () {

@@ -20,7 +20,7 @@
 
 defined('ABSPATH') || exit;
 
-define('PQT_CRM_VERSION', '0.6.0');
+define('PQT_CRM_VERSION', '0.6.1');
 define('PQT_CRM_DIR', plugin_dir_path(__FILE__));
 define('PQT_CRM_URL', plugin_dir_url(__FILE__));
 define('PQT_CRM_SLUG', 'crm'); // dashboards are served at /crm/
@@ -94,6 +94,16 @@ add_action('wp_footer', function () {
 <script>(function(){try{if(document.cookie.indexOf('pqt_attr=')>-1)return;var u=new URL(location.href),q=u.searchParams,r=document.referrer,a={lp:location.origin+location.pathname};if(r&&r.indexOf(location.host)<0)a.ref=r.split('?')[0];[['us','utm_source'],['um','utm_medium'],['uc','utm_campaign'],['ut','utm_term'],['gclid','gclid'],['fbclid','fbclid']].forEach(function(p){var v=q.get(p[1]);if(v)a[p[0]]=v.slice(0,120)});document.cookie='pqt_attr='+encodeURIComponent(JSON.stringify(a))+';path=/;max-age=2592000;SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}})();</script>
 	<?php
 }, 50);
+
+// WhatsApp and call button clicks are counted (page and kind only, no personal data) so management
+// can see which pages bring customers. One small beacon per click; nothing else is sent.
+add_action('wp_footer', function () {
+	if (is_admin() || get_query_var('pqt_crm')) return;
+	$url = esc_url_raw(rest_url('pqt-crm/v1/click'));
+	?>
+<script>(function(){var u=<?php echo wp_json_encode($url); ?>,last=0;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||!navigator.sendBeacon)return;var h=a.getAttribute('href')||'',k=/wa\.me|api\.whatsapp\.com|whatsapp:\/\//i.test(h)?'wa':(/^tel:/i.test(h)?'call':'');if(!k||Date.now()-last<1500)return;last=Date.now();var f=new FormData();f.append('k',k);f.append('p',location.pathname.slice(0,190));f.append('w',a.closest('.wa-pop')?'popup':(a.closest('header,.site-header')?'header':(a.closest('footer,.site-footer')?'footer':(a.closest('.chat')?'chat':'page'))));navigator.sendBeacon(u,f);},true);})();</script>
+	<?php
+}, 51);
 
 register_activation_hook(__FILE__, function () {
 	pqt_crm_load();
