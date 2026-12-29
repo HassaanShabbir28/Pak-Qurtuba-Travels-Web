@@ -504,3 +504,8 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
   - It understands: season lists ("Ramadan packages", "ramzan", "umrah 2026", "january package 3"), each package (hotels, distances, all room prices, dates, inclusions, links), hotel names (which packages use them), price questions in Roman Urdu ("kitne ka", "qeemat", "price please"), and the calculator.
   - Tested in a browser with Playwright on staging: all answers correct, 0 JS errors.
   - Deployed to LIVE with the owner's OK. Playwright test on live: all answers correct, 0 JS errors.
+
+## 2026-12-29: Chat assistant common questions
+- Chat now answers "tell me prices" with every current package price, read from the calculator data.
+- Added about 23 everyday questions (English and Roman Urdu): office, hours, contact, booking, payment, inclusions, meals, ziyarat, children, rooms, flights, dates, visa time, passport, women travellers, elderly, groups, insurance, discount, Hajj price, greetings and thanks.
+- Fixed a PHP 8 error that briefly broke staging. Tested 15 questions on staging, with no errors. Live deploy is waiting for approval.

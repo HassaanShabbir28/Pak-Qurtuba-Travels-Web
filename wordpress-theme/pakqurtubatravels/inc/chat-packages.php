@@ -84,13 +84,19 @@ function pq_chat_package_intents() {
 		];
 	}
 
-	// General price questions, also in Roman Urdu.
+	// General price questions (English and Roman Urdu): every live package with its lowest price.
 	$seasons = array_map(fn($g) => $g['season'] . ' packages', pq_calc_by_season($all));
+	$body = '';
+	foreach (pq_calc_by_season($all) as $g) {
+		$body .= '<p><strong>' . $e($g['title']) . '</strong></p><ul>';
+		foreach ($g['packages'] as $p) $body .= '<li>' . $e($p['title']) . ': ' . ($p['from'] !== null ? 'from <strong>' . $e(pq_calc_money($p['from'])) . '</strong>' : 'price on request') . '<br><small>' . $e($p['makkah']['hotel'] . ' · ' . $p['madinah']['hotel']) . '</small></li>';
+		$body .= '</ul>';
+	}
 	$out[] = [
 		'id' => 'package-prices',
-		'keywords' => ['package price', 'package prices', 'umrah price', 'umrah prices', 'umrah package price', 'umrah rate', 'umrah rates', 'kitna kharcha', 'kitne ka', 'qeemat', 'kimat', 'price kya', 'rate kya', 'price please', 'packages'],
-		'reply' => '<p>Our current Umrah packages, per person:</p><ul>' . implode('', array_map(fn($g) => '<li><strong>' . $e($g['title']) . '</strong>' . (($m = min(array_filter(array_column($g['packages'], 'from'), 'is_int') ?: [0])) ? ' from ' . $e(pq_calc_money($m)) : '') . '</li>', pq_calc_by_season($all))) . '</ul><p>Which one would you like to see? You can also ' . $link($calc, 'calculate the total for your family') . '.</p>',
-		'chips' => array_merge($seasons, ['Package Calculator']),
+		'keywords' => ['price', 'prices', 'rate', 'rates', 'cost', 'how much', 'tell me prices', 'tell me the prices', 'package price', 'package prices', 'umrah price', 'umrah prices', 'umrah package price', 'umrah rate', 'umrah rates', 'kitna kharcha', 'kitne ka', 'kitne', 'kitna', 'qeemat', 'kimat', 'keemat', 'price kya', 'rate kya', 'price please', 'packages', 'all packages', 'fare'],
+		'reply' => '<p>Current package prices, per person (Sharing room, the lowest rate). Pick a package to see Quad, Triple and Double prices.</p>' . $body . '<p>' . $link($calc, 'Calculate the total for your family') . '.</p>' . $note,
+		'chips' => array_merge($seasons, ['Package Calculator', 'Talk to a person']),
 	];
 	$out[] = [
 		'id' => 'calculator',
@@ -102,15 +108,87 @@ function pq_chat_package_intents() {
 	return $out;
 }
 
+
+/**
+ * Everyday customer questions (English and Roman Urdu). Answers use only company details from
+ * Theme Options and the calculator settings; anything not on the website goes to the team.
+ */
+function pq_chat_common_intents() {
+	$c = pq_contact();
+	$e = 'esc_html';
+	$pk = function_exists('pq_calc_packages') ? pq_calc_packages(true) : [];
+	$wa = '<a href="' . esc_url($c['whatsapp_href']) . '" target="_blank" rel="noopener">WhatsApp ' . $e($c['whatsapp_display']) . '</a>';
+	$tel = '<a href="' . esc_url($c['phone_href']) . '">' . $e($c['phone_display']) . '</a>';
+	$team = '<p>Our team can confirm this for you on ' . $wa . ' or by phone on ' . $tel . ' (' . $e($c['hours']) . ').</p>';
+	$opt = fn($n, $d = '') => function_exists('pq_calc') ? (string) pq_calc($n, $d) : $d;
+	$airlines = array_values(array_unique(array_filter(array_column($pk, 'airline'))));
+	$routes = array_values(array_unique(array_filter(array_map(fn($p) => $p['out']['route'], $pk))));
+	$dates = [];
+	foreach (function_exists('pq_calc_by_season') ? pq_calc_by_season($pk) : [] as $g) { $f = reset($g['packages']); if ($f['out']['date']) $dates[] = '<li><strong>' . $e($g['season']) . ':</strong> ' . $e($f['out']['date'] . ' to ' . $f['ret']['date']) . '</li>'; }
+	$inc = [];
+	foreach ($pk as $p) foreach ($p['inclusions'] as $i) $inc[$i] = true;
+	$chips = ['Umrah packages', 'Package prices', 'Talk to a person'];
+	$I = fn($id, $kw, $reply, $ch = null) => ['id' => 'faq-' . $id, 'keywords' => $kw, 'reply' => $reply, 'chips' => $ch ?: $chips];
+
+	return [
+		$I('office', ['office', 'address', 'location', 'where are you', 'kahan', 'kidhar', 'office kahan', 'office address', 'visit office', 'daftar'],
+			'<p>Our office: ' . $e(trim($c['address'] . ($c['address'] ? ', ' : '') . $c['city'])) . '.</p><p>Office hours: ' . $e($c['hours']) . '. Please call before visiting so the right person is available.</p>', ['Office hours', 'Talk to a person']),
+		$I('hours', ['timing', 'timings', 'office hours', 'hours', 'opening', 'kab khulta', 'sunday', 'kab tak'],
+			'<p>We are open ' . $e($c['hours']) . '. You can send a WhatsApp message at any time and we reply in office hours.</p>' . $team),
+		$I('contact', ['number', 'phone number', 'contact number', 'mobile', 'call you', 'email', 'whatsapp number', 'raabta', 'rabta', 'number do', 'number dein'],
+			'<p>Phone: ' . $tel . '<br>WhatsApp: ' . $wa . '<br>Email: <a href="' . esc_url($c['email_href']) . '">' . $e($c['email']) . '</a></p><p>Hours: ' . $e($c['hours']) . '.</p>', ['Office address', 'Umrah packages']),
+		$I('trust', ['trusted', 'genuine', 'real company', 'fraud', 'scam', 'reliable', 'experience', 'how old', 'since when', 'bharosa', 'asli', 'registered', 'licence', 'license'],
+			'<p>Pak Qurtuba Travels has arranged travel since ' . $e($c['founded']) . ', from our office in ' . $e($c['city']) . '. You are welcome to visit the office, call us or read our ' . '<a href="' . esc_url(home_url('/testimonials/')) . '">customer reviews</a>.</p><p>Always pay only to the company accounts our team gives you, and ask for a receipt.</p>' . $team, ['Office address', 'Talk to a person']),
+		$I('booking', ['how to book', 'how do i book', 'book now', 'booking process', 'booking kaise', 'book kaise', 'book karna', 'reserve', 'confirm booking', 'seat book'],
+			'<p>Booking is simple:</p><ol><li>Choose a package and room type (the calculator shows the total).</li><li>Send us your details on WhatsApp or by phone.</li><li>Our team checks seats and confirms the final price.</li><li>You share passports and pay, and we process the visa and tickets.</li></ol><p>' . $e($opt('calc_terms_booking', 'A booking is confirmed only after our team confirms it and payment is received.')) . '</p>', ['Package Calculator', 'Payment', 'Talk to a person']),
+		$I('payment', ['payment', 'advance', 'installment', 'instalment', 'qist', 'qistein', 'bank transfer', 'paisay', 'paise', 'payment kaise', 'easypaisa', 'jazzcash', 'refund', 'cancel', 'cancellation', 'wapsi paisay'],
+			'<p>Package terms on our website:</p><ul>' . implode('', array_map(fn($t) => '<li>' . $e($t) . '</li>', array_slice(array_values(array_unique(array_merge([], ...array_values(array_map(fn($p) => (array) ($p['terms'] ?? []), $pk ?: [['terms' => []]]))))), 0, 6))) . '</ul><p>For payment methods, installments or cancellation of a particular booking, please ask our team before you pay.</p>' . $team, ['How to book', 'Talk to a person']),
+		$I('includes', ['included', 'include', 'includes', 'inclusions', 'what is included', 'kya shamil', 'shamil', 'kya kya milega', 'package mein kya', 'what do i get'],
+			'<p>Our current Umrah packages include:</p><ul>' . implode('', array_map(fn($i) => '<li>' . $e($i) . '</li>', array_keys($inc))) . '</ul><p>Meals, personal shopping and extra ziyarat are not part of the package unless our team says so.</p>', ['Meals', 'Package prices', 'Talk to a person']),
+		$I('meals', ['meal', 'meals', 'food', 'khana', 'breakfast', 'nashta', 'dinner', 'lunch'],
+			'<p>Meals are not listed in our current Umrah package inclusions. Many hotels have restaurants nearby and some offer breakfast for a charge. Ask us if you want meals added; we will tell you the extra cost before you book.</p>' . $team),
+		$I('ziyarat', ['ziyarat', 'ziarat', 'ziyaraat', 'tour of makkah', 'madinah tour', 'historical places'],
+			'<p>Ziyarat (visits to the historical places in Makkah and Madinah) is not part of the standard package. We can arrange it for you; our team will tell you the cost.</p>' . $team),
+		$I('children', ['child', 'children', 'kids', 'baby', 'infant', 'bacha', 'bachay', 'bachon', 'bachon ka', 'bache'],
+			'<p>' . $e($opt('calc_age_child', 'Child: 2 to 11 years.')) . ' ' . $e($opt('calc_age_infant', 'Infant: under 2 years.')) . '</p><p>At the moment children and infants are charged the same as adults for the room they stay in. If special child prices are announced, the calculator will show them.</p>', ['Package Calculator', 'Talk to a person']),
+		$I('rooms', ['sharing', 'quad', 'triple', 'double', 'room type', 'room types', 'kamra', 'kamray', 'room sharing', 'family room', 'separate room', 'alag kamra'],
+			'<p>Room types, prices per person:</p><ul><li><strong>Sharing:</strong> a bed in a room shared with other travellers, the lowest price</li><li><strong>Quad:</strong> four people in one room</li><li><strong>Triple:</strong> three people in one room</li><li><strong>Double:</strong> two people in one room, more privacy</li></ul><p>Your family can also mix room types in the calculator.</p>', ['Package Calculator', 'Package prices']),
+		$I('flights', ['which airline', 'airline', 'saudia', 'flight from', 'departure city', 'karachi', 'islamabad', 'peshawar', 'multan', 'faisalabad', 'sialkot', 'from lahore', 'kis shehar', 'direct flight'],
+			'<p>Our current packages fly ' . $e($airlines ? implode(', ', $airlines) : 'with the airline shown on each package') . ($routes ? ' (' . $e(implode(', ', $routes)) . ')' : '') . '.</p><p>Travelling from another city? Tell us your city and we will check flights and the price difference.</p>' . $team),
+		$I('dates', ['dates', 'departure', 'departure date', 'kab jana', 'rawangi', 'ravangi', 'wapsi', 'return date', 'kitne din', 'how many days', 'duration', 'nights'],
+			($dates ? '<p>Current package dates:</p><ul>' . implode('', $dates) . '</ul>' : '<p>Please message us for the next departure dates.</p>') . '<p>Each package page shows the nights in Makkah and Madinah. Other dates can be arranged on request.</p>', ['Umrah packages', 'Talk to a person']),
+		$I('visa-time', ['visa time', 'visa kitne din', 'how long visa', 'visa processing', 'visa kab', 'visa milega', 'umrah visa time', 'visa days'],
+			'<p>The Umrah visa is included in our packages. Processing time depends on the Saudi system at the time, so please book early, especially for Ramadan.</p>' . $team, ['Umrah visa documents', 'Talk to a person']),
+		$I('passport', ['passport', 'cnic', 'id card', 'nicop', 'photo', 'pictures', 'documents required', 'kaghzat', 'kagzat', 'documents chahiye'],
+			'<p>For Umrah we usually need a valid passport and a recent photo. Our team sends you the exact checklist for your visa type, and checks your documents before submitting.</p>' . $team, ['Umrah visa documents', 'Talk to a person']),
+		$I('women', ['mahram', 'woman alone', 'women alone', 'ladies', 'female', 'aurat', 'khawateen', 'akeli', 'without mahram'],
+			'<p>Rules for women travelling for Umrah are set by the Saudi authorities and can change. Tell us who is travelling and our team will explain the current rules for your group.</p>' . $team),
+		$I('elderly', ['elderly', 'old age', 'wheelchair', 'senior', 'buzurg', 'walk nahi', 'disabled', 'patient', 'sick'],
+			'<p>Travelling with elderly parents or someone who finds walking hard? Choose a hotel close to the Haram (each package shows the distance) and tell us in advance so we can help with a wheelchair and suitable rooms.</p>' . $team, ['Hotel distances', 'Talk to a person']),
+		$I('group', ['group', 'group booking', 'big family', 'large family', 'bulk', 'corporate', 'jamaat', 'sath log', 'zyada log'],
+			'<p>We arrange Umrah for families and groups. For a group, send us the number of people, dates and preferred package; our team will share a quotation.</p>' . $team, ['Package Calculator', 'Talk to a person']),
+		$I('insurance', ['insurance', 'medical', 'hospital', 'doctor', 'emergency'],
+			'<p>Travel insurance is included in our current Umrah packages. In an emergency during the trip, contact our team and the hotel reception.</p>' . $team),
+		$I('discount', ['discount', 'kam karo', 'kam kar do', 'cheap', 'cheapest', 'sasta', 'kam price', 'offer', 'deal', 'concession', 'budget'],
+			($pk ? '<p>Our lowest current price is from <strong>' . $e(pq_calc_money(min(array_filter(array_column($pk, 'from'), 'is_int') ?: [0]))) . '</strong> per person (Sharing room). Choose Sharing or Quad rooms and a hotel with a shuttle service for the lowest cost.</p>' : '') . '<p>For any discount or special price, please talk to our team.</p>' . $team, ['Package prices', 'Talk to a person']),
+		$I('hajj-price', ['hajj price', 'hajj package price', 'hajj cost', 'hajj kitne', 'hajj ka kharcha', 'hajj 2027 price'],
+			'<p>Hajj prices depend on the official quota and rules announced each year. Register your interest and our team will share the confirmed packages and prices when they are released.</p>' . $team, ['Register interest', 'Talk to a person']),
+		$I('greeting', ['hello', 'salam', 'assalam', 'assalamualaikum', 'good morning'],
+			'<p>Walaikum assalam! Welcome to Pak Qurtuba Travels. Ask me about Umrah packages and prices, dates, hotels, visas or how to book.</p>', ['Ramadan 2027 packages', 'Umrah 2026 packages', 'Package prices', 'Talk to a person']),
+		$I('bye', ['bye', 'allah hafiz', 'khuda hafiz', 'ok thanks', 'theek hai'],
+			'<p>Allah Hafiz! If you need anything else, we are on ' . $wa . '.</p>', ['Umrah packages']),
+	];
+}
+
 add_action('wp_footer', function () {
 	if (is_admin()) return;
-	$intents = pq_chat_package_intents();
-	if (!$intents) return;
+	$intents = array_merge(pq_chat_package_intents(), pq_chat_common_intents());
 	$seasons = array_values(array_unique(array_map(fn($p) => $p['season'] . ' packages', pq_calc_packages(true))));
 	$json = wp_json_encode(['intents' => $intents, 'seasons' => $seasons], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
 	// Runs on DOMContentLoaded, after the deferred site.js; the chat is created later, on first open.
 	echo '<script>document.addEventListener("DOMContentLoaded",function(){var c=window.PQ&&PQ.data&&PQ.data.chat;if(!c)return;var d=' . $json . ';'
 		. 'c.intents.forEach(function(i){if(i.id==="umrah"||i.id==="ramadan"||i.id==="quote")i.chips=d.seasons.concat(["Package Calculator"]).concat(i.chips.filter(function(x){return x!=="Ramadan Umrah"})).slice(0,5);});'
+		. 'var pr=d.intents.filter(function(i){return i.id==="package-prices"})[0];c.intents.forEach(function(i){if(i.id==="quote"&&pr){i.reply=pr.reply+i.reply;i.chips=pr.chips;}});'
 		. 'var rs=d.intents.filter(function(i){return /^season-ramadan/.test(i.id)})[0];c.intents.forEach(function(i){if(i.id==="ramadan"&&rs){i.reply=rs.reply+i.reply;i.chips=rs.chips;}});'
 		. 'c.greeting.chips=d.seasons.slice(0,2).concat(c.greeting.chips.filter(function(x){return x!=="Umrah packages"})).slice(0,6);'
 		. 'd.intents.forEach(function(i){i.keywords=i.keywords.map(String)});Array.prototype.push.apply(c.intents,d.intents);});</script>' . "\n";
