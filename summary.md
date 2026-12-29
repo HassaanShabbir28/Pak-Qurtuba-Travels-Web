@@ -526,3 +526,8 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - A thank-you email goes only with consent, and only when automation and the email channel are on. Both are currently off.
 - Tests: v07 64/64, v04 102/102, v05 77/77, v06 53/54 (the one failure was a leftover QA lead from a manual test, now removed).
 - CRM sidebar menu now scrolls. Chat form buttons and inputs are at least 48px.
+
+## 2026-12-29: WhatsApp popup instead of new tab
+- Website forms (contact, enquiry, quote stepper, calculator) no longer open WhatsApp in a new tab after submit.
+- A small in-page popup now shows the ready message with "Send on WhatsApp" and "Copy message". The enquiry is still saved through CF7 either way.
+- Tested on staging and live, desktop and mobile: popup opens, no new tab, Escape closes, no JS errors. Theme files only; the CRM is still staging only.

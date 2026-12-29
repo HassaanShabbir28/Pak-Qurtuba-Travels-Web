@@ -57,3 +57,12 @@
 .chat-lead__note { margin: 0; font-size: var(--fs-xs); color: var(--danger); }
 .chat-lead__note:empty { display: none; }
 .chat-lead__done { margin: 0; color: var(--success); font-weight: 600; }
+.wa-pop{position:fixed;inset:0;margin:auto;height:fit-content;width:min(440px,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:1.75rem 1.5rem 1.5rem;border:0;border-radius:16px;background:#fff;color:inherit;box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:auto}
+.wa-pop:focus{outline:none}
+.wa-pop::backdrop{background:rgba(10,20,30,.55)}
+.wa-pop__x{position:absolute;top:.5rem;right:.5rem;width:48px;height:48px;border:0;background:none;font-size:1.75rem;line-height:1;cursor:pointer;color:inherit}
+.wa-pop__title{margin:0 2.5rem .5rem 0;font-size:1.25rem;font-weight:700}
+.wa-pop__text{margin:0 0 1rem;font-size:.95rem;line-height:1.55}
+.wa-pop__msg{margin:0 0 1.25rem;padding:.875rem 1rem;max-height:180px;overflow:auto;border-radius:10px;background:#f3f5f4;font:inherit;font-size:.85rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.wa-pop__actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.wa-pop__actions .btn{flex:1 1 160px;min-height:48px;justify-content:center}

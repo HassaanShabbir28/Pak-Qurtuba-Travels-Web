@@ -67,7 +67,7 @@
       }
       if (!validate(step2)) return;
       showStatus(form, PQ.forms.deliver(form, `I would like a quotation for *${service}*. My requirements are below.`,
-        'Thank you. WhatsApp has opened with your request. Press send and we will come back with options and a written quote.',
+        'Thank you. We have your request and will come back with options and a written quote. You can also send it to us on WhatsApp.',
         [
           { title: 'Trip details', lines: PQ.forms.formLines(form, activePanel(), true) },
           { title: 'Contact details', lines: PQ.forms.formLines(form, step2) },

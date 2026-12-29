@@ -434,7 +434,43 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
       '',
       `_Sent from ${location.hostname.replace(/^www\./, '')}_`,
     ].join('\n');
-    window.open(`${base}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    waPopup(`${base}?text=${encodeURIComponent(text)}`, text);
+  }
+
+  /**
+   * Shows a small in-page popup with the WhatsApp link, so the customer stays on the site.
+   * WhatsApp opens only when they press the button. Exposed as PQ.waPopup.
+   */
+  function waPopup(url, text) {
+    let d = document.getElementById('wa-pop');
+    if (!d) {
+      d = document.createElement('dialog');
+      d.id = 'wa-pop';
+      d.className = 'wa-pop';
+      d.setAttribute('aria-labelledby', 'wa-pop-title');
+      d.tabIndex = -1;
+      d.innerHTML = '<button type="button" class="wa-pop__x" data-wa-close aria-label="Close">&times;</button>'
+        + '<p class="wa-pop__title" id="wa-pop-title">Your message is ready</p>'
+        + '<p class="wa-pop__text">Press the button to send it to our team on WhatsApp. Your details are already with us, so you can also just close this.</p>'
+        + '<pre class="wa-pop__msg"></pre>'
+        + '<div class="wa-pop__actions"><a class="btn btn--primary wa-pop__go" target="_blank" rel="noopener">Send on WhatsApp</a>'
+        + '<button type="button" class="btn btn--ghost wa-pop__copy">Copy message</button></div>';
+      document.body.appendChild(d);
+      d.addEventListener('click', (e) => {
+        if (e.target === d || e.target.closest('[data-wa-close]')) d.close();
+        if (e.target.closest('.wa-pop__go')) setTimeout(() => d.close(), 300);
+        const c = e.target.closest('.wa-pop__copy');
+        if (c && navigator.clipboard) navigator.clipboard.writeText(d.dataset.text || '').then(() => { c.textContent = 'Copied'; });
+      });
+    }
+    d.dataset.text = text || '';
+    d.querySelector('.wa-pop__msg').textContent = text || '';
+    d.querySelector('.wa-pop__msg').hidden = !text;
+    d.querySelector('.wa-pop__go').href = url;
+    d.querySelector('.wa-pop__copy').textContent = 'Copy message';
+    d.querySelector('.wa-pop__copy').hidden = !text;
+    if (typeof d.showModal === 'function') { if (!d.open) d.showModal(); d.focus({ preventScroll: true }); }
+    else window.open(url, '_blank', 'noopener');
   }
 
   /** True when the customer chose to be phoned (a "contact" choice such as "Phone call"). */
@@ -465,7 +501,7 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
       e.preventDefault();
       if (!validate(form)) return;
       try {
-        showStatus(form, deliver(form, null, 'Thank you. WhatsApp has opened with your details. Press send and our team will reply during office hours.'));
+        showStatus(form, deliver(form, null, 'Thank you. We have your details and our team will reply during office hours. You can also send them to us on WhatsApp.'));
       } catch {
         showStatus(form, 'Something went wrong. Please call or WhatsApp us instead.', 'error');
       }
@@ -476,6 +512,7 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
     root.querySelectorAll('[data-demo-form]').forEach(initDemoForm);
   }
 
+  PQ.waPopup = waPopup;
   PQ.forms = { validate, liveValidate, showStatus, formLines, sendToWhatsApp, deliver, initDemoForm, initDemoForms };
 })(window.PQ);
 ;
@@ -707,7 +744,7 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
       }
       if (!validate(step2)) return;
       showStatus(form, PQ.forms.deliver(form, `I would like a quotation for *${service}*. My requirements are below.`,
-        'Thank you. WhatsApp has opened with your request. Press send and we will come back with options and a written quote.',
+        'Thank you. We have your request and will come back with options and a written quote. You can also send it to us on WhatsApp.',
         [
           { title: 'Trip details', lines: PQ.forms.formLines(form, activePanel(), true) },
           { title: 'Contact details', lines: PQ.forms.formLines(form, step2) },

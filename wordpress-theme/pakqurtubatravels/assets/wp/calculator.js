@@ -300,9 +300,9 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { status('Estimate copied.'); }, function () { status('Could not copy. Please select the text and copy it.'); });
         else status('Copy is not supported in this browser.');
         break;
-      case 'whatsapp': window.open(waUrl(e), '_blank', 'noopener'); break;
+      case 'whatsapp': (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener')); break;
       case 'book':
-        if (D.bookingUrl) location.href = D.bookingUrl; else if (D.whatsapp) window.open(waUrl(e), '_blank', 'noopener');
+        if (D.bookingUrl) location.href = D.bookingUrl; else if (D.whatsapp) (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener'));
         break;
       case 'reset':
         state.mode = 'same';
