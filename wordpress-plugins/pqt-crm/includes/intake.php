@@ -1,0 +1,228 @@
+<?php
+/**
+ * Inbound intake: website forms (Contact Form 7) and the website chatbot become CRM leads.
+ *
+ * - Website forms: pqt-crm.php hooks CF7 on public pages and hands the submission here through
+ *   pqt_crm_safely(), so a CRM problem never stops the form (the theme still saves its own copy
+ *   and the email still goes out).
+ * - Chatbot: POST /wp-json/pqt-crm/v1/chat-lead when a visitor leaves their details in the chat.
+ * - Attribution: first landing page, referrer and UTM / click ids come from the "pqt_attr" cookie
+ *   set by a small script on public pages (pqt-crm.php).
+ * - Every new lead is assigned by Settings › Assignment; the person gets a call task and an email.
+ * - A thank-you email goes only when the visitor ticked the consent box and the email channel and
+ *   automation are switched on (pqt_crm_send checks this again before sending).
+ *
+ * @package PqtCrm
+ */
+
+defined('ABSPATH') || exit;
+
+/** Guess the CRM service key from free text (form title, chosen service, page, message). */
+function pqt_crm_guess_service($text) {
+	$t = strtolower((string) $text);
+	$map = [
+		'ramadan_umrah' => ['ramadan', 'ramzan', 'ramazan'],
+		'hajj'          => ['hajj'],
+		'umrah'         => ['umrah'],
+		'flight_dom'    => ['domestic'],
+		'flight_intl'   => ['international flight', 'flight', 'ticket', 'airline'],
+		'visa'          => ['visa'],
+		'hotel'         => ['hotel'],
+		'transport'     => ['transport', 'transfer', 'car hire', 'driver'],
+		'tour'          => ['holiday', 'tour', 'hunza', 'skardu', 'dubai', 'turkey', 'baku', 'malaysia'],
+	];
+	foreach ($map as $key => $words) foreach ($words as $w) if (strpos($t, $w) !== false) return $key;
+	return '';
+}
+
+/** Attribution read from the cookie written by pqt_crm_attr_script(). */
+function pqt_crm_attr_from_cookie() {
+	$raw = isset($_COOKIE['pqt_attr']) ? wp_unslash($_COOKIE['pqt_attr']) : ''; // phpcs:ignore
+	$a = json_decode(rawurldecode((string) $raw), true);
+	if (!is_array($a)) return [];
+	$out = [];
+	foreach (['lp', 'ref', 'us', 'um', 'uc', 'ut', 'gclid', 'fbclid'] as $k) if (isset($a[$k]) && is_string($a[$k])) $out[$k] = mb_substr(sanitize_text_field($a[$k]), 0, 300);
+	return $out;
+}
+
+/** Common attribution fields for pqt_crm_capture_lead(). */
+function pqt_crm_attr_fields(array $attr, $page_url) {
+	$camp = array_filter([$attr['us'] ?? '', $attr['um'] ?? '', $attr['uc'] ?? '']);
+	if (!empty($attr['gclid'])) $camp[] = 'Google click';
+	if (!empty($attr['fbclid'])) $camp[] = 'Facebook click';
+	return [
+		'source_url'   => $page_url,
+		'landing_page' => $attr['lp'] ?? '',
+		'campaign'     => implode(' / ', $camp),
+		'referrer'     => $attr['ref'] ?? '',
+	];
+}
+
+/**
+ * A Contact Form 7 submission. $data = posted fields, $meta = [id, title, url, page, labels].
+ * Returns [lead_id, status] or null when website intake is switched off.
+ */
+function pqt_crm_intake_form(array $data, array $meta, array $attr) {
+	$in = pqt_crm_settings('inbound');
+	if (empty($in['website_enabled'])) return null;
+	$v = function (...$keys) use ($data) {
+		foreach ($keys as $k) {
+			if (!isset($data[$k])) continue;
+			$x = is_array($data[$k]) ? implode(', ', array_filter(array_map('strval', $data[$k]))) : (string) $data[$k];
+			if (trim($x) !== '') return trim($x);
+		}
+		return '';
+	};
+	$labels = (array) ($meta['labels'] ?? []);
+	$lines = [];
+	foreach ($data as $k => $x) {
+		if (strpos((string) $k, '_') === 0 || strpos((string) $k, 'pq_') === 0 || in_array($k, ['consent', 'message'], true)) continue;
+		$x = is_array($x) ? implode(', ', array_filter(array_map('strval', $x))) : (string) $x;
+		if (trim($x) === '') continue;
+		if (preg_match('/^\d{4}-\d{2}$/', $x)) $x = date('F Y', strtotime($x . '-01'));
+		$lines[] = ($labels[$k] ?? ucwords(str_replace(['_', '-'], ' ', (string) $k))) . ': ' . $x;
+	}
+	$phone = $v('phone', 'whatsapp', 'mobile');
+	$email = $v('email');
+	$consent = $v('consent') !== '';
+	$pref = strtolower($v('contact'));
+	$pref = strpos($pref, 'whatsapp') !== false ? 'whatsapp' : (strpos($pref, 'email') !== false ? 'email' : (strpos($pref, 'call') !== false || strpos($pref, 'phone') !== false ? 'phone' : ''));
+	$service_text = $v('service', 'hajj', 'visa', 'package', 'trip') . ' ' . ($meta['title'] ?? '') . ' ' . ($meta['url'] ?? '');
+	$when = $v('month', 'date', 'depart', 'checkin', 'year');
+	if (preg_match('/^\d{4}-\d{2}$/', $when)) $when = date('F Y', strtotime($when . '-01'));
+	$d = [
+		'name'             => $v('name', 'full_name', 'your-name', 'first'),
+		'phone'            => $phone,
+		'email'            => $email,
+		'city'             => $v('city'),
+		'country'          => $v('country', 'residence'),
+		'service'          => pqt_crm_guess_service($service_text),
+		'package_ref'      => $v('package'),
+		'travel_when'      => $when,
+		'departure_city'   => $v('from', 'departure', 'city'),
+		'pax_adults'       => (int) $v('travellers', 'passengers'),
+		'original_enquiry' => $v('message'),
+		'requirements'     => implode("\n", $lines),
+		'source'           => 'website_form',
+		'source_detail'    => mb_substr((string) ($meta['title'] ?? 'Website form'), 0, 120),
+		'contact_pref'     => $pref,
+		'consent_channels' => $consent ? array_filter([$phone !== '' ? 'whatsapp' : '', $phone !== '' ? 'phone' : '', $email !== '' ? 'email' : '']) : [],
+		'consent_note'     => $consent ? 'Ticked the consent box on the website form "' . ($meta['title'] ?? '') . '".' : '',
+		'event_key'        => 'cf7:' . md5(($meta['id'] ?? '') . '|' . wp_json_encode($data) . '|' . gmdate('YmdHi')),
+	] + pqt_crm_attr_fields($attr, (string) ($meta['url'] ?? ''));
+	return pqt_crm_intake_finish($d);
+}
+
+/** Create or merge the lead, record attribution and send the acknowledgement. */
+function pqt_crm_intake_finish(array $d) {
+	[$id, $status] = pqt_crm_capture_lead($d, 'automation');
+	if (!$id) return [0, $status];
+	if ($status !== 'exists') {
+		$bits = array_filter([
+			!empty($d['landing_page']) ? 'First page visited: ' . $d['landing_page'] : '',
+			!empty($d['referrer']) ? 'Came from: ' . $d['referrer'] : '',
+			!empty($d['campaign']) ? 'Campaign: ' . $d['campaign'] : '',
+			!empty($d['source_url']) ? 'Sent from: ' . $d['source_url'] : '',
+		]);
+		if ($bits) pqt_crm_lead_event($id, 'system', implode("\n", $bits), [], 'automation');
+	}
+	if ($status === 'created') pqt_crm_intake_ack($id);
+	return [$id, $status];
+}
+
+/** Thank-you email for a new website or chat lead (only with consent and the channel switched on). */
+function pqt_crm_intake_ack($lead_id) {
+	$in = pqt_crm_settings('inbound');
+	$lead = pqt_crm_lead($lead_id);
+	if (empty($in['acknowledge']) || !$lead || $lead->email === '') return;
+	$name = $lead->name !== '' ? strtok($lead->name, ' ') : '';
+	$service = $lead->service ? strtolower(pqt_crm_label(pqt_crm_services(), $lead->service)) : 'travel';
+	$body = 'Assalamualaikum' . ($name ? ' ' . $name : '') . ",\n\n"
+		. "Thank you for contacting Pak Qurtuba Travels about your $service enquiry. We have received your details and a member of our team will contact you during office hours (Monday to Saturday, 10:00 to 19:00 Pakistan time).\n\n"
+		. "If you would like to add anything, simply reply to this email.\n\n"
+		. "Pak Qurtuba Travels\n" . home_url('/') . "\n\n"
+		. 'You are receiving this because you sent us an enquiry. Reply STOP and we will not email you again.';
+	[$mid, $why] = pqt_crm_send($lead_id, 'email', $body, 'automation', ['subject' => 'We received your enquiry', 'dedupe' => 'ack:' . $lead_id]);
+	if (!$mid) pqt_crm_lead_event($lead_id, 'system', 'Thank-you email not sent: ' . $why, [], 'automation');
+}
+
+/* ---------- chatbot ---------- */
+
+add_action('rest_api_init', function () {
+	register_rest_route(PQT_CRM_REST_NS, '/chat-lead', [
+		'methods' => 'POST', 'callback' => 'pqt_crm_chat_lead', 'permission_callback' => '__return_true',
+	]);
+});
+
+function pqt_crm_chat_lead(WP_REST_Request $r) {
+	$no = fn($msg, $code = 400) => new WP_REST_Response(['ok' => false, 'message' => $msg], $code);
+	$in = pqt_crm_settings('inbound');
+	if (empty($in['chatbot_enabled'])) return $no('Please contact us on WhatsApp.', 503);
+	if ((string) $r->get_param('website') !== '') return new WP_REST_Response(['ok' => true], 200); // bot trap, answer quietly
+
+	// at most 5 requests an hour from one address
+	$k = 'pqt_chat_rl_' . md5(pqt_crm_ip());
+	$n = (int) get_transient($k);
+	if ($n >= 5) return $no('Too many requests. Please message us on WhatsApp instead.', 429);
+	set_transient($k, $n + 1, HOUR_IN_SECONDS);
+
+	$s = fn($p, $max = 190) => mb_substr(sanitize_text_field((string) $r->get_param($p)), 0, $max);
+	$name = $s('name', 120);
+	$phone = $s('phone', 40);
+	$email = strtolower(sanitize_email((string) $r->get_param('email')));
+	$msg = mb_substr(sanitize_textarea_field((string) $r->get_param('message')), 0, 2000);
+	if (strlen(preg_replace('/\D/', '', $phone)) < 7 && $email === '') return $no('Please enter a phone number or email so our team can reach you.');
+	$consent = (bool) $r->get_param('consent');
+	$page = esc_url_raw((string) $r->get_param('page'));
+	$transcript = array_slice(array_filter((array) $r->get_param('transcript'), 'is_array'), -30);
+	$asked = implode(' ', array_map(fn($m) => (string) ($m['t'] ?? ''), array_filter($transcript, fn($m) => ($m['w'] ?? '') === 'user')));
+
+	$d = [
+		'name' => $name, 'phone' => $phone, 'email' => $email,
+		'service' => pqt_crm_guess_service($asked . ' ' . $msg . ' ' . $page),
+		'original_enquiry' => $msg,
+		'source' => 'chatbot', 'source_detail' => 'Asked to talk to a person',
+		'contact_pref' => $phone !== '' ? 'whatsapp' : 'email',
+		'consent_channels' => $consent ? array_filter([$phone !== '' ? 'whatsapp' : '', $phone !== '' ? 'phone' : '', $email !== '' ? 'email' : '']) : [],
+		'consent_note' => $consent ? 'Agreed in the website chat to be contacted.' : '',
+		'priority' => 'high',
+	] + pqt_crm_attr_fields(pqt_crm_attr_from_cookie(), $page);
+	[$id, $status] = pqt_crm_intake_finish($d);
+	if (!$id) return $no('Sorry, that did not work. Please message us on WhatsApp.', 500);
+
+	// keep the chat, so the team sees what was already asked and answered
+	if ($transcript) {
+		$conv = pqt_crm_conversation_for($id, 'chat');
+		foreach ($transcript as $m) {
+			$t = mb_substr(trim(sanitize_textarea_field((string) ($m['t'] ?? ''))), 0, 1500);
+			if ($t === '') continue;
+			pqt_crm_add_message($conv, ($m['w'] ?? '') === 'user' ? 'in' : 'out', ($m['w'] ?? '') === 'user' ? 'customer' : 'automation', $t, 'received');
+		}
+	}
+	return new WP_REST_Response(['ok' => true], 200);
+}
+
+/* ---------- tell the assigned person ---------- */
+
+add_action('pqt_crm_lead_assigned', function ($lead_id, $to, $kind) {
+	if (!$to || $kind === 'human') return; // people handing over leave a comment and the receiver sees it in the CRM
+	$set = pqt_crm_settings('assignment');
+	$lead = pqt_crm_lead($lead_id);
+	if (!$lead) return;
+	$due = gmdate('Y-m-d H:i:s', time() + HOUR_IN_SECONDS);
+	pqt_crm_add_task($lead_id, $to, 'call', $due, 'New ' . pqt_crm_label(pqt_crm_sources(), $lead->source) . ' lead: contact the customer.', 'automation');
+	if (!empty($set['notify'])) pqt_crm_queue('notify_owner', ['lead' => (int) $lead_id, 'to' => (int) $to], 'notify:' . $lead_id . ':' . $to, 0, 3);
+}, 10, 3);
+
+add_filter('pqt_crm_job_notify_owner', function ($res, $p) {
+	$lead = pqt_crm_lead((int) ($p['lead'] ?? 0));
+	$acc = pqt_crm_account((int) ($p['to'] ?? 0));
+	if (!$lead || !$acc || $acc->status !== 'active' || (int) $lead->owner_id !== (int) $acc->id) return true; // nothing to tell any more
+	$svc = $lead->service ? pqt_crm_label(pqt_crm_services(), $lead->service) : 'Not stated';
+	$body = "A new lead has been given to you.\n\n"
+		. 'Lead: ' . pqt_crm_lead_ref($lead) . ' ' . ($lead->name ?: '(no name)') . "\n"
+		. 'Source: ' . pqt_crm_label(pqt_crm_sources(), $lead->source) . ($lead->source_detail ? ' (' . $lead->source_detail . ')' : '') . "\n"
+		. "Service: $svc\n\n"
+		. "Open it in the CRM to see the contact details and what the customer asked:\n" . add_query_arg('id', (int) $lead->id, pqt_crm_url('lead'));
+	return pqt_crm_mail($acc->email, 'New lead ' . pqt_crm_lead_ref($lead), $body) ? true : 'The email could not be sent.';
+}, 10, 2);

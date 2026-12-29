@@ -518,3 +518,11 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - 8 SEO guides added as posts (staging and live), seeded by wordpress-theme/tools/seed-blogs-2026.php: Umrah package price, Ramadan Umrah, how to perform Umrah, Umrah visa from Pakistan, Umrah with elderly parents, Umrah for women, ziyarat places, best time for Umrah. Each has a unique Yoast title (53 to 60 characters) and description (147 to 160), one H1, a table of contents, internal links and common questions.
 - The blog page shows the newest 6 guides with a Load more guides button. All cards stay in the HTML for crawlers.
 - Homepage calculator section: the text sits at the top and stays in view (sticky) on desktop instead of being vertically centred.
+
+## 2026-12-29: CRM inbound intake (staging)
+- Website forms (Contact Form 7) now also create CRM leads. Each lead records the service, travel month, passengers, consent, contact preference, the first landing page, UTM and Google or Facebook click, and the page it was sent from. Repeat enquiries merge into the same lead.
+- The chatbot "Talk to a person" reply and a new "call me back" reply show a short call-back form. It sends the name, phone and chat transcript to the CRM as a high-priority lead.
+- New leads are assigned automatically when Settings > Assignment is set to round robin or service (it is currently manual). The assigned person gets a call task due in one hour and an email without customer details.
+- A thank-you email goes only with consent, and only when automation and the email channel are on. Both are currently off.
+- Tests: v07 64/64, v04 102/102, v05 77/77, v06 53/54 (the one failure was a leftover QA lead from a manual test, now removed).
+- CRM sidebar menu now scrolls. Chat form buttons and inputs are at least 48px.

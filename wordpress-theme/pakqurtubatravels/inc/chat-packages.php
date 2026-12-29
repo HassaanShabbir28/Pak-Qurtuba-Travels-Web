@@ -193,3 +193,31 @@ add_action('wp_footer', function () {
 		. 'c.greeting.chips=d.seasons.slice(0,2).concat(c.greeting.chips.filter(function(x){return x!=="Umrah packages"})).slice(0,6);'
 		. 'd.intents.forEach(function(i){i.keywords=i.keywords.map(String)});Array.prototype.push.apply(c.intents,d.intents);});</script>' . "\n";
 }, 20);
+
+
+/**
+ * Chat to CRM: when the CRM plugin is active, "Talk to a person" also offers a short call-back form
+ * in the chat. It posts to the CRM (pqt-crm/v1/chat-lead) with the chat so far; the CRM makes the lead.
+ */
+add_action('wp_footer', function () {
+	if (is_admin() || !function_exists('pqt_crm_safely')) return;
+	$form = '<form class="chat-lead" novalidate><p class="chat-lead__title">Or leave your number and our team will call or WhatsApp you back:</p>'
+		. '<label><span class="visually-hidden">Your name</span><input name="name" autocomplete="name" placeholder="Your name" maxlength="120"></label>'
+		. '<label><span class="visually-hidden">Phone or WhatsApp number</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Phone or WhatsApp number" maxlength="40" required></label>'
+		. '<label class="visually-hidden">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>'
+		. '<label class="chat-lead__consent"><input type="checkbox" name="consent" value="1" checked> Pak Qurtuba Travels may contact me about this enquiry.</label>'
+		. '<button type="submit" class="btn btn--gold btn--sm">Request a call back</button><p class="chat-lead__note" role="status"></p></form>';
+	$cfg = wp_json_encode(['url' => rest_url('pqt-crm/v1/chat-lead'), 'form' => $form], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
+	?>
+<script>document.addEventListener("DOMContentLoaded",function(){var c=window.PQ&&PQ.data&&PQ.data.chat;if(!c)return;var cfg=<?php echo $cfg; // phpcs:ignore ?>;
+c.intents.forEach(function(i){if(i.id==="human"){i.reply='<p>Of course. You can reach our team directly:</p><p><a href="{whatsapp}" target="_blank" rel="noopener">WhatsApp us</a> or call <a href="{phone}">{phoneDisplay}</a>.</p>'+cfg.form;}});
+c.intents.push({id:"callback",keywords:["call me","call back","callback","call me back","mujhe call","call karein","call kar do","rabta karein","contact me","number de raha","my number"],reply:"<p>Happy to arrange that.</p>"+cfg.form,chips:["Umrah packages"]});
+document.addEventListener("submit",function(e){var f=e.target;if(!f.classList||!f.classList.contains("chat-lead"))return;e.preventDefault();var note=f.querySelector(".chat-lead__note"),btn=f.querySelector("button"),ph=f.phone.value.trim();
+if(ph.replace(/\D/g,"").length<7){note.textContent="Please enter a phone or WhatsApp number.";f.phone.focus();return;}
+var log=f.closest(".chat__log"),tr=[];if(log)log.querySelectorAll(".msg").forEach(function(m){if(m.classList.contains("msg--typing")||m.contains(f)||m.querySelector(".chat-lead"))return;var t=(m.innerText||"").trim();if(t)tr.push({w:m.classList.contains("msg--user")?"user":"bot",t:t.slice(0,1500)});});
+btn.disabled=true;note.textContent="Sending…";
+fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.name.value.trim(),phone:ph,consent:f.consent.checked,website:f.website.value,page:location.href,transcript:tr.slice(-30)})})
+.then(function(r){return r.json().then(function(j){return{ok:r.ok&&j.ok,j:j}})}).then(function(x){if(x.ok){f.innerHTML='<p class="chat-lead__done">Thank you. Our team will contact you during office hours (Monday to Saturday, 10:00 to 19:00). For anything urgent, message us on WhatsApp.</p>';}else{btn.disabled=false;note.textContent=(x.j&&x.j.message)||"Sorry, that did not work. Please message us on WhatsApp.";}})
+.catch(function(){btn.disabled=false;note.textContent="Sorry, that did not work. Please message us on WhatsApp.";});});});</script>
+	<?php
+}, 21);

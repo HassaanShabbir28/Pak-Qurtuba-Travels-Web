@@ -31,7 +31,7 @@ function pqt_crm_load() {
 	static $loaded = null;
 	if ($loaded !== null) return $loaded;
 	$loaded = false;
-	foreach (['helpers', 'accounts', 'roles', 'mfa', 'session', 'tokens', 'activity', 'team', 'self', 'settings', 'queue', 'channels', 'leads', 'lead-actions', 'webhooks', 'router', 'cli'] as $m) {
+	foreach (['helpers', 'accounts', 'roles', 'mfa', 'session', 'tokens', 'activity', 'team', 'self', 'settings', 'queue', 'channels', 'leads', 'lead-actions', 'intake', 'webhooks', 'router', 'cli'] as $m) {
 		require_once PQT_CRM_DIR . 'includes/' . $m . '.php';
 	}
 	return $loaded = true;
@@ -70,6 +70,30 @@ add_filter('query_vars', fn($v) => array_merge($v, ['pqt_crm']));
 add_filter('redirect_canonical', fn($r) => get_query_var('pqt_crm') ? false : $r);
 
 if (pqt_crm_request_needs_crm()) pqt_crm_load();
+
+/* ---------- public website hand-off (only these few lines run on public pages) ---------- */
+
+// Website forms: every Contact Form 7 submission also becomes a CRM lead (includes/intake.php).
+add_action('wpcf7_before_send_mail', function ($form) {
+	if (!class_exists('WPCF7_Submission')) return;
+	$sub = WPCF7_Submission::get_instance();
+	if (!$sub) return;
+	$data = (array) $sub->get_posted_data();
+	$meta = [
+		'id' => $form->id(), 'title' => $form->title(), 'url' => (string) $sub->get_meta('url'),
+		'labels' => function_exists('pq_form_labels') ? pq_form_labels($form) : [],
+	];
+	pqt_crm_safely(fn() => pqt_crm_intake_form($data, $meta, pqt_crm_attr_from_cookie()));
+}, 20);
+
+// First-visit attribution (landing page, referrer, UTM and ad click ids), kept 30 days in a cookie
+// and read when the visitor sends a form or chat. Nothing is stored for visitors who never enquire.
+add_action('wp_footer', function () {
+	if (is_admin() || get_query_var('pqt_crm')) return;
+	?>
+<script>(function(){try{if(document.cookie.indexOf('pqt_attr=')>-1)return;var u=new URL(location.href),q=u.searchParams,r=document.referrer,a={lp:location.origin+location.pathname};if(r&&r.indexOf(location.host)<0)a.ref=r.split('?')[0];[['us','utm_source'],['um','utm_medium'],['uc','utm_campaign'],['ut','utm_term'],['gclid','gclid'],['fbclid','fbclid']].forEach(function(p){var v=q.get(p[1]);if(v)a[p[0]]=v.slice(0,120)});document.cookie='pqt_attr='+encodeURIComponent(JSON.stringify(a))+';path=/;max-age=2592000;SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}})();</script>
+	<?php
+}, 50);
 
 register_activation_hook(__FILE__, function () {
 	pqt_crm_load();
