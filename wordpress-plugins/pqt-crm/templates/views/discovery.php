@@ -27,7 +27,7 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
     <li><strong>Reply</strong> where the platform allows, using the suggested answer.</li>
     <li><strong>Convert</strong> to a lead when the person shares contact details or replies.</li>
   </ol>
-  <p class="hint">For now, add posts you find yourself. Posts in Facebook groups are always answered by a person from the company page. No fake profiles and no bulk messages.</p>
+  <p class="hint">Use the ready-made searches below to find posts, then add them here. The CRM reads each post and suggests the service, a relevance score and a reply. Posts in Facebook groups are always answered by a person from the company page. No fake profiles and no bulk messages.</p>
 </section>
 
 <section class="stats stats--strip reveal" aria-label="Discovery numbers">
@@ -37,6 +37,18 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
   <div class="stat"><span class="stat__num"><?php echo (int) $counts['responded']; ?></span><span class="stat__label">Replied to us</span></div>
   <div class="stat"><span class="stat__num"><?php echo (int) $counts['converted']; ?></span><span class="stat__label">Became leads</span></div>
 </section>
+
+<details class="card reveal more" id="search-now">
+  <summary class="card__title"><svg class="i"><use href="#i-search"/></svg> Search for new enquiries</summary>
+  <p class="hint">Each keyword opens a search in a new tab: Google (last week), Facebook posts, Facebook groups (last month) and Reddit. Open the posts where someone is asking for a service, then paste them in "Add a found enquiry". Keywords are changed in Settings › Outbound discovery.</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Keyword</th><th>Search on</th></tr></thead>
+    <tbody><?php foreach (pqt_crm_discovery_searches() as $sr) : ?><tr>
+      <td><?php echo esc_html($sr['keyword']); ?></td>
+      <td><div class="btn-row"><?php foreach ($sr['links'] as $l => $u) : ?><a class="btn btn--ghost btn--sm" href="<?php echo esc_url($u); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($l); ?></a><?php endforeach; ?></div></td>
+    </tr><?php endforeach; ?></tbody>
+  </table></div>
+</details>
 
 <section class="card reveal">
   <div class="card__head">
@@ -58,6 +70,7 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
           <time class="muted small"><?php echo esc_html(($d->found_kind === 'human' ? 'Added by ' . ($by ? $by->display_name : 'team') : 'Found automatically') . ' · ' . pqt_crm_when($d->created_at)); ?></time>
         </div>
         <blockquote class="quote"><?php echo nl2br(esc_html($d->enquiry)); ?></blockquote>
+        <?php if ($d->travel_info !== '' || $d->note !== '') : ?><p class="small"><?php if ($d->travel_info !== '') echo '<strong>Mentions:</strong> ' . esc_html($d->travel_info) . ' '; ?><?php if ($d->note !== '') echo '<span class="muted">' . esc_html($d->note) . '</span>'; ?></p><?php endif; ?>
         <p class="small muted">
           <?php if ($d->author !== '') echo 'By ' . esc_html($d->author) . ' · '; ?>
           <?php if ($d->published_at) echo 'Posted ' . esc_html(wp_date('j M Y', strtotime($d->published_at . ' UTC'))) . ' · '; ?>
@@ -117,7 +130,7 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
       <label class="field"><span class="field__label">Dates / passengers mentioned</span><input class="input" name="travel_info" maxlength="255" placeholder="e.g. Ramadan, 4 adults, from Lahore"></label>
     </div>
     <label class="field"><span class="field__label">What they wrote</span><textarea class="input" name="enquiry" rows="3" required maxlength="5000"></textarea><span class="field__error">Please paste the enquiry text.</span></label>
-    <p class="hint">Only public posts where someone asks for a travel service. The same link cannot be added twice.</p>
+    <p class="hint">Only public posts where someone asks for a travel service. Leave Service and the dates box empty to let the CRM fill them in. The same link or text cannot be added twice.</p>
     <button class="btn btn--primary btn--sm" type="submit">Save for review</button>
   </form>
 </details>

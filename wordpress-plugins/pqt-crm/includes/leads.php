@@ -930,7 +930,11 @@ function pqt_crm_add_discovery(array $d, $kind = 'human') {
 	$url = esc_url_raw((string) ($d['source_url'] ?? ''));
 	$text = mb_substr(sanitize_textarea_field((string) ($d['enquiry'] ?? '')), 0, 5000);
 	if ($text === '') return [0, 'Please paste the enquiry text.'];
-	$hash = $url !== '' ? hash('sha256', strtolower(preg_replace('/[?#].*$/', '', $url))) : null;
+	$hash = $url !== '' ? hash('sha256', strtolower(preg_replace('/[?#].*$/', '', $url))) : hash('sha256', 'text:' . strtolower(preg_replace('/\s+/', ' ', trim($text))));
+	$a = pqt_crm_discovery_analyse($text, (string) ($d['published_at'] ?? ''));
+	foreach (['service', 'travel_info', 'keyword', 'suggested_reply'] as $f) if (empty($d[$f]) && $a[$f] !== '') $d[$f] = $a[$f];
+	if (empty($d['relevance'])) $d['relevance'] = $a['relevance'];
+	if (empty($d['note']) && $a['flags']) $d['note'] = implode(' ', $a['flags']);
 	if ($hash) {
 		$seen = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE url_hash = %s", $hash));
 		if ($seen) return [$seen, 'duplicate'];
@@ -952,7 +956,7 @@ function pqt_crm_add_discovery(array $d, $kind = 'human') {
 		'suggested_reply' => mb_substr(sanitize_textarea_field((string) ($d['suggested_reply'] ?? '')), 0, 3000),
 		'channels'        => mb_substr(sanitize_text_field((string) ($d['channels'] ?? '')), 0, 190),
 		'eligibility'     => 'review',
-		'status'          => $kind === 'human' ? 'relevant' : 'discovered',
+		'status'          => $a['excluded'] ? 'review' : ($kind === 'human' ? 'relevant' : 'discovered'),
 		'found_by'        => $me ? (int) $me->id : 0,
 		'found_kind'      => $kind,
 		'note'            => mb_substr(sanitize_text_field((string) ($d['note'] ?? '')), 0, 500),
@@ -962,6 +966,72 @@ function pqt_crm_add_discovery(array $d, $kind = 'human') {
 	$id = (int) $wpdb->insert_id;
 	if ($kind === 'human') pqt_crm_log('discovery_add', 'Found enquiry #' . $id . ($url ? ' ' . $url : ''));
 	return [$id, 'created'];
+}
+
+/**
+ * Reads a public post and suggests: the service, a relevance score (0-100), dates and passengers it
+ * mentions, the keyword it matched and a reply. Works on English, Urdu and Roman Urdu with simple
+ * word lists, so it is free and needs no AI service. Staff always review the result.
+ */
+function pqt_crm_discovery_analyse($text, $published = '') {
+	$t = ' ' . mb_strtolower(preg_replace('/\s+/u', ' ', (string) $text)) . ' ';
+	$set = pqt_crm_settings('outbound');
+	$has = function (array $words) use ($t) { foreach ($words as $w) if (mb_strpos($t, $w) !== false) return $w; return ''; };
+	$svc_words = [
+		'ramadan_umrah' => ['ramadan umrah', 'ramzan umrah', 'ramzan mein umrah', 'ramadan mein umrah', 'رمضان'],
+		'hajj'          => ['hajj', ' haj ', 'حج'],
+		'umrah'         => ['umrah', 'umra ', 'umrah', 'عمرہ', 'عمره'],
+		'visa'          => [' visa', 'visit visa', 'ویزا'],
+		'flight_intl'   => ['air ticket', 'airline ticket', 'flight to', 'ticket to', 'return ticket', 'one way ticket', 'flight from', 'ticket chahiye', 'ٹکٹ'],
+		'hotel'         => ['hotel in makkah', 'hotel in madinah', 'hotel booking', 'hotel chahiye'],
+		'tour'          => ['tour package', 'honeymoon', 'holiday package', 'trip to baku', 'trip to turkey', 'dubai trip'],
+	];
+	$service = ''; $hit = '';
+	foreach ($svc_words as $k => $ws) if (($w = $has($ws)) !== '') { $service = $k; $hit = trim($w); break; }
+	$ask = $has(['looking for', 'need ', 'chahiye', 'chaiye', 'chahye', 'recommend', 'suggest', 'koi bata', 'bata sakta', 'bata dain', 'bata den', 'any good', 'best agency', 'best travel', 'reasonable', 'affordable', 'cheap', 'price', 'rates', 'kitne ka', 'kitna kharcha', 'how much', 'jana hai', 'jaana hai', 'plan kar', 'planning', '?', 'چاہیے', 'بتائیں']);
+	$kw = '';
+	foreach (preg_split('/\r\n|\r|\n/', (string) ($set['keywords'] ?? '')) as $k) { $k = trim($k); if ($k !== '' && mb_strpos($t, mb_strtolower($k)) !== false) { $kw = $k; break; } }
+	$score = ($service ? 45 : 0) + ($ask ? 30 : 0) + ($kw ? 15 : 0);
+	$info = [];
+	$t = preg_replace_callback('/\b(one|two|three|four|five|six|seven|eight|nine|ten|do|teen|char|chaar|panch|paanch|chay|che)\b(?=\s*(adults?|persons?|people|pax|log|afrad|members|bande|passengers))/u', fn($m) => (string) ['one'=>1,'two'=>2,'three'=>3,'four'=>4,'five'=>5,'six'=>6,'seven'=>7,'eight'=>8,'nine'=>9,'ten'=>10,'do'=>2,'teen'=>3,'char'=>4,'chaar'=>4,'panch'=>5,'paanch'=>5,'chay'=>6,'che'=>6][$m[1]], $t);
+	if (preg_match('/(\d{1,2})\s*(adults?|persons?|people|pax|log|afrad|members|bande|passengers)/u', $t, $m)) { $info[] = $m[1] . ' ' . $m[2]; $score += 5; }
+	if (preg_match('/(family|ammi|abbu|parents|wife|husband|bachon|bachay|kids|children)/u', $t, $m)) $info[] = 'with ' . $m[1];
+	if (preg_match('/\b(jan(?:uary)?|feb(?:ruary)?|march|april|may|june|july|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|ramadan|ramzan|eid|december|next month|agle mahine)\b/u', $t, $m)) { $info[] = $m[1]; $score += 5; }
+	if (preg_match('/\b(from|se|sy)\s+(lahore|karachi|islamabad|multan|faisalabad|peshawar|sialkot|quetta|london|manchester|birmingham|dubai)\b|\b(lahore|karachi|islamabad|multan|faisalabad|peshawar|sialkot|quetta)\s+(se|sy|from)\b/u', $t, $m)) $info[] = 'from ' . ucfirst($m[2] ?: $m[3]);
+	if (preg_match('/(budget|under|within|tak)\s*(rs\.?|pkr)?\s*([\d,.]+\s*(lakh|lac|k|thousand)?)/u', $t, $m)) $info[] = 'budget ' . trim($m[3]);
+	$flags = [];
+	$excl = '';
+	foreach (preg_split('/\r\n|\r|\n/', (string) ($set['exclude'] ?? '')) as $x) { $x = trim(mb_strtolower($x)); if ($x !== '' && mb_strpos($t, $x) !== false) { $excl = $x; break; } }
+	if ($has(['we offer', 'contact us for', 'book now', 'our packages', 'hamare package', 'dm for price', 'inbox for details', 'call now'])) { $flags[] = 'Looks like another agency\'s advert.'; $score -= 40; }
+	if ($excl !== '') { $flags[] = 'Has an excluded word: "' . $excl . '".'; $score -= 50; }
+	if ($published && ($ts = strtotime($published)) && $ts < time() - max(1, (int) ($set['freshness_days'] ?? 14)) * DAY_IN_SECONDS) { $flags[] = 'Older than ' . (int) $set['freshness_days'] . ' days, may be stale.'; $score -= 20; }
+	$score = max(0, min(100, $score));
+	$names = pqt_crm_services();
+	$what = $service ? $names[$service] : 'Umrah and Hajj';
+	$about = $service === 'visa' ? 'visa processing' : ($service === 'hotel' ? 'hotel bookings in Makkah and Madinah' : (in_array($service, ['flight_intl'], true) ? 'air tickets' : $what . ' packages'));
+	$reply = 'Assalamualaikum! Pak Qurtuba Travels has arranged ' . $about . ' since 2002'
+		. ($info ? ' and can plan this for you (' . implode(', ', array_slice($info, 0, 3)) . ')' : '')
+		. '. You are welcome to message us on WhatsApp at +92 311 1276454 or see the details at pakqurtubatravels.com.';
+	return ['service' => $service, 'relevance' => $score, 'travel_info' => implode(', ', $info), 'keyword' => $kw ?: $hit,
+		'suggested_reply' => $reply, 'flags' => $flags, 'excluded' => $excl !== '' || $score < (int) ($set['min_relevance'] ?? 60) / 2];
+}
+
+/** Ready-made searches for the team: each keyword on Google (past week), Facebook posts and Reddit. */
+function pqt_crm_discovery_searches() {
+	$set = pqt_crm_settings('outbound');
+	$out = [];
+	foreach (preg_split('/\r\n|\r|\n/', (string) ($set['keywords'] ?? '')) as $k) {
+		$k = trim($k);
+		if ($k === '') continue;
+		$q = rawurlencode('"' . $k . '"');
+		$out[] = ['keyword' => $k, 'links' => [
+			'Google, past week' => 'https://www.google.com/search?q=' . $q . '&tbs=qdr:w',
+			'Facebook posts'    => 'https://www.facebook.com/search/posts/?q=' . rawurlencode($k),
+			'Facebook groups'   => 'https://www.google.com/search?q=' . rawurlencode('site:facebook.com/groups "' . $k . '"') . '&tbs=qdr:m',
+			'Reddit'            => 'https://www.reddit.com/search/?q=' . rawurlencode($k) . '&sort=new&t=month',
+		]];
+	}
+	return $out;
 }
 
 function pqt_crm_discoveries($status = '', $limit = 200) {

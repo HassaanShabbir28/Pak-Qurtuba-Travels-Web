@@ -169,14 +169,14 @@ $sw = function ($name, $label, $help, $on) {
         <p class="hint">Company knowledge (packages, prices, hotels, inclusions, FAQs) is read live from the website's package data, so the assistant always uses the latest approved prices. It never invents prices, dates or discounts and never claims to be a person.</p>
 
       <?php elseif ($tab === 'followups') : ?>
-        <?php $sw('enabled', 'Automatic follow-ups on', 'Only for customers who agreed to be contacted, within each platform\'s rules.', (bool) $s['enabled']); ?>
+        <?php $sw('enabled', 'Automatic follow-ups on', 'When a customer has not been contacted for a while, the lead\'s owner gets a follow-up task in My tasks. Nothing is sent to the customer by itself.', (bool) $s['enabled']); ?>
         <div class="form-grid">
           <label class="field"><span class="field__label">First follow-up after (hours without reply)</span><input class="input" type="number" name="first_after_h" min="1" max="720" value="<?php echo (int) $s['first_after_h']; ?>"></label>
           <label class="field"><span class="field__label">Then every (hours)</span><input class="input" type="number" name="then_every_h" min="12" max="720" value="<?php echo (int) $s['then_every_h']; ?>"></label>
           <label class="field"><span class="field__label">At most (follow-ups per lead)</span><input class="input" type="number" name="max" min="0" max="5" value="<?php echo (int) $s['max']; ?>"></label>
         </div>
-        <?php $sw('quiet_hours', 'Only during business hours', 'Follow-ups wait until the next working hour.', (bool) $s['quiet_hours']); ?>
-        <p class="hint">Follow-ups always stop when the customer opts out, says they are not interested, books, when a team member takes over, when the limit is reached, or when the channel no longer allows a message.</p>
+        <?php $sw('quiet_hours', 'Only during business hours', 'Tasks are only added Monday to Saturday, 10:00 to 21:00.', (bool) $s['quiet_hours']); ?>
+        <p class="hint">Only for leads someone is working on (Contacted to Booking pending) that have no open task. Follow-ups always stop when the customer opts out, says they are not interested, books, when a team member takes over, when the limit is reached, or when the channel no longer allows a message.</p>
 
       <?php elseif ($tab === 'assignment') : $people = pqt_crm_lead_assignees(); ?>
         <fieldset class="field"><legend class="field__label">New leads without an owner</legend><div class="role-pick">

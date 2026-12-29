@@ -249,7 +249,7 @@ function pqt_crm_handle_discovery_action() {
 	if ($do === 'add') {
 		[$id, $how] = pqt_crm_add_discovery($p, 'human');
 		if (!$id) return ['error', $how];
-		return $how === 'duplicate' ? ['error', 'This link was already added (#' . $id . '). Nothing new was saved.'] : ['success', 'Enquiry saved for review.'];
+		return $how === 'duplicate' ? ['error', 'This post was already added (#' . $id . '). Nothing new was saved.'] : ['success', 'Enquiry saved for review. The service, relevance and a reply were filled in for you: check them before replying.'];
 	}
 
 	$d = pqt_crm_discovery(absint($p['discovery_id'] ?? 0));

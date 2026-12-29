@@ -609,7 +609,7 @@
             "name": "contact_google_maps_url",
             "aria-label": "",
             "type": "url",
-            "instructions": "Link to the office on Google Maps. Shown under the address in the footer and used in the schema.",
+            "instructions": "Link to the office on Google Maps. The address in the footer opens it, and it is used in the schema.",
             "required": 0,
             "conditional_logic": false,
             "wrapper": {
@@ -622,11 +622,11 @@
         },
         {
             "key": "field_pq_contact_gmaps_label",
-            "label": "Contact Google Maps Link Text",
+            "label": "Contact Google Maps Tooltip",
             "name": "contact_google_maps_label",
             "aria-label": "",
             "type": "text",
-            "instructions": "Text of the Google Maps link in the footer.",
+            "instructions": "Tooltip shown when someone points at the address in the footer.",
             "required": 0,
             "conditional_logic": false,
             "wrapper": {

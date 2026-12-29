@@ -222,7 +222,62 @@ function pqt_crm_schedule_periodic() {
 	pqt_crm_queue('purge', [], 'purge-' . gmdate('Y-m-d'), 0, 9);
 	pqt_crm_queue('health', [], 'health-' . gmdate('Y-m-d-H'), 0, 9);
 	pqt_crm_queue('remind', [], 'remind-' . gmdate('Y-m-d-H') . '-' . intdiv((int) gmdate('i'), 15), 0, 6);
+	pqt_crm_queue('followup', [], 'followup-' . gmdate('Y-m-d-H'), 0, 6);
 }
+
+/* ---------- follow-ups ---------- */
+
+/**
+ * Every hour: a lead that is being worked on, with no open task and no contact for a while, gets a
+ * follow-up task for its owner (Settings › Follow-ups). First after "first_after_h" hours, then every
+ * "then_every_h" hours, at most "max" times. Never for opted-out, lost, closed or booked leads.
+ * This only creates tasks for staff; it does not message customers.
+ */
+function pqt_crm_followups_due($limit = 100) {
+	$set = pqt_crm_settings('followups');
+	if (empty($set['enabled']) || (int) $set['max'] < 1) return [];
+	global $wpdb;
+	$lt = pqt_crm_table('crm_leads');
+	$tt = pqt_crm_table('crm_tasks');
+	$rows = $wpdb->get_results($wpdb->prepare(
+		"SELECT l.id, l.owner_id, l.name,
+			GREATEST(COALESCE(l.last_contact_at, l.assigned_at, l.created_at), COALESCE(l.assigned_at, l.created_at),
+				COALESCE((SELECT MAX(COALESCE(t.done_at, t.created_at)) FROM $tt t WHERE t.lead_id = l.id), l.created_at)) AS ref_at,
+			(SELECT COUNT(*) FROM $tt t WHERE t.lead_id = l.id AND t.kind = 'follow_up' AND t.created_kind = 'automation') AS auto_n
+		 FROM $lt l
+		 WHERE l.deleted_at IS NULL AND l.owner_id > 0 AND l.opted_out = 0
+		   AND l.stage IN ('contacted','responded','requirements','qualified','assigned','quoted','follow_up','booking_pending')
+		   AND l.qualification NOT IN ('not_interested','opted_out')
+		   AND NOT EXISTS (SELECT 1 FROM $tt t WHERE t.lead_id = l.id AND t.status = 'open')
+		 ORDER BY l.id LIMIT %d", $limit * 3));
+	$out = [];
+	foreach ($rows as $r) {
+		$n = (int) $r->auto_n;
+		if ($n >= (int) $set['max']) continue;
+		$wait = ($n === 0 ? (int) $set['first_after_h'] : (int) $set['then_every_h']) * HOUR_IN_SECONDS;
+		if (time() - strtotime($r->ref_at . ' UTC') < $wait) continue;
+		$r->auto_n = $n;
+		$out[] = $r;
+		if (count($out) >= $limit) break;
+	}
+	return $out;
+}
+
+add_filter('pqt_crm_job_followup', function () {
+	$set = pqt_crm_settings('followups');
+	if (empty($set['enabled'])) return true;
+	if (!empty($set['quiet_hours']) && !pqt_crm_office_open()) return true;
+	foreach (pqt_crm_followups_due() as $r) {
+		$acc = pqt_crm_account($r->owner_id);
+		if (!$acc || $acc->status !== 'active') continue;
+		$k = $r->auto_n + 1;
+		$since = wp_date('j M', strtotime($r->ref_at . ' UTC'), new DateTimeZone('Asia/Karachi'));
+		pqt_crm_add_task($r->id, $r->owner_id, 'follow_up', pqt_crm_now(),
+			"Follow-up $k of " . (int) $set['max'] . ": no contact since $since. Call or message the customer. If they are not interested, mark the lead Lost.", 'automation');
+		pqt_crm_lead_event($r->id, 'system', "Follow-up $k of " . (int) $set['max'] . ' added for ' . $acc->display_name . ' (no contact since ' . $since . ').', [], 'automation');
+	}
+	return true;
+}, 10, 3);
 
 /* ---------- staff reminders for late calls ---------- */
 
