@@ -11,7 +11,7 @@ $caps  = pqt_crm_caps();
 $hour  = (int) wp_date('G');
 $greet = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
 $team  = pqt_crm_can('pqt_manage_team') ? pqt_crm_team_members() : [];
-$recent = pqt_crm_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pqt_crm_recent_activity(6, $me->id);
+$recent = pqt_crm_can('pqt_view_reports') ? pqt_crm_recent_activity(6, 0, true) : pqt_crm_recent_activity(6, $me->id, true);
 ?>
 <section class="hero reveal">
   <div>
@@ -36,8 +36,8 @@ $recent = pqt_crm_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pqt_crm
 <?php endif; ?>
 
 <div class="grid grid--2">
-  <section class="card reveal">
-    <h3 class="card__title"><svg class="i"><use href="#i-lock"/></svg> Your access</h3>
+  <details class="card reveal more">
+    <summary class="card__title"><svg class="i"><use href="#i-lock"/></svg> What I can do here</summary>
     <ul class="access">
       <?php foreach ($caps as $cap => $text) : $ok = pqt_crm_can($cap); ?>
         <li class="<?php echo $ok ? 'is-on' : 'is-off'; ?>">
@@ -45,7 +45,7 @@ $recent = pqt_crm_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pqt_crm
         </li>
       <?php endforeach; ?>
     </ul>
-  </section>
+  </details>
 
   <section class="card reveal">
     <h3 class="card__title"><svg class="i"><use href="#i-log"/></svg> <?php echo pqt_crm_can('pqt_view_reports') ? 'Recent team activity' : 'Your recent activity'; ?></h3>
@@ -56,7 +56,7 @@ $recent = pqt_crm_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pqt_crm
         <?php endforeach; ?>
       </ol>
     <?php else : ?>
-      <div class="empty"><p>No activity yet. Sign-ins and changes will appear here.</p></div>
+      <div class="empty"><p>No work recorded yet. Leads, hand-overs and updates will show here.</p></div>
     <?php endif; ?>
   </section>
 </div>
@@ -76,12 +76,3 @@ $recent = pqt_crm_can('pqt_view_reports') ? pqt_crm_recent_activity(6) : pqt_crm
 </section>
 <?php endif; ?>
 
-<section class="card card--soft reveal">
-  <h3 class="card__title">What comes next</h3>
-  <ol class="steps">
-    <li><strong>Website forms and the chatbot</strong> create leads here automatically, with the page and package they came from.</li>
-    <li><strong>WhatsApp, Messenger, Instagram and email</strong> conversations arrive in the Inbox (after the company accounts are approved).</li>
-    <li><strong>The AI assistant</strong> answers customers from approved package data, asks qualification questions and hands over to the team.</li>
-    <li><strong>Reports</strong> comparing inbound and outbound results, conversions and team performance.</li>
-  </ol>
-</section>

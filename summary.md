@@ -536,3 +536,12 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Leads list: Asana-style "Assign" picker in the Owner column (search, pick person, short note, Assign). Tested: hand-over saved with comment.
 - Fixed the picker panel opening off screen on the right (card animation kept a transform; now it clears after the animation).
 - Lead page no longer scrolls sideways on mobile (long text wraps). Simple 5-step progress, "Add lead" form folded by default, sidebar scrolls.
+
+## 2026-12-29: Whole CRM UI pass, every role, three screen sizes (staging)
+- Tested by logging in as Admin (same screens as Supervisor, incl. Automation settings), Manager, Team Member and Auto Leads Operator at 1366, 768 and 390 px: every page 200, no PHP or JS errors, no sideways scroll.
+- Overview: "Your access" folded into "What I can do here", technical "What comes next" removed, recent activity shows real work (no sign-in noise). Sidebar "Coming next" box removed.
+- Team: status/role badges on one line, search and Add member side by side, buttons no longer break, add-member form folded, member cards on mobile.
+- Automation settings: Lead assignment table no longer widens the page on mobile/tablet.
+- Lead page: "Reason" and "Booking value" only show when needed (hidden attribute fix).
+- Discovery: add form folded; shorter plain help text. Inbox: website chat badge updated. Activity log: IP on one line; "handed over a lead" wording.
+- Checked functions: Team Member updates progress and notes on own lead, is blocked from other leads and Team page; Auto Leads Operator adds a found enquiry; picker hand-over works.

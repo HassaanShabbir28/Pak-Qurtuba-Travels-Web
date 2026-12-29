@@ -27,7 +27,7 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
     <li><strong>Reply</strong> where the platform allows, using the suggested answer.</li>
     <li><strong>Convert</strong> to a lead when the person shares contact details or replies.</li>
   </ol>
-  <p class="hint">Automatic search needs a search key (Automation settings › Messaging channels) and is added in a later step. Facebook groups have no official API, so posts found there are always answered by a person from the company page or account. We never use fake profiles, scraping or bulk messages.</p>
+  <p class="hint">For now, add posts you find yourself. Posts in Facebook groups are always answered by a person from the company page. No fake profiles and no bulk messages.</p>
 </section>
 
 <section class="stats stats--strip reveal" aria-label="Discovery numbers">
@@ -104,8 +104,8 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
   <?php endif; ?>
 </section>
 
-<section class="card reveal" id="add-found">
-  <h3 class="card__title"><svg class="i"><use href="#i-plus"/></svg> Add a found enquiry</h3>
+<details class="card reveal more" id="add-found">
+  <summary class="card__title"><svg class="i"><use href="#i-plus"/></svg> Add a found enquiry</summary>
   <form method="post" action="<?php echo esc_url(pqt_crm_url('discovery')); ?>" class="form" novalidate data-validate>
     <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="add">
     <div class="form-grid">
@@ -120,4 +120,4 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
     <p class="hint">Only public posts where someone asks for a travel service. The same link cannot be added twice.</p>
     <button class="btn btn--primary btn--sm" type="submit">Save for review</button>
   </form>
-</section>
+</details>

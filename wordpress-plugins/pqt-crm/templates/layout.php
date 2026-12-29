@@ -50,10 +50,6 @@ foreach (pqt_crm_caps() as $cap => $text) if (pqt_crm_can($cap)) $assistant['cap
         </a>
       <?php endforeach; ?>
     </nav>
-    <div class="side__soon">
-      <p class="side__soon-title">Coming next</p>
-      <p>Website and ad leads arriving automatically, messaging channels, the AI assistant and reports are being added step by step.</p>
-    </div>
     <div class="side__foot">
       <a class="nav__link" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener"><svg class="i"><use href="#i-globe"/></svg><span>View website</span></a>
     </div>

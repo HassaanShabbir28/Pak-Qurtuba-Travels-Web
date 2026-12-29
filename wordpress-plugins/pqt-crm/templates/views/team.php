@@ -72,8 +72,8 @@ $requests = $manage ? pqt_crm_password_requests() : [];
 </section>
 
 <?php if ($manage && $roles) : ?>
-<section class="card reveal" id="add-member">
-  <h2 class="card__title"><svg class="i"><use href="#i-plus"/></svg> Add a team member</h2>
+<details class="card reveal more" id="add-member">
+  <summary class="card__title"><svg class="i"><use href="#i-plus"/></svg> Add a team member</summary>
   <form method="post" class="form" enctype="multipart/form-data" novalidate data-validate>
     <?php echo pqt_crm_csrf_field('team'); // phpcs:ignore ?>
     <input type="hidden" name="do" value="add">
@@ -103,5 +103,5 @@ $requests = $manage ? pqt_crm_password_requests() : [];
       <button class="btn btn--primary" type="submit" data-loading-text="Adding…">Add team member</button>
     </div>
   </form>
-</section>
+</details>
 <?php endif; ?>

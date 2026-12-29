@@ -405,7 +405,7 @@ textarea.input{min-height:auto;resize:vertical;line-height:1.5}
 .settings .form>.field:first-of-type{margin-top:1rem}
 .keys{border:1px solid var(--line);border-radius:var(--r-sm);padding:.6rem 1rem 0;margin:0 0 1rem}
 .keys legend{font-weight:700;font-size:.9rem;padding:0 .4rem;display:flex;gap:.5rem;align-items:center}
-@media (max-width:900px){.settings{grid-template-columns:1fr}.settings__nav{position:static;display:flex;overflow-x:auto;gap:.3rem}.settings__link{white-space:nowrap}}
+@media (max-width:900px){.settings{grid-template-columns:minmax(0,1fr)}.settings__nav{position:static;display:flex;overflow-x:auto;gap:.3rem}.settings__link{white-space:nowrap}}
 @media (max-width:640px){.thread__msg{max-width:100%}.tasks li{flex-direction:column;align-items:stretch}.estop{flex-direction:column;align-items:stretch}}
 .stats--strip a.stat{text-decoration:none;color:inherit;transition:transform var(--dur) var(--ease)}.stats--strip a.stat:hover{transform:translateY(-2px)}
 .pager{display:flex;gap:.6rem;align-items:center;justify-content:flex-end;margin-top:1rem}
@@ -445,3 +445,17 @@ details.more>summary small{font-weight:500;font-size:.78rem}
 
 .stack{min-width:0}.stack>*{min-width:0}
 .quote,.card__title,.card p,.card td,.card dd{overflow-wrap:anywhere}
+
+/* account: clear gaps between password, two-step and email sections */
+.card > .card__title:not(:first-child){margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line)}
+.grid>details.card:not([open]){align-self:start}
+
+/* team table: one-line status, tools side by side, buttons in a row */
+.pill,.role-badge{white-space:nowrap}
+.card__tools{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.card__tools .search .input{min-width:240px}
+#team-table .btn-row--end{flex-wrap:nowrap}
+@media (max-width:700px){.card__tools,.card__tools .search{width:100%}.card__tools .search .input{min-width:0;width:100%}}
+.btn{white-space:nowrap}
+@media (max-width:700px){.table--team thead{display:none}.table--team,.table--team tbody,.table--team tr,.table--team td{display:block;width:100%}.table--team tr{padding:.9rem 0;border-bottom:1px solid var(--line)}.table--team td{border:0;padding:.2rem 0;text-align:left}.table--team td:nth-child(2),.table--team td:nth-child(3){display:inline-block;width:auto;margin-right:.4rem}.table--team td.right .btn-row--end{justify-content:flex-start;margin-top:.5rem}}
+[hidden]{display:none!important}

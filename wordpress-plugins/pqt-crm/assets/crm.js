@@ -268,9 +268,12 @@
 
 /* "Add lead" buttons open the collapsed add-lead form. */
 (function () {
-  var add = document.getElementById('add-lead');
-  if (!add || add.tagName !== 'DETAILS') return;
-  function openIt() { add.open = true; }
-  if (location.hash === '#add-lead') openIt();
-  document.querySelectorAll('a[href="#add-lead"]').forEach(function (a) { a.addEventListener('click', openIt); });
+  ['add-lead', 'add-found', 'add-member'].forEach(function (id) {
+    var add = document.getElementById(id);
+    if (!add || add.tagName !== 'DETAILS') return;
+    function openIt() { add.open = true; }
+    if (location.hash === '#' + id) openIt();
+    if (add.querySelector('[aria-invalid="true"], .field--error, .notice--error, .alert--error')) openIt();
+    document.querySelectorAll('a[href="#' + id + '"]').forEach(function (a) { a.addEventListener('click', openIt); });
+  });
 })();

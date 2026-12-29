@@ -29,7 +29,7 @@ $picked = $who ? pqt_crm_account($who) : null;
       <thead><tr><th>When</th><th>What happened</th><th>IP address</th></tr></thead>
       <tbody>
       <?php foreach ($rows as $row) : ?>
-        <tr data-row><td class="muted nowrap"><?php echo esc_html(pqt_crm_when($row->created_at)); ?></td><td><?php echo esc_html(pqt_crm_activity_text($row)); ?></td><td class="muted"><?php echo esc_html($row->ip); ?></td></tr>
+        <tr data-row><td class="muted nowrap"><?php echo esc_html(pqt_crm_when($row->created_at)); ?></td><td><?php echo esc_html(pqt_crm_activity_text($row)); ?></td><td class="muted nowrap"><?php echo esc_html($row->ip); ?></td></tr>
       <?php endforeach; ?>
       </tbody>
     </table>

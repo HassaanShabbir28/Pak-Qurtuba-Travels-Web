@@ -20,7 +20,7 @@ $senders = ['customer' => 'Customer', 'ai' => 'AI assistant', 'human' => 'Team',
       [$st, $cls] = $grp ? pqt_crm_connection_status($grp) : [$on ? 'Uses the company mailbox' : 'Off', $on ? 'on' : 'off']; ?>
       <li><strong><?php echo esc_html($channels[$k]); ?></strong><span class="pill pill--<?php echo esc_attr($on ? $cls : 'off'); ?>"><?php echo esc_html($on ? $st : 'Switched off'); ?></span></li>
     <?php endforeach; ?>
-    <li><strong>Website chat</strong><span class="pill pill--warn">Fixed answers; CRM link comes next</span></li>
+    <li><strong>Website chat</strong><span class="pill pill--warn">Call-back requests become leads</span></li>
   </ul>
   <p class="hint">Messages arrive here automatically once a channel is connected and switched on in Automation settings.<?php echo $test ? ' Test mode is on: outgoing automatic messages are simulated, not sent.' : ''; ?></p>
 </section>

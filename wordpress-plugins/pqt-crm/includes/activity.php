@@ -43,11 +43,13 @@ function pqt_crm_log($action, $details = '', $subject_id = 0, $actor_id = null, 
 }
 
 /** Latest rows: everyone, or actions done by one account ($actor). */
-function pqt_crm_recent_activity($limit = 8, $actor = 0) {
+function pqt_crm_recent_activity($limit = 8, $actor = 0, $work_only = false) {
 	global $wpdb;
 	$t = pqt_crm_table('activity');
-	if ($actor) return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE user_id = %d AND legacy = 0 ORDER BY id DESC LIMIT %d", $actor, $limit));
-	return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t ORDER BY id DESC LIMIT %d", $limit));
+	// $work_only leaves out sign-ins and sign-outs, so the overview shows real work.
+	$noise = $work_only ? " AND action NOT IN ('login','logout','login_failed','login_mfa_failed')" : '';
+	if ($actor) return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE user_id = %d AND legacy = 0$noise ORDER BY id DESC LIMIT %d", $actor, $limit));
+	return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE 1=1$noise ORDER BY id DESC LIMIT %d", $limit));
 }
 
 /** Plain-English wording for log actions. */
@@ -99,7 +101,7 @@ function pqt_crm_activity_text($row) {
 		'owner_recovered'  => 'CRM Supervisor recovered from the server',
 		'migrated'         => 'CRM accounts moved to the separate CRM sign-in',
 		'lead_add'         => '%s added a lead',
-		'lead_assign'      => '%s gave a lead to someone',
+		'lead_assign'      => '%s handed over a lead',
 		'lead_stage'       => '%s moved a lead to a new step',
 		'lead_opt_out'     => '%s marked a customer as "do not contact"',
 		'lead_delete'      => '%s deleted a lead',

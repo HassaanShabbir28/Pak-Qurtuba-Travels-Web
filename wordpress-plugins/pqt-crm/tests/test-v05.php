@@ -134,9 +134,9 @@ try {
 		ok("settings tab $tb renders", $h['code'] === 200 && clean_body($h['body']) && strpos($h['body'], 'settings__link is-active') !== false);
 	}
 	$h = http('GET', '/crm/lead/?id=' . $l2, $rs);
-	ok('lead page renders with pipeline', $h['code'] === 200 && strpos($h['body'], 'class="pipe"') !== false && clean_body($h['body']));
+	ok('lead page renders with pipeline', $h['code'] === 200 && strpos($h['body'], 'class="pipe') !== false && clean_body($h['body']));
 	$h = http('GET', '/crm/lead/?id=' . $l2, $r2);
-	ok('current owner opens lead', strpos($h['body'], 'class="pipe"') !== false);
+	ok('current owner opens lead', strpos($h['body'], 'class="pipe') !== false);
 	$h = http('GET', '/crm/lead/?id=' . $l2, $r1);
 	ok('previous owner (now other person) gets no access', strpos($h['body'], 'You do not have access') !== false && strpos($h['body'], '0311 0000001') === false);
 	$h = http('GET', '/crm/leads/?view=open', $r1);
