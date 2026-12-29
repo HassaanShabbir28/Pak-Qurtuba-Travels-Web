@@ -699,7 +699,8 @@ function pqt_crm_auto_assign($lead_id) {
 	}
 
 	$pool = array_map('intval', (array) ($set['pool'] ?? []));
-	$people = array_values(array_filter(pqt_crm_lead_assignees(), fn($a) => in_array((int) $a->id, $pool, true) && empty(($set['away'] ?? [])[$a->id])));
+	if ($strategy === 'admins') $people = array_values(array_filter(pqt_crm_lead_assignees(), fn($a) => $a->role === 'pqt_admin' && $a->status === 'active' && empty(($set['away'] ?? [])[$a->id])));
+	else $people = array_values(array_filter(pqt_crm_lead_assignees(), fn($a) => in_array((int) $a->id, $pool, true) && empty(($set['away'] ?? [])[$a->id])));
 	if ($strategy === 'service' && $lead->service) {
 		$spec = array_map('intval', (array) (($set['specialists'] ?? [])[$lead->service] ?? []));
 		$match = array_values(array_filter($people, fn($a) => in_array((int) $a->id, $spec, true)));
@@ -716,7 +717,7 @@ function pqt_crm_auto_assign($lead_id) {
 	$pick = $people[0];
 	$last[$pick->id] = time();
 	update_option('pqt_crm_rr_last', $last, false);
-	pqt_crm_assign_lead($lead, $pick->id, $strategy === 'service' ? 'Automatic assignment by service.' : 'Automatic assignment (round robin).', 'automation');
+	pqt_crm_assign_lead($lead, $pick->id, $strategy === 'service' ? 'Automatic assignment by service.' : ($strategy === 'admins' ? 'Automatic assignment: Admins in turn.' : 'Automatic assignment (round robin).'), 'automation');
 }
 
 /* ---------- lists and counts ---------- */

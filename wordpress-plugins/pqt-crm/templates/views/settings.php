@@ -180,7 +180,7 @@ $sw = function ($name, $label, $help, $on) {
 
       <?php elseif ($tab === 'assignment') : $people = pqt_crm_lead_assignees(); ?>
         <fieldset class="field"><legend class="field__label">New leads without an owner</legend><div class="role-pick">
-          <?php foreach (['manual' => ['Stay unassigned', 'Managers assign them, or team members take them.'], 'round_robin' => ['Round robin', 'Shared in turn between the people ticked below.'], 'service' => ['By service', 'Go to the specialist for that service; round robin among specialists.']] as $k => [$l, $d]) : ?>
+          <?php foreach (['admins' => ['Admins in turn', 'Each new lead goes to one active Admin, taking turns. New Admins join automatically.'], 'manual' => ['Stay unassigned', 'Managers assign them, or team members take them.'], 'round_robin' => ['Round robin', 'Shared in turn between the people ticked below.'], 'service' => ['By service', 'Go to the specialist for that service; round robin among specialists.']] as $k => [$l, $d]) : ?>
             <label class="role-pick__opt"><input type="radio" name="strategy" value="<?php echo esc_attr($k); ?>"<?php checked($s['strategy'], $k); ?>><span><strong><?php echo esc_html($l); ?></strong><small><?php echo esc_html($d); ?></small></span></label>
           <?php endforeach; ?>
         </div><span class="hint">A returning customer always goes back to the person who handled them before.</span></fieldset>

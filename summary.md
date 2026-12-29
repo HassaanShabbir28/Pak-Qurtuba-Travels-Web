@@ -563,3 +563,7 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - When a customer enquires again with the same phone or email, the existing lead gets a repeat entry in its history (always visible), an "Asked again" badge in the leads list for 7 days, and a call-back task for the owner (only one open at a time). If the lead has no active owner, it is marked for action now.
 - WP dashboard Leads (pq_lead) now say they are backup copies only, with an "Open in CRM" link in the row and in a side box. This only shows where the CRM plugin is active (staging for now).
 - Tests: v04 102/102, v05 77/77, v06 54/54, v07 64/64. Test lead 174 removed.
+
+## New leads go to Admins in turn (staging)
+- New assignment option "Admins in turn" in Automation settings > Assignment: each new lead without an owner goes to one active Admin, taking turns. New Admins join automatically, away Admins are skipped. Returning customers still go to their earlier handler.
+- Staging is set to this option. Lead L-00198 was given to Admin Copy. Tests: all four suites pass.

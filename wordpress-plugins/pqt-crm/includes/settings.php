@@ -283,7 +283,7 @@ function pqt_crm_handle_settings_action() {
 			$away = [];
 			foreach ((array) ($p['away'] ?? []) as $id) if (in_array((int) $id, $valid, true)) $away[(int) $id] = 1;
 			$def = (int) ($p['default_owner'] ?? 0);
-			$new = ['strategy' => in_array($p['strategy'] ?? '', ['manual', 'round_robin', 'service'], true) ? $p['strategy'] : 'manual',
+			$new = ['strategy' => in_array($p['strategy'] ?? '', ['admins', 'manual', 'round_robin', 'service'], true) ? $p['strategy'] : 'manual',
 				'pool' => array_values(array_intersect($ids, $valid)), 'away' => $away, 'specialists' => $spec,
 				'default_owner' => in_array($def, $valid, true) ? $def : 0, 'notify' => $on('notify')];
 			break;
