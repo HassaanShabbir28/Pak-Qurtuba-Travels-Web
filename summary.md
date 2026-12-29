@@ -612,3 +612,6 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Office closes at 9pm, so every "10:00 to 19:00" is now "10:00 to 21:00": contact hours option, page texts (21 DB rows on live and staging), chatbot callback text, CRM ack email, CRM settings help.
 - Staff late call reminders now run until 21:00. CRM business hours end default is 21:00.
 - Live and staging both updated, cache purged.
+
+## 2026-12-29: Requirements PDF, Google Business Profile
+- Added item 10 (Google Business Profile Manager access) and a "If some documents are not available" box to docs/Company-Requirements-for-CRM-Integrations.pdf.
