@@ -263,3 +263,12 @@
 .pqc-expired { display: flex; gap: .6rem; align-items: flex-start; max-width: 46rem; margin: 0 0 1.25rem; padding: .85rem 1.1rem; border-radius: 12px; background: rgba(255, 255, 255, .94); color: var(--navy-900); font-weight: 600; line-height: 1.5; }
 .pqc-expired .icon { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .1rem; color: var(--gold-600, #b8862b); }
 .pqc-popup:focus { outline: none; }
+
+/* Optional number for the CRM (shown only when the CRM is installed) */
+.pqc-lead { display: grid; gap: .5rem; padding: .85rem; border: 1px solid rgb(255 255 255 / .2); border-radius: 12px; }
+.pqc-lead__title { margin: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--white); }
+.pqc-lead__field { display: grid; gap: .25rem; font-size: var(--fs-xs); color: rgb(255 255 255 / .8); }
+.pqc-lead__field input { width: 100%; min-height: 48px; padding: .55rem .75rem; border: 1px solid rgb(255 255 255 / .3); border-radius: 10px; font: inherit; font-size: 16px; background: var(--white); color: var(--text); }
+.pqc-lead__field input:focus-visible { outline: 2px solid var(--gold-300); outline-offset: 1px; }
+.pqc-lead__consent { display: flex; gap: .5rem; align-items: flex-start; font-size: var(--fs-xs); color: rgb(255 255 255 / .8); }
+.pqc-lead__consent input { margin-top: .15rem; }

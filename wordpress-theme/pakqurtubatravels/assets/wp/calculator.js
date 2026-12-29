@@ -1,7 +1,8 @@
 /*
  * Package Calculator (page template "Package Calculator").
  * Prices come from Theme Options > Package Calculator, printed into #pqc-data by the page.
- * Nothing is sent anywhere: the estimate is worked out in the browser.
+ * The estimate is worked out in the browser. If the visitor leaves a number, it is sent to the CRM
+ * as a lead when they press WhatsApp or booking (only when the CRM is installed).
  */
 (function () {
   'use strict';
@@ -241,6 +242,27 @@
     if (img && !img.complete) { img.onload = img.onerror = go; setTimeout(go, 1500); } else go();
   }
   function status(msg) { var s = $('[data-status]'); s.textContent = msg; setTimeout(function () { s.textContent = ''; }, 4000); }
+  var sentKey = '';
+  function sendLead(e) {
+    var box = $('[data-lead]', form); if (!box || !window.fetch) return;
+    var ph = box.querySelector('[name="lead_phone"]').value.trim();
+    if (ph.replace(/\D/g, '').length < 7) return;
+    var txt = copyText(e), key = ph + '|' + txt;
+    if (key === sentKey) return; sentKey = key;
+    var p = pkg(), sum = function (k) { return state.groups.reduce(function (s, g) { return s + (g[k] || 0); }, 0); };
+    var fd = new FormData();
+    fd.set('name', box.querySelector('[name="lead_name"]').value.trim());
+    fd.set('phone', ph);
+    fd.set('consent', box.querySelector('[name="lead_consent"]').checked ? '1' : '');
+    fd.set('website', box.querySelector('[name="lead_website"]').value);
+    fd.set('package', p ? (p.title || state.pkg) : '');
+    fd.set('estimate', txt);
+    fd.set('adults', sum('adult')); fd.set('children', sum('child_bed') + sum('child_nobed')); fd.set('infants', sum('infant'));
+    fd.set('page', location.href);
+    fetch(box.dataset.lead, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) {
+      if (r.ok) status('Thank you. Our team has your estimate and will contact you.'); else sentKey = '';
+    }).catch(function () { sentKey = ''; });
+  }
   function waUrl(e) { return 'https://wa.me/' + D.whatsapp + '?text=' + encodeURIComponent(fill(D.text.waTemplate, e)); }
 
   /* ---------- events ---------- */
@@ -263,6 +285,7 @@
     var el = document.getElementById('pqc-' + gi + '-' + key); if (el && document.activeElement && document.activeElement.tagName !== 'INPUT') { /* keep focus on the clicked button */ }
   }
 
+  form.addEventListener('submit', function (ev) { ev.preventDefault(); });
   form.addEventListener('change', function (ev) {
     var t = ev.target;
     if (t.name === 'package') setPackage(t.value, true);
@@ -300,8 +323,9 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { status('Estimate copied.'); }, function () { status('Could not copy. Please select the text and copy it.'); });
         else status('Copy is not supported in this browser.');
         break;
-      case 'whatsapp': (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener')); break;
+      case 'whatsapp': sendLead(e); (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener')); break;
       case 'book':
+        sendLead(e);
         if (D.bookingUrl) location.href = D.bookingUrl; else if (D.whatsapp) (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener'));
         break;
       case 'reset':

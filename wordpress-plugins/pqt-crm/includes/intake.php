@@ -202,6 +202,53 @@ function pqt_crm_chat_lead(WP_REST_Request $r) {
 	return new WP_REST_Response(['ok' => true], 200);
 }
 
+/* ---------- package calculator ---------- */
+
+add_action('rest_api_init', function () {
+	register_rest_route(PQT_CRM_REST_NS, '/calc-lead', [
+		'methods' => 'POST', 'callback' => 'pqt_crm_calc_lead', 'permission_callback' => '__return_true',
+	]);
+});
+
+/** The package calculator: a visitor who leaves a number with their estimate becomes a lead. */
+function pqt_crm_calc_lead(WP_REST_Request $r) {
+	$no = fn($msg, $code = 400) => new WP_REST_Response(['ok' => false, 'message' => $msg], $code);
+	$in = pqt_crm_settings('inbound');
+	if (empty($in['website_enabled'])) return $no('Please contact us on WhatsApp.', 503);
+	if ((string) $r->get_param('website') !== '') return new WP_REST_Response(['ok' => true], 200); // bot trap
+
+	$k = 'pqt_calc_rl_' . md5(pqt_crm_ip());
+	$n = (int) get_transient($k);
+	if ($n >= 5) return $no('Too many requests. Please message us on WhatsApp instead.', 429);
+	set_transient($k, $n + 1, HOUR_IN_SECONDS);
+
+	$s = fn($p, $max = 190) => mb_substr(sanitize_text_field((string) $r->get_param($p)), 0, $max);
+	$name = $s('name', 120);
+	$phone = $s('phone', 40);
+	if (strlen(preg_replace('/\D/', '', $phone)) < 7) return $no('Please enter a phone or WhatsApp number.');
+	$consent = (bool) $r->get_param('consent');
+	$pkg = $s('package', 190);
+	$est = mb_substr(sanitize_textarea_field((string) $r->get_param('estimate')), 0, 4000);
+	$page = esc_url_raw((string) $r->get_param('page'));
+	$pax = fn($p) => max(0, min(99, (int) $r->get_param($p)));
+
+	$d = [
+		'name' => $name, 'phone' => $phone,
+		'service' => pqt_crm_guess_service($pkg . ' ' . $est) ?: 'umrah',
+		'package_ref' => $pkg,
+		'pax_adults' => $pax('adults'), 'pax_children' => $pax('children'), 'pax_infants' => $pax('infants'),
+		'original_enquiry' => "Estimate made in the package calculator:\n" . $est,
+		'source' => 'website_form', 'source_detail' => 'Package calculator',
+		'contact_pref' => 'whatsapp',
+		'consent_channels' => $consent ? ['whatsapp', 'phone'] : [],
+		'consent_note' => $consent ? 'Agreed in the package calculator to be contacted.' : '',
+		'priority' => 'high',
+	] + pqt_crm_attr_fields(pqt_crm_attr_from_cookie(), $page);
+	[$id] = pqt_crm_intake_finish($d);
+	if (!$id) return $no('Sorry, that did not work. Please message us on WhatsApp.', 500);
+	return new WP_REST_Response(['ok' => true], 200);
+}
+
 /* ---------- tell the assigned person ---------- */
 
 add_action('pqt_crm_lead_assigned', function ($lead_id, $to, $kind) {

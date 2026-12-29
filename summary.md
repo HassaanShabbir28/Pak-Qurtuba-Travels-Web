@@ -567,3 +567,8 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 ## New leads go to Admins in turn (staging)
 - New assignment option "Admins in turn" in Automation settings > Assignment: each new lead without an owner goes to one active Admin, taking turns. New Admins join automatically, away Admins are skipped. Returning customers still go to their earlier handler.
 - Staging is set to this option. Lead L-00198 was given to Admin Copy. Tests: all four suites pass.
+
+## Package calculator leads (staging)
+- The calculator summary now has an optional name and phone box. When the visitor fills the phone and presses "Send estimate on WhatsApp" or "Request booking confirmation", the estimate goes to the CRM as a lead (source Website form, detail Package calculator, with package and passengers), then assigned like other leads. Without a phone number nothing is sent.
+- New CRM route pqt-crm/v1/calc-lead (bot trap, 5 per hour per address). The box only shows where the CRM plugin is active.
+- Browser checked at 1366 and 390: lead created and assigned to an Admin, no errors, no side scroll. Test lead removed.

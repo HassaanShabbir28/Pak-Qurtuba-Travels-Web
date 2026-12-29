@@ -125,6 +125,15 @@ $faq = (array) pq_calc('calc_faq', []);
           <div data-summary aria-live="polite"><p class="pqc-muted"><?php echo esc_html(pq_calc('calc_empty', 'Choose a package to see your estimate.')); ?></p></div>
           <p class="pqc-disclaimer"><?php echo esc_html(pq_calc('calc_disclaimer')); ?></p>
           <div class="pqc-sum__actions" data-actions hidden>
+            <?php if (defined('PQT_CRM_REST_NS')) : ?>
+            <div class="pqc-lead" data-lead="<?php echo esc_url(rest_url(PQT_CRM_REST_NS . '/calc-lead')); ?>">
+              <p class="pqc-lead__title">Want our team to check this estimate? Leave your number (optional).</p>
+              <label class="pqc-lead__field"><span>Your name</span><input type="text" name="lead_name" autocomplete="name" maxlength="120"></label>
+              <label class="pqc-lead__field"><span>Phone or WhatsApp number</span><input type="tel" name="lead_phone" autocomplete="tel" maxlength="40" inputmode="tel"></label>
+              <input type="text" name="lead_website" tabindex="-1" autocomplete="off" hidden>
+              <label class="pqc-lead__consent"><input type="checkbox" name="lead_consent" value="1" checked> Pak Qurtuba Travels may contact me about this estimate.</label>
+            </div>
+            <?php endif; ?>
             <?php if ($data['whatsapp']) : ?><button class="btn btn--whatsapp btn--block" type="button" data-act="whatsapp"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg> <?php echo esc_html(pq_calc('calc_wa_label', 'Send estimate on WhatsApp')); ?></button><?php endif; ?>
             <button class="btn btn--gold btn--block" type="button" data-act="book"><?php echo esc_html(pq_calc('calc_booking_label', 'Request booking confirmation')); ?></button>
             <div class="pqc-sum__row">
