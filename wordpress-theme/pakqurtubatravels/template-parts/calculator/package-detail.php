@@ -108,7 +108,7 @@ if (pq_calc_on('calc_pkg_show')) get_template_part('template-parts/calculator/ct
 <section class="section section--alt" aria-labelledby="cmp-title">
   <div class="container">
     <div class="section-head"><p class="eyebrow">Compare</p><h2 id="cmp-title">Compare with the other <?php echo esc_html($p['season'] ?: ''); ?> packages</h2></div>
-    <?php get_template_part('template-parts/calculator/compare', null, ['current' => $p['code']]); ?>
+    <?php get_template_part('template-parts/calculator/compare', null, ['current' => $p['code'], 'packages' => array_filter(pq_calc_packages(true), fn($x) => $x['season'] === $p['season'])]); ?>
   </div>
 </section>
 

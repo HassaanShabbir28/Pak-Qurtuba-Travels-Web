@@ -792,6 +792,111 @@
             "collapsed": "field_pqc_calc_packages__title"
         },
         {
+            "key": "field_pqc_calc_seasons",
+            "label": "Package seasons",
+            "name": "calc_seasons",
+            "type": "repeater",
+            "instructions": "Groups packages on the website, so customers can tell seasons apart (for example Ramadan 2027 and Umrah 2026). The Season name must match the Season written on each package above. The first season is shown first. Packages whose season is not listed here are shown last.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "pagination": 0,
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_pqc_calc_seasons__season",
+            "button_label": "Add season",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_pqc_calc_seasons__season",
+                    "label": "Season name",
+                    "name": "season",
+                    "type": "text",
+                    "instructions": "Exactly as on the packages, e.g. Umrah 2026",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_seasons"
+                },
+                {
+                    "key": "field_pqc_calc_seasons__anchor",
+                    "label": "Section link name",
+                    "name": "anchor",
+                    "type": "text",
+                    "instructions": "Lowercase with dashes, used in links like /umrah-packages/#umrah-2026",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_seasons"
+                },
+                {
+                    "key": "field_pqc_calc_seasons__eyebrow",
+                    "label": "Section eyebrow",
+                    "name": "eyebrow",
+                    "type": "text",
+                    "instructions": "Small line above the heading, e.g. January 2027 departures",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_seasons"
+                },
+                {
+                    "key": "field_pqc_calc_seasons__title",
+                    "label": "Section heading",
+                    "name": "title",
+                    "type": "text",
+                    "instructions": "Heading of this season on the Umrah packages page and calculator",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_seasons"
+                },
+                {
+                    "key": "field_pqc_calc_seasons__text",
+                    "label": "Section text",
+                    "name": "text",
+                    "type": "textarea",
+                    "instructions": "One or two sentences under the heading",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "parent_repeater": "field_pqc_calc_seasons",
+                    "rows": 2,
+                    "new_lines": ""
+                }
+            ]
+        },
+        {
             "key": "field_pqc_tab_pricing",
             "label": "Room Categories & Pricing",
             "name": "",
@@ -2170,7 +2275,7 @@
         },
         {
             "key": "field_pqc_calc_list_show",
-            "label": "Show Ramadan packages and comparison on the Umrah packages page",
+            "label": "Show packages by season and comparison on the Umrah packages page",
             "name": "calc_list_show",
             "type": "true_false",
             "instructions": "",
@@ -2337,5 +2442,5 @@
     "active": true,
     "description": "Packages, prices, child prices, charges and texts for the Package Calculator.",
     "show_in_rest": 0,
-    "modified": 1798432994
+    "modified": 1798521267
 }

@@ -171,6 +171,36 @@ function pq_calc_packages($live = true) {
 	return $cache[(int) $live] = $out;
 }
 
+/**
+ * Packages grouped by season, in the order of Package Management > Package seasons.
+ * Each item: ['season', 'anchor', 'eyebrow', 'title', 'text', 'packages' => [...]].
+ */
+function pq_calc_by_season(array $pkgs) {
+	$meta = [];
+	foreach ((array) pq_calc('calc_seasons', []) as $r) {
+		$name = trim((string) ($r['season'] ?? ''));
+		if ($name !== '') $meta[$name] = $r;
+	}
+	$groups = [];
+	foreach ($meta as $name => $r) $groups[$name] = null;
+	foreach ($pkgs as $code => $p) {
+		$name = $p['season'] !== '' ? $p['season'] : 'Umrah packages';
+		if (empty($groups[$name])) {
+			$r = $meta[$name] ?? [];
+			$groups[$name] = [
+				'season'   => $name,
+				'anchor'   => sanitize_title($r['anchor'] ?? '') ?: sanitize_title($name),
+				'eyebrow'  => (string) ($r['eyebrow'] ?? '') ?: $name,
+				'title'    => (string) ($r['title'] ?? '') ?: $name . ' packages',
+				'text'     => (string) ($r['text'] ?? ''),
+				'packages' => [],
+			];
+		}
+		$groups[$name]['packages'][$code] = $p;
+	}
+	return array_values(array_filter($groups));
+}
+
 /** The calculator package shown on a package page, or null. */
 function pq_calc_package_for_post($post_id) {
 	foreach (pq_calc_packages(false) as $p) if ($p['page_id'] === (int) $post_id) return $p;

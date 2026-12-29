@@ -479,3 +479,18 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Regression tests are in the repo in pqt-crm/tests. Staging: v0.4 102/102, v0.5 77/77, v0.6 54/54. Test data was cleaned and the owner's 5 accounts were kept. A README was added.
 - Backups: ~/backups/staging-crm-plugin-v05-20261228.tgz and staging-db-pre-crm06-20261228.sql.
 - Deferred: views still contain some logic (M6). Load testing and a restore drill come next, before production automation.
+
+## 2026-12-29 — Umrah 2026 packages (poster, January 2027 departures), staging only
+- Checked against the Ramadan 2027 packages. All 6 are different (season, dates, prices), so nothing is duplicated.
+- New season "Umrah 2026", 6 packages: PKR 282,000 to 390,000 Sharing, plus Quad/Triple/Double as on the poster.
+  - Saudia from Lahore. Departures 18, 19, 21 and 22 January 2027, returning 7 to 11 February, 21 days (12 nights Makkah, 8 nights Madinah).
+  - Children and infants pay the adult rate (as for Ramadan). The packages hide automatically after 22 January 2027 (valid to).
+- 6 package pages: /packages/umrah-2026-…/ with Yoast titles (55 characters) and descriptions (149 to 157 characters).
+- New ACF field "Package seasons" (Package Calculator > Package Management). Each season sets its order, link name, eyebrow, heading and text.
+  - The Umrah packages page (#ramadan-2027 then #umrah-2026), calculator step 1 and the comparison tables are now grouped by season.
+  - Package pages compare only within their own season.
+- The owner asked to keep Ramadan highlighted: Ramadan 2027 is shown first everywhere, its poster is the first popup slide, and the popup's main button still says "View Ramadan Packages".
+- Popup is a carousel: Ramadan 2027 poster, then the Umrah 2026 poster (WebP 149KB).
+- Seed: wordpress-theme/tools/seed-umrah-2026.php (safe to re-run, never overwrites prices).
+- Backups: ~/backups/staging-theme-20261229.tgz and staging-db-pre-umrah2026-20261229.sql.
+- Waiting for owner approval before live.

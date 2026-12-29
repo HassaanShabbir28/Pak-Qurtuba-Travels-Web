@@ -79,8 +79,10 @@ $faq = (array) pq_calc('calc_faq', []);
 
         <fieldset class="pqc-step" id="pqc-step-1">
           <legend class="pqc-step__head"><span class="pqc-step__num" aria-hidden="true">1</span> <span><?php echo esc_html(pq_calc('calc_step1', 'Choose your package')); ?></span></legend>
+          <?php foreach (pq_calc_by_season($pkgs) as $g) : ?>
+          <p class="pqc-pkgs__season"><?php echo esc_html($g['season']); ?><?php if ($g['eyebrow'] !== $g['season']) : ?> <small><?php echo esc_html($g['eyebrow']); ?></small><?php endif; ?></p>
           <div class="pqc-pkgs">
-            <?php foreach ($pkgs as $p) : ?>
+            <?php foreach ($g['packages'] as $p) : ?>
             <label class="pqc-pkg">
               <input type="radio" name="package" value="<?php echo esc_attr($p['code']); ?>"<?php checked($pick, $p['code']); ?>>
               <span class="pqc-pkg__body">
@@ -91,6 +93,7 @@ $faq = (array) pq_calc('calc_faq', []);
             </label>
             <?php endforeach; ?>
           </div>
+          <?php endforeach; ?>
           <div class="pqc-info" data-info hidden></div>
         </fieldset>
 
@@ -145,7 +148,10 @@ $faq = (array) pq_calc('calc_faq', []);
 <section class="section section--alt" aria-labelledby="calc-cmp-title">
   <div class="container">
     <div class="section-head"><p class="eyebrow">All prices per person</p><h2 id="calc-cmp-title">Compare packages and room prices</h2></div>
-    <?php get_template_part('template-parts/calculator/compare'); ?>
+    <?php foreach (pq_calc_by_season($pkgs) as $g) : ?>
+    <h3 class="pqc-subhead"><?php echo esc_html($g['title']); ?></h3>
+    <?php get_template_part('template-parts/calculator/compare', null, ['packages' => $g['packages']]); ?>
+    <?php endforeach; ?>
     <dl class="pqc-rooms-explain">
       <?php foreach ($rooms as $r) : if (!$r['explain']) continue; ?><div><dt><?php echo esc_html($r['label']); ?></dt><dd><?php echo esc_html($r['explain']); ?></dd></div><?php endforeach; ?>
     </dl>

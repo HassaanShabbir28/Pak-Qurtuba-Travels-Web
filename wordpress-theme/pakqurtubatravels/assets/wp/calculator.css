@@ -250,3 +250,9 @@
   .pqc-popup__actions { flex-direction: column; }
 }
 @keyframes pqc-pop { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+
+/* Packages grouped by season (calculator step 1 and comparison) */
+.pqc-pkgs__season { margin: 1.25rem 0 .6rem; font-weight: 700; color: var(--navy-900); display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; }
+.pqc-pkgs__season:first-of-type { margin-top: 0; }
+.pqc-pkgs__season small { font-weight: 500; color: var(--text-muted); font-size: .875rem; }
+.pqc-compare + .pqc-subhead { margin-top: 2.5rem; }

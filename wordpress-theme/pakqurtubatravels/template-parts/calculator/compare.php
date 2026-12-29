@@ -2,10 +2,10 @@
 /**
  * Comparison table of all live calculator packages (one source: Theme Options > Package Calculator).
  *
- * @var array $args ['current' => package code to highlight, 'title_id' => heading id, 'heading' => 'h2'|'h3']
+ * @var array $args ['current' => package code to highlight, 'packages' => only these packages (default: all live)]
  */
 defined('ABSPATH') || exit;
-$pkgs = pq_calc_packages(true);
+$pkgs = $args['packages'] ?? pq_calc_packages(true);
 if (!$pkgs) return;
 $rooms = pq_calc_rooms();
 $cur = $args['current'] ?? '';

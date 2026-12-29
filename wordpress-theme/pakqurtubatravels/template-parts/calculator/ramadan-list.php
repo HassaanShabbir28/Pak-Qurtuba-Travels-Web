@@ -1,21 +1,29 @@
 <?php
 /**
- * Umrah packages page: Ramadan 2027 package cards, comparison table and calculator link.
+ * Umrah packages page: one section per package season (for example Ramadan 2027, Umrah 2026),
+ * each with its package cards and comparison table. Seasons: Theme Options > Package Calculator.
  */
 defined('ABSPATH') || exit;
 if (!pq_calc_on('calc_list_show')) return;
-$pkgs = pq_calc_packages(true);
-if (!$pkgs) return;
-$first = reset($pkgs);
+$all = pq_calc_packages(true);
+if (!$all) return;
+foreach (pq_calc_by_season($all) as $si => $g) :
+	$pkgs = $g['packages'];
+	$first = reset($pkgs);
+	$hid = $g['anchor'] . '-title';
+	// The first (Ramadan) season keeps its original heading fields.
+	$eyebrow = $g['eyebrow'];
+	$title = $g['title'];
+	$text = $g['text'] !== '' ? $g['text'] : ($si === 0 ? pq_calc('calc_list_text') : '');
 ?>
-<section class="section pqc-list" id="ramadan-2027" aria-labelledby="ramadan-title">
+<section class="section pqc-list<?php echo $si % 2 ? ' section--alt' : ''; ?>" id="<?php echo esc_attr($g['anchor']); ?>" aria-labelledby="<?php echo esc_attr($hid); ?>">
   <div class="container">
     <div class="section-head section-head--split">
       <div>
-        <p class="eyebrow"><?php echo esc_html(pq_calc('calc_list_eyebrow', 'Ramadan 2027')); ?></p>
-        <h2 id="ramadan-title"><?php echo esc_html(pq_calc('calc_list_title', 'Ramadan Umrah packages 2027')); ?></h2>
+        <p class="eyebrow"><?php echo esc_html($eyebrow); ?></p>
+        <h2 id="<?php echo esc_attr($hid); ?>"><?php echo esc_html($title); ?></h2>
       </div>
-      <p class="lead"><?php echo esc_html(pq_calc('calc_list_text')); ?><?php if ($first['airline'] && $first['out']['date']) : ?> <?php echo esc_html($first['airline'] . ': ' . $first['out']['route'] . ' ' . $first['out']['date'] . ', ' . $first['ret']['route'] . ' ' . $first['ret']['date'] . '.'); ?><?php endif; ?></p>
+      <p class="lead"><?php echo esc_html($text); ?><?php if ($first['airline'] && $first['out']['date']) : ?> <?php echo esc_html($first['airline'] . ': ' . $first['out']['route'] . ' ' . $first['out']['date'] . ', ' . $first['ret']['route'] . ' ' . $first['ret']['date'] . '.'); ?><?php endif; ?></p>
     </div>
     <div class="pqc-cards">
       <?php foreach ($pkgs as $p) : ?>
@@ -34,9 +42,10 @@ $first = reset($pkgs);
       </article>
       <?php endforeach; ?>
     </div>
-    <h3 class="pqc-subhead" id="ramadan-compare">Compare the Ramadan packages</h3>
-    <?php get_template_part('template-parts/calculator/compare'); ?>
+    <h3 class="pqc-subhead" id="<?php echo esc_attr($g['anchor']); ?>-compare">Compare the <?php echo esc_html($g['season']); ?> packages</h3>
+    <?php get_template_part('template-parts/calculator/compare', null, ['packages' => $pkgs]); ?>
     <p class="pqc-note"><?php echo esc_html(pq_calc('calc_terms_pricing')); ?></p>
     <p class="pqc-list__cta"><a class="btn btn--gold" href="<?php echo esc_url(pq_calc_url()); ?>"><?php echo esc_html(pq_calc('calc_home_button', 'Calculate My Package')); ?> <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></p>
   </div>
 </section>
+<?php endforeach;
