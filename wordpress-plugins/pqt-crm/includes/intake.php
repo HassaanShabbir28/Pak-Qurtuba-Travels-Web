@@ -192,7 +192,7 @@ function pqt_crm_intake_ack($lead_id) {
 	$name = $lead->name !== '' ? strtok($lead->name, ' ') : '';
 	$service = $lead->service ? strtolower(pqt_crm_label(pqt_crm_services(), $lead->service)) : 'travel';
 	$body = 'Assalamualaikum' . ($name ? ' ' . $name : '') . ",\n\n"
-		. "Thank you for contacting Pak Qurtuba Travels about your $service enquiry. We have received your details and a member of our team will contact you during office hours (Monday to Saturday, 10:00 to 19:00 Pakistan time).\n\n"
+		. "Thank you for contacting Pak Qurtuba Travels about your $service enquiry. We have received your details and a member of our team will contact you during office hours (Monday to Saturday, 10:00 to 21:00 Pakistan time).\n\n"
 		. "If you would like to add anything, simply reply to this email.\n\n"
 		. "Pak Qurtuba Travels\n" . home_url('/') . "\n\n"
 		. 'You are receiving this because you sent us an enquiry. Reply STOP and we will not email you again.';

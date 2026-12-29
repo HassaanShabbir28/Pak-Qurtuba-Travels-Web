@@ -36,7 +36,7 @@ function pqt_crm_settings_defaults() {
 			'test_mode'          => 1,
 			'emergency_stop'     => 0,
 			'hours_start'        => '10:00',
-			'hours_end'          => '19:00',
+			'hours_end'          => '21:00',
 			'work_days'          => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
 			'language'           => 'auto',
 		],
@@ -253,7 +253,7 @@ function pqt_crm_handle_settings_action() {
 		case 'general':
 			$days = array_values(array_intersect((array) ($p['work_days'] ?? []), ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']));
 			$new = ['automation_enabled' => $on('automation_enabled'), 'test_mode' => $on('test_mode'), 'emergency_stop' => $cur['emergency_stop'],
-				'hours_start' => $time('hours_start', '10:00'), 'hours_end' => $time('hours_end', '19:00'), 'work_days' => $days,
+				'hours_start' => $time('hours_start', '10:00'), 'hours_end' => $time('hours_end', '21:00'), 'work_days' => $days,
 				'language' => in_array($p['language'] ?? '', ['auto', 'en', 'ur', 'roman_ur'], true) ? $p['language'] : 'auto'];
 			break;
 		case 'inbound':

@@ -247,7 +247,7 @@ if(ph.replace(/\D/g,"").length<7){note.textContent="Please enter a phone or What
 var log=f.closest(".chat__log"),tr=[];if(log)log.querySelectorAll(".msg").forEach(function(m){if(m.classList.contains("msg--typing")||m.contains(f)||m.querySelector(".chat-lead"))return;var t=(m.innerText||"").trim();if(t)tr.push({w:m.classList.contains("msg--user")?"user":"bot",t:t.slice(0,1500)});});
 btn.disabled=true;note.textContent="Sending…";
 fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.name.value.trim(),phone:ph,consent:f.consent.checked,website:f.website.value,page:location.href,transcript:tr.slice(-30)})})
-.then(function(r){return r.json().then(function(j){return{ok:r.ok&&j.ok,j:j}})}).then(function(x){if(x.ok){f.innerHTML='<p class="chat-lead__done">Thank you. Our team will contact you during office hours (Monday to Saturday, 10:00 to 19:00). For anything urgent, message us on WhatsApp.</p>';}else{btn.disabled=false;note.textContent=(x.j&&x.j.message)||"Sorry, that did not work. Please message us on WhatsApp.";}})
+.then(function(r){return r.json().then(function(j){return{ok:r.ok&&j.ok,j:j}})}).then(function(x){if(x.ok){f.innerHTML='<p class="chat-lead__done">Thank you. Our team will contact you during office hours (Monday to Saturday, 10:00 to 21:00). For anything urgent, message us on WhatsApp.</p>';}else{btn.disabled=false;note.textContent=(x.j&&x.j.message)||"Sorry, that did not work. Please message us on WhatsApp.";}})
 .catch(function(){btn.disabled=false;note.textContent="Sorry, that did not work. Please message us on WhatsApp.";});});});</script>
 	<?php
 }, 21);

@@ -46,7 +46,7 @@ function pq_contact() {
 		'whatsapp_href'    => 'https://wa.me/' . preg_replace('/[^0-9]/', '', $wa),
 		'email'            => $email,
 		'email_href'       => 'mailto:' . $email,
-		'hours'            => (string) pq_opt('contact_hours', 'Mon to Sat, 10am to 7pm PKT'),
+		'hours'            => (string) pq_opt('contact_hours', 'Mon to Sat, 10am to 9pm PKT'),
 		'address'          => (string) pq_opt('contact_address', ''),
 		'city'             => (string) pq_opt('contact_city', 'Lahore, Pakistan'),
 		'founded'          => (string) pq_opt('contact_founded', '2002'),

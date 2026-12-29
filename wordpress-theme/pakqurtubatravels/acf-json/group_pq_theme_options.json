@@ -569,7 +569,7 @@
             "name": "contact_hours",
             "aria-label": "",
             "type": "text",
-            "instructions": "Office hours, e.g. Monday to Saturday, 10:00 to 19:00 (PKT).",
+            "instructions": "Office hours, e.g. Monday to Saturday, 10:00 to 21:00 (PKT).",
             "required": 0,
             "conditional_logic": false,
             "wrapper": {

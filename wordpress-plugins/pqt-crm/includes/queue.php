@@ -226,12 +226,12 @@ function pqt_crm_schedule_periodic() {
 
 /* ---------- staff reminders for late calls ---------- */
 
-/** Office hours for staff emails: Monday to Saturday, 10:00 to 19:00 Pakistan time. */
+/** Office hours for staff emails: Monday to Saturday, 10:00 to 21:00 Pakistan time. */
 function pqt_crm_office_open($ts = null) {
 	$d = new DateTime('@' . ($ts ?? time()));
 	$d->setTimezone(new DateTimeZone('Asia/Karachi'));
 	$h = (int) $d->format('G');
-	return (int) $d->format('N') <= 6 && $h >= 10 && $h < 19;
+	return (int) $d->format('N') <= 6 && $h >= 10 && $h < 21;
 }
 
 /**

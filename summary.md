@@ -607,3 +607,8 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Every WhatsApp and call button click on the website is counted: day, kind, page and place only (header, footer, chat, popup, page), no personal data, at most 60 an hour per address. New table pqt_crm_clicks (plugin 0.6.1). Overview shows a card for Supervisor, Admin and Manager: WhatsApp clicks and call clicks in the last 7 days, WhatsApp today, and the top pages.
 - Chatbot: 15 new fixed answers in English with Roman Urdu keywords: ticket date change and refund, baggage, flight quotes, hotel only, transport and pickups, holiday tours, visit visas, Hajj registration, Umrah preparation and Ihram, money and cards, SIM and internet, customers living abroad, booking status, complaints, jobs. Short risky keywords were avoided (the matcher matches inside words).
 - Tested on staging and live: click beacons counted (test counts cleared after), 11 sample questions matched the right answers, no JS errors.
+
+## 2026-12-29: Office hours 10:00 to 21:00
+- Office closes at 9pm, so every "10:00 to 19:00" is now "10:00 to 21:00": contact hours option, page texts (21 DB rows on live and staging), chatbot callback text, CRM ack email, CRM settings help.
+- Staff late call reminders now run until 21:00. CRM business hours end default is 21:00.
+- Live and staging both updated, cache purged.
