@@ -98,6 +98,18 @@ function pqt_crm_activity_text($row) {
 		'owner_setup'      => 'CRM Supervisor set up from the server',
 		'owner_recovered'  => 'CRM Supervisor recovered from the server',
 		'migrated'         => 'CRM accounts moved to the separate CRM sign-in',
+		'lead_add'         => '%s added a lead',
+		'lead_assign'      => '%s gave a lead to someone',
+		'lead_stage'       => '%s moved a lead to a new step',
+		'lead_opt_out'     => '%s marked a customer as "do not contact"',
+		'lead_delete'      => '%s deleted a lead',
+		'discovery_add'    => '%s added an online enquiry',
+		'discovery_status' => '%s updated an online enquiry',
+		'settings_save'    => '%s changed CRM settings',
+		'settings_secrets' => '%s changed connection keys',
+		'settings_emergency' => '%s used the emergency stop',
+		'job_retry'        => '%s retried a failed background job',
+		'mfa_reset'        => 'Two-step sign-in reset from the server',
 	];
 	$text = sprintf($map[$row->action] ?? ('%s: ' . $row->action), $who);
 	return $row->details ? $text . ' · ' . $row->details : $text;

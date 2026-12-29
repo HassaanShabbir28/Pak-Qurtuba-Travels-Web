@@ -531,3 +531,8 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Website forms (contact, enquiry, quote stepper, calculator) no longer open WhatsApp in a new tab after submit.
 - A small in-page popup now shows the ready message with "Send on WhatsApp" and "Copy message". The enquiry is still saved through CF7 either way.
 - Tested on staging and live, desktop and mobile: popup opens, no new tab, Escape closes, no JS errors. Theme files only; the CRM is still staging only.
+
+## 2026-12-29: CRM UI fixes (staging)
+- Leads list: Asana-style "Assign" picker in the Owner column (search, pick person, short note, Assign). Tested: hand-over saved with comment.
+- Fixed the picker panel opening off screen on the right (card animation kept a transform; now it clears after the animation).
+- Lead page no longer scrolls sideways on mobile (long text wraps). Simple 5-step progress, "Add lead" form folded by default, sidebar scrolls.

@@ -27,6 +27,11 @@ function pqt_crm_local_to_gmt($value) {
 }
 
 function pqt_crm_handle_leads_action() {
+	// Quick assign from the owner picker in the lead list: same rules and checks as on the lead page.
+	if (($_POST['do'] ?? '') === 'assign' && !empty($_POST['lead_id'])) {
+		$r = pqt_crm_handle_lead_action();
+		return [$r[0], $r[1]];
+	}
 	if (!pqt_crm_csrf_ok('leads')) return ['error', 'Your session expired. Please try again.'];
 	if (!pqt_crm_can('pqt_own_leads')) return ['error', 'You do not have permission to add leads.'];
 	$do = sanitize_key($_POST['do'] ?? '');

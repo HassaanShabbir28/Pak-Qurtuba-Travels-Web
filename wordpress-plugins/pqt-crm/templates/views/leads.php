@@ -26,6 +26,7 @@ $pages   = max(1, (int) ceil($total / 50));
 $c       = pqt_crm_lead_counts();
 $mine    = pqt_crm_lead_counts($me->id);
 $people  = pqt_crm_lead_assignees();
+$pick_csrf = pqt_crm_csrf_field('lead');
 $names   = [];
 foreach (pqt_crm_accounts(['active', 'disabled', 'deleted']) as $a) $names[(int) $a->id] = $a->display_name;
 $stages  = pqt_crm_stages();
@@ -99,7 +100,31 @@ $base = pqt_crm_url('leads');
           <td><?php echo esc_html($l->service ? $services[$l->service] : '—'); ?><?php if ($pax) : ?><small class="lead-sub"><?php echo (int) $pax; ?> passenger<?php echo $pax > 1 ? 's' : ''; ?></small><?php endif; ?></td>
           <td><span class="dir dir--<?php echo esc_attr($l->direction); ?>"><?php echo $l->direction === 'outbound' ? 'Out' : 'In'; ?></span> <?php echo esc_html(pqt_crm_label($sources, $l->source)); ?></td>
           <td><span class="stage stage--<?php echo esc_attr($stages[$l->stage][2] ?? 'new'); ?>"><?php echo esc_html($stages[$l->stage][0] ?? $l->stage); ?></span></td>
-          <td class="nowrap"><?php echo $l->owner_id ? esc_html($names[(int) $l->owner_id] ?? 'Former member') : '<span class="muted">Unassigned</span>'; ?></td>
+          <td class="nowrap owner-cell">
+            <?php $oname = $l->owner_id ? ($names[(int) $l->owner_id] ?? 'Former member') : '';
+            if (pqt_crm_can_assign_lead($l)) : ?>
+            <details class="picker">
+              <summary class="picker__btn<?php echo $oname ? '' : ' is-empty'; ?>" aria-label="Change who handles <?php echo esc_attr(pqt_crm_lead_title($l)); ?>">
+                <span class="avatar avatar--xs" aria-hidden="true"><?php echo esc_html($oname ? mb_strtoupper(mb_substr($oname, 0, 1)) : '+'); ?></span>
+                <span><?php echo esc_html($oname ?: 'Assign'); ?></span><span class="picker__caret" aria-hidden="true"></span>
+              </summary>
+              <form method="post" action="<?php echo esc_url(add_query_arg($_GET, pqt_crm_url('leads'))); ?>" class="picker__panel" data-picker>
+                <?php echo $pick_csrf; // phpcs:ignore ?><input type="hidden" name="do" value="assign"><input type="hidden" name="lead_id" value="<?php echo (int) $l->id; ?>">
+                <input class="input input--sm" type="search" placeholder="Search name" data-picker-search aria-label="Search team member">
+                <ul class="picker__list" role="listbox">
+                  <?php foreach ($people as $p) if ((int) $p->id !== (int) $l->owner_id) : ?>
+                  <li><label class="picker__opt"><input type="radio" name="to" value="<?php echo (int) $p->id; ?>" required>
+                    <span class="avatar avatar--xs" aria-hidden="true"><?php echo esc_html(mb_strtoupper(mb_substr($p->display_name, 0, 1))); ?></span>
+                    <span class="picker__name"><?php echo esc_html($p->display_name . ((int) $p->id === (int) $me->id ? ' (me)' : '')); ?><small><?php echo esc_html(pqt_crm_role_label($p->role)); ?></small></span></label></li>
+                  <?php endif; ?>
+                  <?php if ($l->owner_id && pqt_crm_can('pqt_assign_leads')) : ?><li><label class="picker__opt"><input type="radio" name="to" value="0"><span class="avatar avatar--xs" aria-hidden="true">–</span><span class="picker__name">Nobody<small>Back to unassigned</small></span></label></li><?php endif; ?>
+                </ul>
+                <textarea class="input input--sm" name="comment" rows="2" maxlength="1000" required placeholder="Short note: why, and what to do next"></textarea>
+                <button class="btn btn--primary btn--sm btn--block" type="submit">Assign</button>
+              </form>
+            </details>
+            <?php else : echo $oname ? esc_html($oname) : '<span class="muted">Unassigned</span>'; endif; ?>
+          </td>
           <td class="nowrap<?php echo $overdue ? ' is-overdue' : ''; ?>"><?php echo $l->next_action_at ? esc_html(wp_date('j M, g:i a', strtotime($l->next_action_at . ' UTC'))) . ($overdue ? ' <small>overdue</small>' : '') : '<span class="muted">—</span>'; ?></td>
         </tr>
       <?php endforeach; ?>
@@ -123,8 +148,8 @@ $base = pqt_crm_url('leads');
   <?php endif; ?>
 </section>
 
-<section class="card reveal" id="add-lead">
-  <h2 class="card__title"><svg class="i"><use href="#i-plus"/></svg> Add a lead by hand</h2>
+<details class="card reveal more" id="add-lead">
+  <summary class="card__title"><svg class="i"><use href="#i-plus"/></svg> Add a lead by hand</summary>
   <p class="muted small">For phone calls, office visits, referrals and messages that reached you directly. If the same phone or email already has an open lead, the enquiry is added to that lead instead of making a duplicate.</p>
   <form method="post" action="<?php echo esc_url($base); ?>" class="form" novalidate data-validate>
     <?php echo pqt_crm_csrf_field('leads'); // phpcs:ignore ?>
@@ -168,4 +193,4 @@ $base = pqt_crm_url('leads');
     <?php else : ?><input type="hidden" name="owner_id" value="<?php echo (int) $me->id; ?>"><p class="hint">The lead will be yours. You can hand it over to someone else with a comment afterwards.</p><?php endif; ?>
     <div class="form-actions"><button class="btn btn--primary" type="submit" data-loading-text="Saving…">Add lead</button></div>
   </form>
-</section>
+</details>

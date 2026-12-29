@@ -233,3 +233,44 @@
     pv.innerHTML = ''; var im = new Image(64, 64); im.alt = ''; im.src = u; pv.appendChild(im);
   });
 })();
+
+/* Owner picker in the lead list (Asana-style): one open at a time, search, panel kept on screen. */
+(function () {
+  var pickers = document.querySelectorAll('details.picker');
+  if (!pickers.length) return;
+  function place(d) {
+    var btn = d.querySelector('summary'), panel = d.querySelector('.picker__panel');
+    if (!panel || window.matchMedia('(max-width:700px)').matches) { if (panel) panel.style.cssText = ''; return; }
+    panel.style.position = 'fixed'; panel.style.maxHeight = (innerHeight - 24) + 'px';
+    var r = btn.getBoundingClientRect(), w = panel.offsetWidth || 300, h = Math.min(panel.scrollHeight, innerHeight - 24);
+    var left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12));
+    var below = innerHeight - r.bottom - 12, above = r.top - 12;
+    var top = h <= below ? r.bottom + 6 : (h <= above ? r.top - h - 6 : Math.max(12, innerHeight - h - 12));
+    panel.style.position = 'fixed'; panel.style.left = left + 'px'; panel.style.top = top + 'px'; panel.style.right = 'auto';
+  }
+  pickers.forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (!d.open) return;
+      pickers.forEach(function (o) { if (o !== d) o.open = false; });
+      place(d); requestAnimationFrame(function () { place(d); });
+      var s = d.querySelector('[data-picker-search]'); if (s) setTimeout(function () { s.focus(); }, 30);
+    });
+    var s = d.querySelector('[data-picker-search]');
+    if (s) s.addEventListener('input', function () {
+      var q = s.value.trim().toLowerCase();
+      d.querySelectorAll('.picker__list li').forEach(function (li) { li.hidden = q && li.textContent.toLowerCase().indexOf(q) < 0; });
+    });
+  });
+  document.addEventListener('click', function (e) { pickers.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false; }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pickers.forEach(function (d) { if (d.open) { d.open = false; d.querySelector('summary').focus(); } }); });
+  addEventListener('scroll', function () { pickers.forEach(function (d) { if (d.open) place(d); }); }, { passive: true });
+})();
+
+/* "Add lead" buttons open the collapsed add-lead form. */
+(function () {
+  var add = document.getElementById('add-lead');
+  if (!add || add.tagName !== 'DETAILS') return;
+  function openIt() { add.open = true; }
+  if (location.hash === '#add-lead') openIt();
+  document.querySelectorAll('a[href="#add-lead"]').forEach(function (a) { a.addEventListener('click', openIt); });
+})();

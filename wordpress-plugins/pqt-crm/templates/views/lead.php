@@ -61,21 +61,23 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
 </section>
 
 <section class="card reveal" aria-label="Sales pipeline">
-  <ol class="pipe">
-    <?php foreach ($stages as $k => [$label, $help, $grp]) :
-      if ($grp === 'closed' && $k !== $lead->stage) continue;
-      $i = array_search($k, $order, true);
-      $cls = $k === $lead->stage ? 'is-current' : ($pos !== false && $i < $pos && $grp !== 'closed' && !in_array($lead->stage, ['lost', 'closed', 'opted_out'], true) ? 'is-done' : ''); ?>
-      <li class="pipe__step <?php echo esc_attr($cls); ?>" title="<?php echo esc_attr($help); ?>"><span><?php echo esc_html($label); ?></span></li>
+  <?php
+  $simple = ['new' => ['New', ['captured', 'eligibility']], 'contacted' => ['Contacted', ['contacted', 'responded']], 'interested' => ['Interested', ['requirements', 'qualified', 'assigned']], 'quote' => ['Price shared', ['quoted', 'follow_up', 'booking_pending']], 'booked' => ['Booked', ['booked']]];
+  $now_key = null; foreach ($simple as $sk => [, $in]) if (in_array($lead->stage, $in, true)) $now_key = $sk;
+  $sk_order = array_keys($simple); $now_i = $now_key ? array_search($now_key, $sk_order, true) : -1; ?>
+  <ol class="pipe pipe--simple">
+    <?php foreach ($simple as $sk => [$slabel]) : $si = array_search($sk, $sk_order, true); ?>
+      <li class="pipe__step <?php echo $sk === $now_key ? 'is-current' : ($si < $now_i ? 'is-done' : ''); ?>"><span><?php echo esc_html($slabel); ?></span></li>
     <?php endforeach; ?>
+    <?php if (!$now_key) : ?><li class="pipe__step is-current is-closed"><span><?php echo esc_html($stages[$lead->stage][0] ?? $lead->stage); ?></span></li><?php endif; ?>
   </ol>
   <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="inline-form stage-form">
     <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="stage">
-    <label class="field"><span class="field__label">Move to stage</span>
+    <label class="field"><span class="field__label">Update progress</span>
       <select class="input input--sm" name="stage" data-stage-select><?php foreach ($stages as $k => [$l]) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($lead->stage, $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
     <label class="field" data-stage-reason hidden><span class="field__label">Reason</span><input class="input input--sm" name="reason" maxlength="190" placeholder="e.g. Booked with another agent"></label>
     <label class="field" data-stage-value hidden><span class="field__label">Booking value (optional)</span><input class="input input--sm" name="booking_value" maxlength="60" placeholder="e.g. PKR 1,360,000"></label>
-    <button class="btn btn--ghost btn--sm" type="submit">Save stage</button>
+    <button class="btn btn--ghost btn--sm" type="submit">Save</button>
   </form>
   <?php if ($lead->closed_reason !== '' && in_array($lead->stage, ['lost', 'closed'], true)) : ?><p class="hint">Closed: <?php echo esc_html($lead->closed_reason); ?></p><?php endif; ?>
 </section>
@@ -202,7 +204,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
     </section>
 
     <section class="card reveal">
-      <h3 class="card__title"><svg class="i"><use href="#i-check"/></svg> Contact permission</h3>
+      <details class="more"><summary class="card__title"><svg class="i"><use href="#i-check"/></svg> Contact permission <small class="muted">(for automatic messages)</small></summary>
       <ul class="elig">
         <?php foreach ($elig as $ch => [$ok, $why]) : ?>
           <li class="<?php echo $ok ? 'is-ok' : 'is-no'; ?>"><strong><?php echo esc_html($channels[$ch]); ?></strong><span><?php echo esc_html($why); ?></span></li>
@@ -220,6 +222,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
       </details>
       <form method="post" action="<?php echo $self; // phpcs:ignore ?>" data-confirm="Mark this customer as opted out? Automation will never contact this phone or email again."><?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="opt_out"><input type="hidden" name="reason" value="Customer asked not to be contacted"><button class="btn btn--ghost btn--sm btn--warn" type="submit">Customer opted out</button></form>
       <?php else : ?><p class="small"><strong>Opted out</strong> <?php echo esc_html($local($lead->opted_out_at)); ?>. Automatic messages are blocked for good.</p><?php endif; ?>
+      </details>
     </section>
 
     <?php $others = array_filter(pqt_crm_contact_leads($lead->contact_id, $lead->id), 'pqt_crm_can_view_lead'); if ($others) : ?>
