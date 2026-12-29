@@ -509,3 +509,6 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Chat now answers "tell me prices" with every current package price, read from the calculator data.
 - Added about 23 everyday questions (English and Roman Urdu): office, hours, contact, booking, payment, inclusions, meals, ziyarat, children, rooms, flights, dates, visa time, passport, women travellers, elderly, groups, insurance, discount, Hajj price, greetings and thanks.
 - Fixed a PHP 8 error that briefly broke staging. Tested 15 questions on staging, with no errors. Live deploy is waiting for approval.
+
+## 2026-12-29: Floating WhatsApp and chat buttons
+- They now appear with an animation as soon as the page opens. They hide only while they would cover a field or button of the hero enquiry form (on mobile, until you scroll a little past it). On staging and live.

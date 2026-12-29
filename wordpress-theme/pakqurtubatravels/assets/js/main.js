@@ -37,19 +37,25 @@
     }
   }
 
-  // Tuck the floating WhatsApp and chat buttons away while a form marked
-  // [data-float-clear] is on screen, so they never cover its controls.
+  // Tuck the floating WhatsApp and chat buttons away only while they would
+  // actually cover a field or button of a form marked [data-float-clear].
   const clearZones = document.querySelectorAll('[data-float-clear]');
-  if (clearZones.length && 'IntersectionObserver' in window) {
-    const visible = new Set();
-    const io = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
-      document.body.classList.toggle('floats-tucked', visible.size > 0);
-    }, { rootMargin: '0px 0px -12% 0px' });
-    clearZones.forEach((el) => io.observe(el));
+  const stack = document.querySelector('.float-stack');
+  if (clearZones.length && stack) {
+    let ticking = false;
+    const check = () => {
+      ticking = false;
+      const f = stack.getBoundingClientRect();
+      const hit = [...clearZones].some((zone) => [...zone.querySelectorAll('input, select, textarea, button, [role="tab"]')].some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left < f.right && r.right > f.left && r.top < f.bottom && r.bottom > f.top;
+      }));
+      document.body.classList.toggle('floats-tucked', hit);
+    };
+    const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    check();
   }
 
   // Customer account preview modal.
