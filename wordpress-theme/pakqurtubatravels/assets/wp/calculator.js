@@ -244,7 +244,7 @@
   function status(msg) { var s = $('[data-status]'); s.textContent = msg; setTimeout(function () { s.textContent = ''; }, 4000); }
   // Optional number before WhatsApp or booking: a dialog asks once; Skip goes straight on.
   var leadDlg = document.getElementById('pqc-lead'), asked = false;
-  function sendLead(e, ph) {
+  function sendLead(e, ph, book) {
     var f = leadDlg.querySelector('form'), p = pkg();
     var sum = function (k) { return state.groups.reduce(function (s, g) { return s + (g[k] || 0); }, 0); };
     var fd = new FormData();
@@ -252,22 +252,28 @@
     fd.set('consent', f.lead_consent.checked ? '1' : ''); fd.set('website', f.lead_website.value);
     fd.set('package', p ? (p.title || state.pkg) : ''); fd.set('estimate', copyText(e));
     fd.set('adults', sum('adult')); fd.set('children', sum('child_bed') + sum('child_nobed')); fd.set('infants', sum('infant'));
-    fd.set('page', location.href);
+    fd.set('page', location.href); fd.set('booking', book ? '1' : '');
     fetch(leadDlg.dataset.url, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) {
-      if (r.ok) status('Thank you. Our team has your estimate and will contact you.');
+      if (r.ok) status(book ? 'Thank you. Your request is with our team. A consultant will call you to confirm.' : 'Thank you. Our team has your estimate and will contact you.');
     }).catch(function () {});
   }
-  function withLead(e, go) {
-    if (!leadDlg || asked || !window.fetch || !leadDlg.showModal) { go(); return; }
+  // book = true: a booking request, the number is needed and there is no Skip.
+  function withLead(e, go, book) {
+    if (!leadDlg || !window.fetch || !leadDlg.showModal || (asked && !book)) { go(); return; }
     var f = leadDlg.querySelector('form'), err = leadDlg.querySelector('.pqc-lead__err');
+    var t = leadDlg.querySelector('.wa-pop__title'), x = leadDlg.querySelector('.wa-pop__text'), skip = leadDlg.querySelector('.wa-pop__actions [value="skip"]'), send = leadDlg.querySelector('[value="send"]');
+    t.textContent = book ? 'Request booking confirmation' : 'Want our team to check this estimate?';
+    x.textContent = book ? 'Leave your name and number. A consultant will call you to confirm availability and the final price. Nothing is booked or paid yet.' : 'Leave your number and a consultant will confirm the final price with you. This is optional.';
+    skip.hidden = !!book; send.textContent = book ? 'Send request' : 'Continue';
     err.textContent = '';
     leadDlg.onclick = function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
       if (b.value === 'send') {
         var ph = f.lead_phone.value.trim();
-        if (ph.replace(/\D/g, '').length < 7) { err.textContent = 'Please enter your phone number, or press Skip.'; f.lead_phone.focus(); return; }
-        asked = true; leadDlg.close(); sendLead(e, ph); go();
-      } else { asked = true; leadDlg.close(); go(); }
+        if (ph.replace(/\D/g, '').length < 7) { err.textContent = book ? 'Please enter your phone number.' : 'Please enter your phone number, or press Skip.'; f.lead_phone.focus(); return; }
+        asked = true; leadDlg.close(); sendLead(e, ph, book); go();
+      } else { if (!book) asked = true; leadDlg.close(); }
+      if (b.value === 'skip' && !book) go();
     };
     leadDlg.showModal(); f.lead_name.focus();
   }
@@ -325,15 +331,19 @@
     var e = estimate();
     if (!e && b.dataset.act !== 'reset') return;
     switch (b.dataset.act) {
-      case 'print': printDoc(e); break;
+      case 'print': withLead(e, function () { printDoc(e); }); break;
       case 'copy':
         var txt = copyText(e);
+        // copy first: the clipboard needs the click itself
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { status('Estimate copied.'); }, function () { status('Could not copy. Please select the text and copy it.'); });
         else status('Copy is not supported in this browser.');
+        withLead(e, function () {});
         break;
       case 'whatsapp': withLead(e, function () { (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener')); }); break;
       case 'book':
-        withLead(e, function () { if (D.bookingUrl) location.href = D.bookingUrl; else if (D.whatsapp) (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener')); });
+        // With the CRM: the request goes to the team. Without it: the booking page, else WhatsApp.
+        if (leadDlg && leadDlg.showModal && window.fetch) withLead(e, function () {}, true);
+        else if (D.bookingUrl) location.href = D.bookingUrl; else if (D.whatsapp) (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener'));
         break;
       case 'reset':
         state.mode = 'same';

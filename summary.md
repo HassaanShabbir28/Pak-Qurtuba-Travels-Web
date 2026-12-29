@@ -573,3 +573,4 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - New CRM route pqt-crm/v1/calc-lead (bot trap, 5 per hour per address). The box only shows where the CRM plugin is active.
 - Browser checked at 1366 and 390: lead created and assigned to an Admin, no errors, no side scroll. Test lead removed.
 - Changed after feedback: the number box is no longer inside the estimate (it made the page long). It now opens as a small popup when the visitor presses WhatsApp or booking, with Continue and Skip, asked once per visit. Checked at 1366 and 390.
+- The two calculator buttons now do different things. "Send estimate on WhatsApp" opens WhatsApp (the number is asked once, with Skip). "Request booking confirmation" opens a request popup that needs a name and number (no Skip) and sends the request to the CRM; the team calls to confirm. Print and Copy also ask once, with Skip. Without the CRM (live today) the booking button works as before.
