@@ -242,26 +242,34 @@
     if (img && !img.complete) { img.onload = img.onerror = go; setTimeout(go, 1500); } else go();
   }
   function status(msg) { var s = $('[data-status]'); s.textContent = msg; setTimeout(function () { s.textContent = ''; }, 4000); }
-  var sentKey = '';
-  function sendLead(e) {
-    var box = $('[data-lead]', form); if (!box || !window.fetch) return;
-    var ph = box.querySelector('[name="lead_phone"]').value.trim();
-    if (ph.replace(/\D/g, '').length < 7) return;
-    var txt = copyText(e), key = ph + '|' + txt;
-    if (key === sentKey) return; sentKey = key;
-    var p = pkg(), sum = function (k) { return state.groups.reduce(function (s, g) { return s + (g[k] || 0); }, 0); };
+  // Optional number before WhatsApp or booking: a dialog asks once; Skip goes straight on.
+  var leadDlg = document.getElementById('pqc-lead'), asked = false;
+  function sendLead(e, ph) {
+    var f = leadDlg.querySelector('form'), p = pkg();
+    var sum = function (k) { return state.groups.reduce(function (s, g) { return s + (g[k] || 0); }, 0); };
     var fd = new FormData();
-    fd.set('name', box.querySelector('[name="lead_name"]').value.trim());
-    fd.set('phone', ph);
-    fd.set('consent', box.querySelector('[name="lead_consent"]').checked ? '1' : '');
-    fd.set('website', box.querySelector('[name="lead_website"]').value);
-    fd.set('package', p ? (p.title || state.pkg) : '');
-    fd.set('estimate', txt);
+    fd.set('name', f.lead_name.value.trim()); fd.set('phone', ph);
+    fd.set('consent', f.lead_consent.checked ? '1' : ''); fd.set('website', f.lead_website.value);
+    fd.set('package', p ? (p.title || state.pkg) : ''); fd.set('estimate', copyText(e));
     fd.set('adults', sum('adult')); fd.set('children', sum('child_bed') + sum('child_nobed')); fd.set('infants', sum('infant'));
     fd.set('page', location.href);
-    fetch(box.dataset.lead, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) {
-      if (r.ok) status('Thank you. Our team has your estimate and will contact you.'); else sentKey = '';
-    }).catch(function () { sentKey = ''; });
+    fetch(leadDlg.dataset.url, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) {
+      if (r.ok) status('Thank you. Our team has your estimate and will contact you.');
+    }).catch(function () {});
+  }
+  function withLead(e, go) {
+    if (!leadDlg || asked || !window.fetch || !leadDlg.showModal) { go(); return; }
+    var f = leadDlg.querySelector('form'), err = leadDlg.querySelector('.pqc-lead__err');
+    err.textContent = '';
+    leadDlg.onclick = function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      if (b.value === 'send') {
+        var ph = f.lead_phone.value.trim();
+        if (ph.replace(/\D/g, '').length < 7) { err.textContent = 'Please enter your phone number, or press Skip.'; f.lead_phone.focus(); return; }
+        asked = true; leadDlg.close(); sendLead(e, ph); go();
+      } else { asked = true; leadDlg.close(); go(); }
+    };
+    leadDlg.showModal(); f.lead_name.focus();
   }
   function waUrl(e) { return 'https://wa.me/' + D.whatsapp + '?text=' + encodeURIComponent(fill(D.text.waTemplate, e)); }
 
@@ -323,10 +331,9 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { status('Estimate copied.'); }, function () { status('Could not copy. Please select the text and copy it.'); });
         else status('Copy is not supported in this browser.');
         break;
-      case 'whatsapp': sendLead(e); (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener')); break;
+      case 'whatsapp': withLead(e, function () { (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener')); }); break;
       case 'book':
-        sendLead(e);
-        if (D.bookingUrl) location.href = D.bookingUrl; else if (D.whatsapp) (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener'));
+        withLead(e, function () { if (D.bookingUrl) location.href = D.bookingUrl; else if (D.whatsapp) (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener')); });
         break;
       case 'reset':
         state.mode = 'same';

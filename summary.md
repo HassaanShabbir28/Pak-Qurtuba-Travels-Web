@@ -572,3 +572,4 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - The calculator summary now has an optional name and phone box. When the visitor fills the phone and presses "Send estimate on WhatsApp" or "Request booking confirmation", the estimate goes to the CRM as a lead (source Website form, detail Package calculator, with package and passengers), then assigned like other leads. Without a phone number nothing is sent.
 - New CRM route pqt-crm/v1/calc-lead (bot trap, 5 per hour per address). The box only shows where the CRM plugin is active.
 - Browser checked at 1366 and 390: lead created and assigned to an Admin, no errors, no side scroll. Test lead removed.
+- Changed after feedback: the number box is no longer inside the estimate (it made the page long). It now opens as a small popup when the visitor presses WhatsApp or booking, with Continue and Skip, asked once per visit. Checked at 1366 and 390.
