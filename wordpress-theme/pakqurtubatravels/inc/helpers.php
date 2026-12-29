@@ -228,7 +228,7 @@ function pq_package_rows($type) {
 
 /** Travel guides (posts) as card rows. */
 function pq_post_rows($exclude = 0, $limit = -1) {
-	$q = get_posts(['post_type' => 'post', 'numberposts' => $limit, 'orderby' => 'date', 'order' => 'ASC', 'exclude' => $exclude ? [$exclude] : [], 'suppress_filters' => false]);
+	$q = get_posts(['post_type' => 'post', 'numberposts' => $limit, 'orderby' => 'date', 'order' => 'DESC', 'exclude' => $exclude ? [$exclude] : [], 'suppress_filters' => false]);
 	$rows = [];
 	foreach ($q as $post) {
 		$rows[] = [

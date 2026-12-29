@@ -513,3 +513,8 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 ## 2026-12-29: Floating WhatsApp and chat buttons
 - They now appear with an animation as soon as the page opens. They hide only while they would cover a field or button of the hero enquiry form (on mobile, until you scroll a little past it). On staging and live.
 - Homepage popup now opens with focus on the dialog, so the close button no longer shows a focus ring on open (Tab still reaches it). On staging and live.
+
+## 2026-12-29: Eight new travel guides, load more, calculator section
+- 8 SEO guides added as posts (staging and live), seeded by wordpress-theme/tools/seed-blogs-2026.php: Umrah package price, Ramadan Umrah, how to perform Umrah, Umrah visa from Pakistan, Umrah with elderly parents, Umrah for women, ziyarat places, best time for Umrah. Each has a unique Yoast title (53 to 60 characters) and description (147 to 160), one H1, a table of contents, internal links and common questions.
+- The blog page shows the newest 6 guides with a Load more guides button. All cards stay in the HTML for crawlers.
+- Homepage calculator section: the text sits at the top and stays in view (sticky) on desktop instead of being vertically centred.
