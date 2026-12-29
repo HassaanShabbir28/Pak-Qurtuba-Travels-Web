@@ -591,3 +591,6 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Settings: automation off, test mode on, all messaging channels off, thank-you email off, Google/Meta ads off. Website forms, chatbot and calculator capture on. Assignment "Admins in turn" with the Supervisor as fallback, so while there is no Admin every lead goes to the Supervisor with a call task.
 - Server test: a test form lead was created, assigned to the Supervisor with a call task, no message sent; then deleted. Live CRM has 0 leads.
 - WhatsApp stays as it is on the live site (normal number and buttons, no API).
+
+## Leads accounts guide
+- docs/Leads-Accounts-Setup-Guide.pdf: step-by-step guide in Roman Urdu for the owner: what is free and what is paid (only ads, company-first WhatsApp messages and paid AI cost money), documents for Meta verification, Meta Business, WhatsApp coexistence, developer app, Google Ads and One Tap, and what to share and never share.
