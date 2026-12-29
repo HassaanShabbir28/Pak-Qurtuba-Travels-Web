@@ -594,3 +594,4 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 
 ## Leads accounts guide
 - docs/Leads-Accounts-Setup-Guide.pdf: step-by-step guide in Roman Urdu for the owner: what is free and what is paid (only ads, company-first WhatsApp messages and paid AI cost money), documents for Meta verification, Meta Business, WhatsApp coexistence, developer app, Google Ads and One Tap, and what to share and never share.
+- docs/Company-Requirements-for-CRM-Integrations.pdf: English list for the company of documents, account access (Admin access, not passwords, with reasons) and management decisions needed for the Meta, WhatsApp and Google connections.
