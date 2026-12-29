@@ -137,7 +137,7 @@ try {
 	http('POST', '/crm/member/', ['do' => 'disable', 'user_id' => $IDS['t-admin2'], '_csrf' => $tc], jar($adm));
 	ok('Admin cannot deactivate another Admin', pqt_crm_account($IDS['t-admin2'])->status === 'active');
 	$r = http('POST', '/crm/team/', ['do' => 'add', 'name' => 'X', 'email' => 'x1@example.test', 'username' => 'x-one', 'role' => 'pqt_admin', 'password' => 'Abcdefgh1234', '_csrf' => $tc], jar($adm));
-	ok('Admin cannot create an Admin', !pqt_crm_account_by_login('x-one'));
+	ok('Admin can create another Admin', (bool) pqt_crm_account_by_login('x-one'));
 	$r = http('POST', '/crm/team/', ['do' => 'add', 'name' => 'X', 'email' => 'x2@example.test', 'username' => 'x-two', 'role' => 'pqt_super', 'password' => 'Abcdefgh1234', '_csrf' => $tc], jar($adm));
 	ok('Admin cannot create a Supervisor', !pqt_crm_account_by_login('x-two'));
 	$r = http('POST', '/crm/member/', ['do' => 'role', 'role' => 'pqt_super', 'user_id' => $IDS['t-agent'], '_csrf' => $tc], jar($adm));

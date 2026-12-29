@@ -642,6 +642,33 @@ function pqt_crm_assign_lead($lead, $to, $comment = '', $kind = 'human') {
 	return '';
 }
 
+/**
+ * When someone leaves (deactivated or moved to the Bin), their open leads go to an active Admin,
+ * so no lead is left with a person who cannot work on it. With no Admin, they become unassigned.
+ * Returns how many leads were moved.
+ */
+function pqt_crm_hand_back_leads($account_id) {
+	global $wpdb;
+	$account_id = (int) $account_id;
+	if (!$account_id) return 0;
+	$acc = pqt_crm_table('crm_accounts');
+	$admin = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM $acc WHERE role = 'pqt_admin' AND status = 'active' AND id <> %d ORDER BY id LIMIT 1", $account_id));
+	$t = pqt_crm_table('crm_leads');
+	$ids = $wpdb->get_col($wpdb->prepare("SELECT id FROM $t WHERE owner_id = %d AND deleted_at IS NULL AND stage NOT IN ('booked','lost','closed','opted_out')", $account_id));
+	$gone = pqt_crm_account($account_id);
+	$who = $gone ? $gone->display_name : 'A former member';
+	$n = 0;
+	foreach ($ids as $id) {
+		$lead = pqt_crm_lead((int) $id);
+		if (!$lead) continue;
+		$note = $who . ' no longer works in the CRM, so this lead was moved automatically.';
+		if ($admin) $err = pqt_crm_assign_lead($lead, $admin, $note, 'automation');
+		else $err = pqt_crm_assign_lead($lead, 0, $note, 'automation');
+		if ($err === '') $n++;
+	}
+	return $n;
+}
+
 /** Automatic assignment for leads that arrive without an owner, following Settings > Assignment. */
 function pqt_crm_auto_assign($lead_id) {
 	$lead = pqt_crm_lead($lead_id);

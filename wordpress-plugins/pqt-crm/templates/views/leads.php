@@ -33,13 +33,13 @@ $stages  = pqt_crm_stages();
 $sources = pqt_crm_sources();
 $services = pqt_crm_services();
 $tabs = [
-	'mine'       => ['My leads', $mine['open']],
-	'unassigned' => ['Unassigned', $c['unassigned']],
-	'inbound'    => ['Inbound', $c['inbound']],
-	'outbound'   => ['Outbound', $c['outbound']],
-	'qualified'  => ['Qualified', $c['qualified']],
-	'open'       => ['All open', $c['open']],
-	'closed'     => ['Closed', null],
+	'mine'       => ['My leads', $mine['open'], 'Leads given to you'],
+	'unassigned' => ['Unassigned', $c['unassigned'], 'Nobody has these yet'],
+	'inbound'    => ['Inbound', $c['inbound'], 'Customers who contacted us: website, ads, chat'],
+	'outbound'   => ['Outbound', $c['outbound'], 'People we found asking online'],
+	'qualified'  => ['Qualified', $c['qualified'], 'Serious customers, ready for a price'],
+	'open'       => ['All open', $c['open'], 'Every lead that is still in progress'],
+	'closed'     => ['Closed', null, 'Booked, lost or finished'],
 ];
 $filtered = $f['q'] || $f['source'] || $f['stage'] || $f['service'] || $f['owner'] || $f['from'] || $f['to'];
 $base = pqt_crm_url('leads');
@@ -55,10 +55,11 @@ $base = pqt_crm_url('leads');
 <section class="card reveal">
   <div class="card__head">
     <nav class="tabs" aria-label="Lead lists">
-      <?php foreach ($tabs as $k => [$label, $n]) : ?>
-        <a class="tabs__tab<?php echo $view === $k ? ' is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg('view', $k, $base)); ?>"<?php echo $view === $k ? ' aria-current="page"' : ''; ?>><?php echo esc_html($label); ?><?php if ($n !== null) : ?> <span class="count"><?php echo (int) $n; ?></span><?php endif; ?></a>
+      <?php foreach ($tabs as $k => [$label, $n, $tdesc]) : ?>
+        <a class="tabs__tab<?php echo $view === $k ? ' is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg('view', $k, $base)); ?>" title="<?php echo esc_attr($tdesc); ?>"<?php echo $view === $k ? ' aria-current="page"' : ''; ?>><?php echo esc_html($label); ?><?php if ($n !== null) : ?> <span class="count"><?php echo (int) $n; ?></span><?php endif; ?></a>
       <?php endforeach; ?>
     </nav>
+    <?php if (!empty($tabs[$view][2])) : ?><p class="tabs__desc"><?php echo esc_html($tabs[$view][2]); ?>.</p><?php endif; ?>
     <a class="btn btn--primary btn--sm" href="#add-lead"><svg class="i"><use href="#i-plus"/></svg> Add lead</a>
   </div>
 

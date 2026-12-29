@@ -459,3 +459,25 @@ details.more>summary small{font-weight:500;font-size:.78rem}
 .btn{white-space:nowrap}
 @media (max-width:700px){.table--team thead{display:none}.table--team,.table--team tbody,.table--team tr,.table--team td{display:block;width:100%}.table--team tr{padding:.9rem 0;border-bottom:1px solid var(--line)}.table--team td{border:0;padding:.2rem 0;text-align:left}.table--team td:nth-child(2),.table--team td:nth-child(3){display:inline-block;width:auto;margin-right:.4rem}.table--team td.right .btn-row--end{justify-content:flex-start;margin-top:.5rem}}
 [hidden]{display:none!important}
+
+/* lead page: plain descriptions, clickable progress, clear gaps */
+.card__desc{margin:-.35rem 0 1rem;color:var(--ink-500);font-size:.84rem;line-height:1.5}
+details.more>.card__desc{margin-top:.6rem}
+.field__hint{display:block;margin-top:.3rem;color:var(--ink-500);font-size:.76rem}
+.pipe-form{margin:0}
+.pipe--simple .pipe__step{padding:0}
+.pipe--simple .pipe__step>button,.pipe--simple .pipe__step>span{display:block;width:100%;min-height:44px;padding:.6rem .9rem .6rem 1.1rem;border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:center}
+.pipe--simple .pipe__step>button:disabled{cursor:default}
+.pipe--simple .pipe__step:not(.is-current):hover{filter:brightness(.95)}
+.pipe--simple .pipe__step>button:focus-visible{outline:2px solid var(--gold-500);outline-offset:-3px}
+.pipe__now{margin:.8rem 0 1rem;font-size:.88rem;color:var(--ink-700)}
+.stage-form{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:flex-end;margin-top:.5rem;padding-top:1rem;border-top:1px solid var(--line)}
+.stage-form .field{margin:0;min-width:200px}
+.qual-form{display:block!important;margin-top:1.5rem!important;padding-top:1.25rem!important;border-top:1px solid var(--line)}
+#details .form>.btn{margin-top:.5rem}
+.history-toggle{margin:1.25rem 0 .5rem}
+.timeline{margin-top:1rem}
+.danger-zone{text-align:left;margin-top:1rem}
+details.more>summary.card__title{margin-bottom:0}
+.page-intro{margin:0 0 1.25rem;color:var(--ink-500);font-size:.92rem;line-height:1.55;max-width:72ch}
+.tabs__desc{margin:.6rem 0 0;color:var(--ink-500);font-size:.82rem}

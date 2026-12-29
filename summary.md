@@ -545,3 +545,10 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Lead page: "Reason" and "Booking value" only show when needed (hidden attribute fix).
 - Discovery: add form folded; shorter plain help text. Inbox: website chat badge updated. Activity log: IP on one line; "handed over a lead" wording.
 - Checked functions: Team Member updates progress and notes on own lead, is blocked from other leads and Team page; Auto Leads Operator adds a found enquiry; picker hand-over works.
+
+## 2026-12-29: CRM made self-explanatory (staging)
+- Leaving members: when someone is deactivated or moved to the Bin, their open leads move automatically to an active Admin (unassigned if no Admin), with a note in the lead history. No more "Former member".
+- Admins can now create other Admins. Only the Supervisor can edit, deactivate or delete an Admin.
+- Every page has one plain line under the title saying what it is for. Leads tabs show what each tab means.
+- Lead page: click a step in the progress bar to update it (Booked asks first); a line explains the current step; "Booking value" says it is a company record only, never sent to the customer; every card has a short description; automatic history folded behind "Show automatic history"; spacing fixed; Delete lead moved to the left, away from the CRM help button; contact permission card no longer breaks.
+- Tests: v04 102/102 (updated for the new Admin rule), v05 77/77, v06 54/54, v07 64/64. Sweep as Admin at 1366/768/390: 19 pages, no errors, no sideways scroll.

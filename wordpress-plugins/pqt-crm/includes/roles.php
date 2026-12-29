@@ -30,7 +30,7 @@ function pqt_crm_caps() {
 function pqt_crm_roles() {
 	$all = array_keys(pqt_crm_caps());
 	return [
-		'pqt_super'   => ['CRM Supervisor', 'The CRM owner. Full control of the CRM and every account, and the only one who can create Admins or transfer ownership.', $all, 4],
+		'pqt_super'   => ['CRM Supervisor', 'The CRM owner. Full control of the CRM and every account, and the only one who can edit Admins or transfer ownership.', $all, 4],
 		'pqt_admin'   => ['Admin - PQT CRM', 'Company management, for example the CEO. Runs the CRM and manages Managers, Team Members and Operators.', $all, 3],
 		'pqt_manager' => ['Manager', 'Sees all leads, assigns work, follows team performance and can preview Team Members\' dashboards.', ['pqt_access', 'pqt_own_leads', 'pqt_view_all_leads', 'pqt_assign_leads', 'pqt_view_reports', 'pqt_auto_leads', 'pqt_preview_members'], 2],
 		'pqt_agent'   => ['Team Member', 'Works on their own leads, calls and follow-ups.', ['pqt_access', 'pqt_own_leads'], 1],
@@ -64,14 +64,14 @@ function pqt_crm_is_owner($a = null) {
 
 /**
  * Roles the actor may give to others. The Supervisor role is never given here: it only moves by
- * ownership transfer. Only the Supervisor creates Admins.
+ * ownership transfer. The Supervisor and Admins can create Admins.
  */
 function pqt_crm_assignable_roles($actor = null) {
 	$actor = $actor ?: pqt_crm_me();
 	if (!pqt_crm_can('pqt_manage_team', $actor)) return [];
 	$roles = pqt_crm_roles();
 	unset($roles['pqt_super']);
-	if ($actor->role !== 'pqt_super') unset($roles['pqt_admin']);
+	if (!in_array($actor->role, ['pqt_super', 'pqt_admin'], true)) unset($roles['pqt_admin']);
 	return $roles;
 }
 
@@ -80,6 +80,8 @@ function pqt_crm_can_manage($target, $actor = null) {
 	$actor = $actor ?: pqt_crm_me();
 	if (!$actor || !$target || (int) $target->id === (int) $actor->id) return false;
 	if ($target->role === 'pqt_super') return false;
+	// An Admin may add another Admin, but only the Supervisor edits, deactivates or deletes Admins.
+	if ($target->role === 'pqt_admin' && $actor->role !== 'pqt_super') return false;
 	return isset(pqt_crm_assignable_roles($actor)[$target->role]);
 }
 

@@ -74,6 +74,23 @@ foreach (pqt_crm_caps() as $cap => $text) if (pqt_crm_can($cap)) $assistant['cap
     </header>
 
     <main class="content" id="main" tabindex="-1">
+      <?php
+      // One plain line under the title, so staff know what the page is for.
+      $intros = [
+        'overview'  => 'Your day at a glance: your leads, today\'s calls and what the team did recently.',
+        'leads'     => 'Every customer enquiry. Open a lead to call, write notes and update progress. Use the Owner button to give a lead to someone.',
+        'lead'      => 'Everything about one customer. Work from top to bottom: call, write a note, move the progress bar.',
+        'tasks'     => 'Calls and follow-ups you planned. Press Done when finished.',
+        'inbox'     => 'WhatsApp, Messenger, Instagram and email chats will show here once those accounts are connected.',
+        'discovery' => 'Posts where people ask online for Umrah, Hajj or tickets. Add one, answer it, and turn it into a lead.',
+        'team'      => 'Everyone who uses the CRM, their role, and whether they can sign in.',
+        'member'    => 'Change this person\'s role, reset their password, or deactivate them. Their open leads move to an Admin if they leave.',
+        'bin'       => 'Removed team accounts. You can bring them back from here.',
+        'activity'  => 'A record of who did what and when. Useful if something needs checking later.',
+        'settings'  => 'Switches for automatic messages and lead sharing. Leave these as they are unless you are sure.',
+        'account'   => 'Your own name, photo, email and password.',
+      ];
+      if (!empty($intros[$page])) : ?><p class="page-intro"><?php echo esc_html($intros[$page]); ?></p><?php endif; ?>
       <?php if ($notice) : ?>
         <div class="notice notice--<?php echo esc_attr($notice[0]); ?> reveal" role="<?php echo $notice[0] === 'error' ? 'alert' : 'status'; ?>"><?php echo esc_html($notice[1]); ?></div>
       <?php endif; ?>

@@ -277,3 +277,23 @@
     document.querySelectorAll('a[href="#' + id + '"]').forEach(function (a) { a.addEventListener('click', openIt); });
   });
 })();
+
+/* A submit button can ask before it acts (e.g. "Booked" in the progress bar). */
+document.addEventListener('submit', function (e) {
+  var b = e.submitter;
+  var msg = b && b.getAttribute('data-confirm');
+  if (msg && !window.confirm(msg)) e.preventDefault();
+}, true);
+
+/* Lead history: automatic entries stay folded until asked for. */
+(function () {
+  var t = document.querySelector('[data-history-toggle]');
+  if (!t) return;
+  var label = t.textContent;
+  t.addEventListener('click', function () {
+    var open = t.getAttribute('aria-expanded') !== 'true';
+    document.querySelectorAll('[data-history] [data-auto]').forEach(function (li) { li.hidden = !open; });
+    t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    t.textContent = open ? 'Hide automatic history' : label;
+  });
+})();

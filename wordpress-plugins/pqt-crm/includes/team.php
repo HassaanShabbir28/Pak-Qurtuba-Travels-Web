@@ -126,7 +126,8 @@ function pqt_crm_handle_team_action() {
 			pqt_crm_revoke_sessions($id);
 			pqt_crm_tokens_cancel($id, ['reset', 'setup', 'email', 'transfer']);
 			pqt_crm_log('team_disable', $a->display_name, $id);
-			return ['success', $a->display_name . ' was deactivated and signed out of every device.'];
+			$moved = pqt_crm_hand_back_leads($id);
+			return ['success', $a->display_name . ' was deactivated and signed out of every device.' . ($moved ? ' Their ' . $moved . ' open lead' . ($moved === 1 ? ' was' : 's were') . ' moved to an Admin.' : '')];
 
 		case 'enable':
 			if ($a->status !== 'disabled') return ['error', 'This account is not deactivated.'];
@@ -139,7 +140,8 @@ function pqt_crm_handle_team_action() {
 			pqt_crm_revoke_sessions($id);
 			pqt_crm_tokens_cancel($id, ['reset', 'setup', 'email', 'transfer']);
 			pqt_crm_log('team_trash', $a->display_name, $id);
-			return ['success', $a->display_name . ' was moved to the Bin. You can restore them from the Bin.'];
+			$moved = pqt_crm_hand_back_leads($id);
+			return ['success', $a->display_name . ' was moved to the Bin. You can restore them from the Bin.' . ($moved ? ' Their ' . $moved . ' open lead' . ($moved === 1 ? ' was' : 's were') . ' moved to an Admin.' : '')];
 
 		case 'restore':
 			if ($a->status !== 'deleted') return ['error', 'This account is not in the Bin.'];

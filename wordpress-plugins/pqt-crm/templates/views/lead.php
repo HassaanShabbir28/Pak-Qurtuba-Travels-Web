@@ -62,21 +62,26 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
 
 <section class="card reveal" aria-label="Sales pipeline">
   <?php
-  $simple = ['new' => ['New', ['captured', 'eligibility']], 'contacted' => ['Contacted', ['contacted', 'responded']], 'interested' => ['Interested', ['requirements', 'qualified', 'assigned']], 'quote' => ['Price shared', ['quoted', 'follow_up', 'booking_pending']], 'booked' => ['Booked', ['booked']]];
+  $simple = ['new' => ['New', ['captured', 'eligibility'], 'captured', 'The enquiry arrived. Nobody has spoken to the customer yet.'], 'contacted' => ['Contacted', ['contacted', 'responded'], 'contacted', 'We called or messaged the customer.'], 'interested' => ['Interested', ['requirements', 'qualified', 'assigned'], 'requirements', 'The customer is interested and shared what they need.'], 'quote' => ['Price shared', ['quoted', 'follow_up', 'booking_pending'], 'quoted', 'We sent the rates or a written quotation.'], 'booked' => ['Booked', ['booked'], 'booked', 'The booking is confirmed.']];
   $now_key = null; foreach ($simple as $sk => [, $in]) if (in_array($lead->stage, $in, true)) $now_key = $sk;
   $sk_order = array_keys($simple); $now_i = $now_key ? array_search($now_key, $sk_order, true) : -1; ?>
+  <p class="card__desc">Where this customer is now. Click a step to move the lead forward.</p>
+  <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="pipe-form">
+  <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="stage">
   <ol class="pipe pipe--simple">
-    <?php foreach ($simple as $sk => [$slabel]) : $si = array_search($sk, $sk_order, true); ?>
-      <li class="pipe__step <?php echo $sk === $now_key ? 'is-current' : ($si < $now_i ? 'is-done' : ''); ?>"><span><?php echo esc_html($slabel); ?></span></li>
+    <?php foreach ($simple as $sk => [$slabel, , $sval, $sdesc]) : $si = array_search($sk, $sk_order, true); ?>
+      <li class="pipe__step <?php echo $sk === $now_key ? 'is-current' : ($si < $now_i ? 'is-done' : ''); ?>"><button type="submit" name="stage" value="<?php echo esc_attr($sval); ?>" title="<?php echo esc_attr($sdesc); ?>"<?php echo $sk === $now_key ? ' disabled aria-current="step"' : ''; ?><?php echo $sval === 'booked' ? ' data-confirm="Mark this lead as booked? Only do this when the booking is confirmed."' : ''; ?>><?php echo esc_html($slabel); ?></button></li>
     <?php endforeach; ?>
     <?php if (!$now_key) : ?><li class="pipe__step is-current is-closed"><span><?php echo esc_html($stages[$lead->stage][0] ?? $lead->stage); ?></span></li><?php endif; ?>
   </ol>
+  </form>
+  <?php if ($now_key) : ?><p class="pipe__now"><strong><?php echo esc_html($simple[$now_key][0]); ?>:</strong> <?php echo esc_html($simple[$now_key][3]); ?></p><?php endif; ?>
   <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="inline-form stage-form">
     <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="stage">
-    <label class="field"><span class="field__label">Update progress</span>
+    <label class="field"><span class="field__label">Other progress, or close the lead</span>
       <select class="input input--sm" name="stage" data-stage-select><?php foreach ($stages as $k => [$l]) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($lead->stage, $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
     <label class="field" data-stage-reason hidden><span class="field__label">Reason</span><input class="input input--sm" name="reason" maxlength="190" placeholder="e.g. Booked with another agent"></label>
-    <label class="field" data-stage-value hidden><span class="field__label">Booking value (optional)</span><input class="input input--sm" name="booking_value" maxlength="60" placeholder="e.g. PKR 1,360,000"></label>
+    <label class="field" data-stage-value hidden><span class="field__label">Booking value (optional)</span><input class="input input--sm" name="booking_value" maxlength="60" placeholder="e.g. PKR 1,360,000"><small class="field__hint">Company record only, for reports. It is never sent to the customer.</small></label>
     <button class="btn btn--ghost btn--sm" type="submit">Save</button>
   </form>
   <?php if ($lead->closed_reason !== '' && in_array($lead->stage, ['lost', 'closed'], true)) : ?><p class="hint">Closed: <?php echo esc_html($lead->closed_reason); ?></p><?php endif; ?>
@@ -87,6 +92,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
     <?php if ($lead->original_enquiry !== '') : ?>
     <section class="card reveal">
       <h3 class="card__title"><svg class="i"><use href="#i-chat"/></svg> Original enquiry</h3>
+      <p class="card__desc">What the customer wrote, and where it came from.</p>
       <blockquote class="quote"><?php echo nl2br(esc_html($lead->original_enquiry)); ?></blockquote>
       <?php if ($lead->source_url !== '') : ?><p class="small"><a href="<?php echo esc_url($lead->source_url); ?>" target="_blank" rel="noopener noreferrer nofollow">Open the original post or page</a></p><?php endif; ?>
       <?php if ($lead->campaign !== '' || $lead->source_detail !== '' || $lead->landing_page !== '') : ?>
@@ -100,6 +106,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
         <h3 class="card__title"><svg class="i"><use href="#i-chat"/></svg> Conversation</h3>
         <form method="post" action="<?php echo $self; // phpcs:ignore ?>"><?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="<?php echo $lead->ai_paused ? 'ai_resume' : 'ai_pause'; ?>"><button class="btn btn--ghost btn--sm" type="submit"><?php echo $lead->ai_paused ? 'Resume automatic replies' : 'Take over from AI'; ?></button></form>
       </div>
+      <p class="card__desc">Messages with the customer. "Take over from AI" stops automatic replies, so only your team answers.</p>
       <?php if ($msgs) : ?>
         <ol class="thread">
           <?php foreach ($msgs as $m) :
@@ -131,6 +138,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
 
     <section class="card reveal" id="history">
       <h3 class="card__title"><svg class="i"><use href="#i-log"/></svg> Notes and history</h3>
+      <p class="card__desc">Write what happened after every call or meeting, so anyone can pick up the lead.</p>
       <form method="post" action="<?php echo $self; // phpcs:ignore ?>#history" class="form note-form" novalidate data-validate>
         <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="note">
         <div class="seg" role="radiogroup" aria-label="Type">
@@ -142,9 +150,11 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
         <button class="btn btn--primary btn--sm" type="submit">Save</button>
       </form>
       <?php if ($events) : ?>
-      <ol class="timeline">
+      <?php $auto_n = count(array_filter($events, fn($e) => $e->actor_kind !== 'human')); ?>
+      <?php if ($auto_n) : ?><button type="button" class="btn btn--ghost btn--sm history-toggle" data-history-toggle aria-expanded="false">Show automatic history (<?php echo (int) $auto_n; ?>)</button><?php endif; ?>
+      <ol class="timeline" data-history>
         <?php foreach ($events as $e) : ?>
-          <li class="timeline__item timeline__item--<?php echo esc_attr($e->actor_kind); ?>">
+          <li class="timeline__item timeline__item--<?php echo esc_attr($e->actor_kind); ?>"<?php echo $e->actor_kind !== 'human' ? ' data-auto hidden' : ''; ?>>
             <span class="timeline__icon"><svg class="i"><use href="#i-<?php echo esc_attr($icons[$e->type] ?? 'log'); ?>"/></svg></span>
             <div>
               <p class="timeline__meta"><strong><?php echo esc_html($e->actor_name ?: ($kinds[$e->actor_kind] ?: 'Someone')); ?></strong><?php if ($e->actor_kind !== 'human') : ?> <span class="tag tag--bot"><?php echo esc_html($kinds[$e->actor_kind]); ?></span><?php endif; ?> · <?php echo esc_html(ucfirst(str_replace('_', ' ', $e->type))); ?> · <time><?php echo esc_html(pqt_crm_when($e->created_at)); ?></time></p>
@@ -161,6 +171,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
     <?php if ($assign) : ?>
     <section class="card reveal" id="handover">
       <h3 class="card__title"><svg class="i"><use href="#i-swap"/></svg> <?php echo $owner ? 'Hand over' : 'Assign'; ?></h3>
+      <p class="card__desc">Give this lead to a colleague. Your comment tells them what to do next.</p>
       <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form" novalidate data-validate>
         <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="assign">
         <label class="field"><span class="field__label">Give to</span><select class="input" name="to" required>
@@ -176,6 +187,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
 
     <section class="card reveal" id="tasks">
       <h3 class="card__title"><svg class="i"><use href="#i-calendar"/></svg> Calls and follow-ups</h3>
+      <p class="card__desc">Plan the next call or task. It shows in My tasks on the day.</p>
       <?php $open = array_filter($tasks, fn($t) => $t->status === 'open'); if ($open) : ?>
       <ul class="tasks">
         <?php foreach ($open as $t) : $late = strtotime($t->due_at . ' UTC') < time(); $to = pqt_crm_account($t->owner_id); ?>
@@ -204,7 +216,8 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
     </section>
 
     <section class="card reveal">
-      <details class="more"><summary class="card__title"><svg class="i"><use href="#i-check"/></svg> Contact permission <small class="muted">(for automatic messages)</small></summary>
+      <details class="more"><summary class="card__title"><svg class="i"><use href="#i-check"/></svg> Permission for automatic messages</summary>
+      <p class="card__desc">Did the customer agree to get automatic WhatsApp or email messages? Calling them yourself is always fine.</p>
       <ul class="elig">
         <?php foreach ($elig as $ch => [$ok, $why]) : ?>
           <li class="<?php echo $ok ? 'is-ok' : 'is-no'; ?>"><strong><?php echo esc_html($channels[$ch]); ?></strong><span><?php echo esc_html($why); ?></span></li>
@@ -236,6 +249,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
 
     <section class="card reveal" id="details">
       <h3 class="card__title"><svg class="i"><use href="#i-user"/></svg> Customer and requirements</h3>
+      <p class="card__desc">Fill in what you learn on the call. Empty boxes are fine.</p>
       <form method="post" action="<?php echo $self; // phpcs:ignore ?>#details" class="form">
         <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="details">
         <label class="field"><span class="field__label">Name</span><input class="input input--sm" name="name" maxlength="120" value="<?php echo esc_attr($lead->name); ?>"></label>
@@ -269,7 +283,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
       </form>
       <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="inline-form qual-form">
         <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="qualification">
-        <label class="field"><span class="field__label">Qualification</span><select class="input input--sm" name="qualification" data-autosubmit-plain><?php foreach ($quals as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($lead->qualification, $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
+        <label class="field"><span class="field__label">How serious is this customer?</span><select class="input input--sm" name="qualification" data-autosubmit-plain><?php foreach ($quals as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($lead->qualification, $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
         <noscript><button class="btn btn--ghost btn--sm" type="submit">Save</button></noscript>
       </form>
     </section>
