@@ -499,3 +499,8 @@ details.more>summary.card__title{margin-bottom:0}
 .tags>.stage{border-color:rgba(0,0,0,.06)}
 .tags>.flag{border-color:rgba(138,90,0,.18)}
 .tags>.flag--off{border-color:rgba(200,40,40,.2)}
+
+/* Late calls bar at the top of every page */
+.late-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1rem;padding:.7rem 1rem;border-radius:12px;background:#fdecec;border:1px solid rgba(200,40,40,.2);color:#8f1d1d;font-size:.9rem;text-decoration:none}
+.late-bar strong{margin-left:auto;text-decoration:underline}
+.late-bar .i{width:18px;height:18px;flex:none}

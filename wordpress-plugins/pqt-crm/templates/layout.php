@@ -91,6 +91,14 @@ foreach (pqt_crm_caps() as $cap => $text) if (pqt_crm_can($cap)) $assistant['cap
         'account'   => 'Your own name, photo, email and password.',
       ];
       if (!empty($intros[$page])) : ?><p class="page-intro"><?php echo esc_html($intros[$page]); ?></p><?php endif; ?>
+      <?php
+      // Late calls: a short line on every page except My tasks itself, so nobody misses a waiting customer.
+      $me_now = pqt_crm_me();
+      if ($me_now && $page !== 'tasks' && pqt_crm_can('pqt_own_leads')) {
+        global $wpdb;
+        $late_n = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . pqt_crm_table('crm_tasks') . " t JOIN " . pqt_crm_table('crm_leads') . " l ON l.id = t.lead_id WHERE t.owner_id = %d AND t.status = 'open' AND t.due_at < %s AND l.deleted_at IS NULL", $me_now->id, pqt_crm_now()));
+        if ($late_n) : ?><a class="late-bar" href="<?php echo esc_url(pqt_crm_url('tasks')); ?>"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg> <?php echo esc_html($late_n === 1 ? '1 call is late. A customer is waiting.' : $late_n . ' calls are late. Customers are waiting.'); ?> <strong>Open My tasks</strong></a><?php endif;
+      } ?>
       <?php if ($notice) : ?>
         <div class="notice notice--<?php echo esc_attr($notice[0]); ?> reveal" role="<?php echo $notice[0] === 'error' ? 'alert' : 'status'; ?>"><?php echo esc_html($notice[1]); ?></div>
       <?php endif; ?>

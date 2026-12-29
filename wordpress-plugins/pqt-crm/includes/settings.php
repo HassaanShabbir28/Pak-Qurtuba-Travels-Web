@@ -89,6 +89,9 @@ function pqt_crm_settings_defaults() {
 			'specialists'   => [],
 			'default_owner' => 0,
 			'notify'        => 1,
+			'remind'        => 1,
+			'remind_after_h'   => 2,
+			'escalate_after_h' => 24,
 		],
 		'security' => [
 			'log_retention_days' => 365,
@@ -285,7 +288,8 @@ function pqt_crm_handle_settings_action() {
 			$def = (int) ($p['default_owner'] ?? 0);
 			$new = ['strategy' => in_array($p['strategy'] ?? '', ['admins', 'manual', 'round_robin', 'service'], true) ? $p['strategy'] : 'manual',
 				'pool' => array_values(array_intersect($ids, $valid)), 'away' => $away, 'specialists' => $spec,
-				'default_owner' => in_array($def, $valid, true) ? $def : 0, 'notify' => $on('notify')];
+				'default_owner' => in_array($def, $valid, true) ? $def : 0, 'notify' => $on('notify'),
+				'remind' => $on('remind'), 'remind_after_h' => $int('remind_after_h', 1, 48), 'escalate_after_h' => $int('escalate_after_h', 4, 168)];
 			break;
 		case 'security':
 			$new = ['log_retention_days' => $int('log_retention_days', 30, 3650)];

@@ -595,3 +595,10 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 ## Leads accounts guide
 - docs/Leads-Accounts-Setup-Guide.pdf: step-by-step guide in Roman Urdu for the owner: what is free and what is paid (only ads, company-first WhatsApp messages and paid AI cost money), documents for Meta verification, Meta Business, WhatsApp coexistence, developer app, Google Ads and One Tap, and what to share and never share.
 - docs/Company-Requirements-for-CRM-Integrations.pdf: English list for the company of documents, account access (Admin access, not passwords, with reasons) and management decisions needed for the Meta, WhatsApp and Google connections.
+
+## Staff reminders for late calls and the live worker (staging and live)
+- New background job every 15 minutes: an open call or follow-up that is 2 hours late emails its owner once; at 24 hours late the Supervisor and active Admins get one email listing such calls. Only Monday to Saturday, 10:00 to 19:00 Pakistan time. Staff only, nothing goes to customers. Hours and on/off are in Automation settings > Lead assignment.
+- A red "calls are late" bar shows at the top of every CRM page (except My tasks) for the person whose calls are late.
+- The "new lead" email setting now says plainly that the person gets an email.
+- Tested on staging with a test lead (owner email, no repeat, escalation email, no repeat), then removed. Browser check of the bar was not possible without a test login.
+- Live: server cron added for the CRM worker (every minute). First run: 6 jobs done, 0 failed. Staging already had its worker.

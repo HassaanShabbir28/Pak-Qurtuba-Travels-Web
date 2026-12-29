@@ -221,7 +221,69 @@ function pqt_crm_worker_run($seconds = 50, $batch = 10) {
 function pqt_crm_schedule_periodic() {
 	pqt_crm_queue('purge', [], 'purge-' . gmdate('Y-m-d'), 0, 9);
 	pqt_crm_queue('health', [], 'health-' . gmdate('Y-m-d-H'), 0, 9);
+	pqt_crm_queue('remind', [], 'remind-' . gmdate('Y-m-d-H') . '-' . intdiv((int) gmdate('i'), 15), 0, 6);
 }
+
+/* ---------- staff reminders for late calls ---------- */
+
+/** Office hours for staff emails: Monday to Saturday, 10:00 to 19:00 Pakistan time. */
+function pqt_crm_office_open($ts = null) {
+	$d = new DateTime('@' . ($ts ?? time()));
+	$d->setTimezone(new DateTimeZone('Asia/Karachi'));
+	$h = (int) $d->format('G');
+	return (int) $d->format('N') <= 6 && $h >= 10 && $h < 19;
+}
+
+/**
+ * Every 15 minutes: open calls and follow-ups that are late. Level 1 emails the task's owner once;
+ * level 2 (much later) emails the Supervisor and active Admins once. One email per person per run,
+ * listing all their late tasks. Staff only: customers are never contacted.
+ */
+add_filter('pqt_crm_job_remind', function () {
+	$set = pqt_crm_settings('assignment');
+	if (empty($set['remind']) || !pqt_crm_office_open()) return true;
+	global $wpdb;
+	$t1 = max(1, (int) ($set['remind_after_h'] ?? 2));
+	$t2 = max($t1 + 1, (int) ($set['escalate_after_h'] ?? 24));
+	$tt = pqt_crm_table('crm_tasks');
+	$lt = pqt_crm_table('crm_leads');
+	$rows = $wpdb->get_results($wpdb->prepare(
+		"SELECT t.id, t.owner_id, t.kind, t.due_at, t.note, l.id AS lead_id, l.name FROM $tt t JOIN $lt l ON l.id = t.lead_id
+		 WHERE t.status = 'open' AND t.due_at < %s AND l.deleted_at IS NULL AND l.stage NOT IN ('booked','lost','closed','opted_out') ORDER BY t.due_at LIMIT 300",
+		gmdate('Y-m-d H:i:s', time() - $t1 * HOUR_IN_SECONDS)));
+	$sent = get_option('pqt_crm_reminded', []);
+	$open_ids = array_map(fn($r) => (int) $r->id, $rows);
+	$sent = array_intersect_key($sent, array_flip($open_ids)); // forget tasks that are done or gone
+	$mine = []; $boss = [];
+	foreach ($rows as $r) {
+		$late = (time() - strtotime($r->due_at . ' UTC')) / HOUR_IN_SECONDS;
+		$lvl = (int) ($sent[$r->id] ?? 0);
+		if ($lvl < 1) { $mine[(int) $r->owner_id][] = $r; $sent[$r->id] = 1; }
+		if ($late >= $t2 && $lvl < 2) { $boss[] = $r; $sent[$r->id] = 2; }
+	}
+	$line = function ($r) {
+		$lead = pqt_crm_lead($r->lead_id);
+		$when = wp_date('j M, g:i a', strtotime($r->due_at . ' UTC'), new DateTimeZone('Asia/Karachi'));
+		return '- ' . ($lead ? pqt_crm_lead_ref($lead) . ' ' : '') . ($r->name ?: '(no name)') . ': ' . pqt_crm_label(pqt_crm_task_kinds(), $r->kind) . ", due $when\n  " . add_query_arg('id', (int) $r->lead_id, pqt_crm_url('lead'));
+	};
+	foreach ($mine as $oid => $list) {
+		$acc = pqt_crm_account($oid);
+		if (!$acc || $acc->status !== 'active') continue;
+		$n = count($list);
+		pqt_crm_mail($acc->email, $n === 1 ? 'A call is late' : "$n calls are late", "These customers are waiting for a call from you:\n\n" . implode("\n", array_map($line, $list)) . "\n\nOpen the lead, call the customer, then mark the task done.\nAll your tasks: " . pqt_crm_url('tasks'));
+	}
+	if ($boss) {
+		$people = array_filter(pqt_crm_accounts(['active']), fn($a) => in_array($a->role, ['pqt_super', 'pqt_admin'], true));
+		foreach ($people as $p) {
+			$list = array_values(array_filter($boss, fn($r) => (int) $r->owner_id !== (int) $p->id || count($people) === 1));
+			if (!$list) continue;
+			$by = function ($r) use ($line) { $o = pqt_crm_account($r->owner_id); return $line($r) . "\n  Owner: " . ($o ? $o->display_name : 'nobody'); };
+			pqt_crm_mail($p->email, count($list) . ' customer call(s) late by more than ' . $t2 . ' hours', "These calls are still not done:\n\n" . implode("\n", array_map($by, $list)) . "\n\nYou can call the customer yourself, or hand the lead to someone else.");
+		}
+	}
+	update_option('pqt_crm_reminded', $sent, false);
+	return true;
+}, 10, 3);
 
 /** Run a specific job right after the current response has been sent (near real-time webhooks). */
 function pqt_crm_run_after_response($job_id) {
