@@ -24,3 +24,4 @@ require PQ_DIR . '/inc/forms.php';
 require PQ_DIR . '/inc/leads.php';
 require PQ_DIR . '/inc/seo.php';
 require PQ_DIR . '/inc/calculator.php';
+require PQ_DIR . '/inc/chat-packages.php';

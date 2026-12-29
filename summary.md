@@ -499,3 +499,8 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
   - Popup arrows were covered by the poster image, so they could not be clicked. They are now on both sides of the image.
   - Calculator: fixed a JS error when a count is typed and Tab is pressed (pre-existing).
   - Playwright browser test on staging and live, desktop 1366 and mobile 390: 12 of 12 calculator totals correct (new and Ramadan packages), popup carousel works with Ramadan first, 0 JS errors.
+- 2026-12-29: Chat assistant knows every live package (new inc/chat-packages.php).
+  - Answers are built from the calculator data, so prices always match ACF, and expired packages drop out by themselves. Nothing is typed into the chatbot script by hand.
+  - It understands: season lists ("Ramadan packages", "ramzan", "umrah 2026", "january package 3"), each package (hotels, distances, all room prices, dates, inclusions, links), hotel names (which packages use them), price questions in Roman Urdu ("kitne ka", "qeemat", "price please"), and the calculator.
+  - Tested in a browser with Playwright on staging: all answers correct, 0 JS errors.
+  - On STAGING. Live is waiting for the owner's OK.
