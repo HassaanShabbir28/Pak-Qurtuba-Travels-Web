@@ -504,3 +504,12 @@ details.more>summary.card__title{margin-bottom:0}
 .late-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 1rem;padding:.7rem 1rem;border-radius:12px;background:#fdecec;border:1px solid rgba(200,40,40,.2);color:#8f1d1d;font-size:.9rem;text-decoration:none}
 .late-bar strong{margin-left:auto;text-decoration:underline}
 .late-bar .i{width:18px;height:18px;flex:none}
+
+/* Reports */
+.rep-range{display:flex;flex-wrap:wrap;gap:.4rem}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.bars li{display:grid;grid-template-columns:minmax(8rem,34%) 1fr 3rem;align-items:center;gap:.6rem;font-size:.88rem}
+.bars__track{height:.6rem;border-radius:99px;background:var(--line);overflow:hidden}
+.bars__fill{display:block;height:100%;border-radius:99px;background:var(--navy-600);min-width:2px}
+.bars__n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+@media (max-width:560px){.bars li{grid-template-columns:1fr 2.5rem}.bars__track{grid-column:1/-1;grid-row:2}}

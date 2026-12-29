@@ -84,6 +84,37 @@ function pq_chat_package_intents() {
 		];
 	}
 
+	// Cheapest packages first, and hotels closest to the Haram first (from the live package data).
+	$priced = array_values(array_filter($all, fn($p) => $p['from'] !== null));
+	usort($priced, fn($a, $b) => $a['from'] <=> $b['from']);
+	if ($priced) {
+		$items = '';
+		foreach (array_slice($priced, 0, 5) as $p) $items .= '<li><strong>' . $e($p['title']) . '</strong> from ' . $e(pq_calc_money($p['from'])) . '<br><small>' . $e($p['makkah']['hotel'] . ' · ' . $p['madinah']['hotel']) . '</small></li>';
+		$out[] = [
+			'id' => 'cheapest',
+			'keywords' => ['cheapest', 'cheap package', 'cheap umrah', 'lowest price', 'low price', 'low budget', 'budget package', 'economy package', 'sasta', 'sasti', 'sab se sasta', 'sabse sasta', 'kam budget', 'kam qeemat', 'kam price', 'affordable', 'reasonable package', 'kam paison'],
+			'reply' => '<p>Our lowest prices right now, per person (Sharing room):</p><ul>' . $items . '</ul><p>' . $link($calc, 'Calculate the total for your family') . '.</p>' . $note,
+			'chips' => array_merge(array_map(fn($p) => $p['title'], array_slice($priced, 0, 3)), ['Talk to a person']),
+		];
+	}
+	$metres = function ($d) {
+		if (!preg_match('/([\d.,]+)\s*(km|kilomet|m\b|met|meter|metre)?/i', (string) $d, $m)) return null;
+		$v = (float) str_replace(',', '', $m[1]);
+		return (isset($m[2]) && stripos($m[2], 'k') === 0) ? $v * 1000 : $v;
+	};
+	$near = array_values(array_filter($all, fn($p) => $metres($p['makkah']['distance']) !== null));
+	usort($near, fn($a, $b) => $metres($a['makkah']['distance']) <=> $metres($b['makkah']['distance']));
+	if ($near) {
+		$items = '';
+		foreach (array_slice($near, 0, 5) as $p) $items .= '<li><strong>' . $e($p['title']) . '</strong>' . ($p['from'] !== null ? ' from ' . $e(pq_calc_money($p['from'])) : '') . '<br><small>Makkah: ' . $hotel($p['makkah']) . '</small></li>';
+		$out[] = [
+			'id' => 'closest-hotel',
+			'keywords' => ['closest hotel', 'nearest hotel', 'near haram', 'near the haram', 'close to haram', 'close to the haram', 'walking distance', 'haram ke qareeb', 'haram ke kareeb', 'haram ke paas', 'haram k pas', 'qareeb hotel', 'kareeb hotel', 'nazdeek hotel', 'distance from haram', 'hotel distance'],
+			'reply' => '<p>Packages with the Makkah hotel closest to the Haram:</p><ul>' . $items . '</ul><p>Distances are as given by the hotels. Ask us for the Madinah hotel distances too.</p>',
+			'chips' => array_merge(array_map(fn($p) => $p['title'], array_slice($near, 0, 3)), ['Talk to a person']),
+		];
+	}
+
 	// General price questions (English and Roman Urdu): every live package with its lowest price.
 	$seasons = array_map(fn($g) => $g['season'] . ' packages', pq_calc_by_season($all));
 	$body = '';
@@ -169,7 +200,7 @@ function pq_chat_common_intents() {
 			'<p>We arrange Umrah for families and groups. For a group, send us the number of people, dates and preferred package; our team will share a quotation.</p>' . $team, ['Package Calculator', 'Talk to a person']),
 		$I('insurance', ['insurance', 'medical', 'hospital', 'doctor', 'emergency'],
 			'<p>Travel insurance is included in our current Umrah packages. In an emergency during the trip, contact our team and the hotel reception.</p>' . $team),
-		$I('discount', ['discount', 'kam karo', 'kam kar do', 'cheap', 'cheapest', 'sasta', 'kam price', 'offer', 'deal', 'concession', 'budget'],
+		$I('discount', ['discount', 'kam karo', 'kam kar do', 'koi discount', 'rate kam', 'offer', 'deal', 'concession'],
 			($pk ? '<p>Our lowest current price is from <strong>' . $e(pq_calc_money(min(array_filter(array_column($pk, 'from'), 'is_int') ?: [0]))) . '</strong> per person (Sharing room). Choose Sharing or Quad rooms and a hotel with a shuttle service for the lowest cost.</p>' : '') . '<p>For any discount or special price, please talk to our team.</p>' . $team, ['Package prices', 'Talk to a person']),
 		$I('hajj-price', ['hajj price', 'hajj package price', 'hajj cost', 'hajj kitne', 'hajj ka kharcha', 'hajj 2027 price'],
 			'<p>Hajj prices depend on the official quota and rules announced each year. Register your interest and our team will share the confirmed packages and prices when they are released.</p>' . $team, ['Register interest', 'Talk to a person']),

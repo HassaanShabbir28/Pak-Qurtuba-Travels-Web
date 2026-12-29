@@ -26,6 +26,7 @@ function pqt_crm_pages() {
 		'member'           => ['Team member', 'user', 'pqt_manage_team', 'member', 'One member: details, photo, new password or reset link, role, deactivate, Bin.', false],
 		'member-dashboard' => ['Dashboard preview', 'eye', 'pqt_preview_members', 'member-dashboard', 'A read-only preview of one team member\'s dashboard.', false],
 		'bin'              => ['Bin', 'trash', 'pqt_manage_team', 'bin', 'Deleted accounts. Restore them, or delete them for good.', true],
+		'reports'          => ['Reports', 'chart', 'pqt_view_reports', 'reports', 'Management numbers: inbound and outbound enquiries, pipeline, bookings, sources, website clicks and team performance.', true],
 		'activity'         => ['Activity log', 'log', 'pqt_view_reports', 'activity', 'Every sign-in and change, with who did it and when. Filter by team member.', true],
 		'settings'         => ['Automation settings', 'settings', 'pqt_manage_settings', 'settings', 'Automation on/off, test mode, emergency stop, channels, AI assistant, follow-ups and lead assignment.', true],
 		'account'          => ['My account', 'user', 'pqt_access', 'account', 'Your details, photo, email and password.', true],

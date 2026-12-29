@@ -625,3 +625,7 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Footer address itself now links to Google Maps (tooltip "Find us on Google"); the extra line is removed.
 - Outbound discovery: "Search for new enquiries" card with ready-made searches per keyword (Google past week, Facebook posts, Facebook groups, Reddit). Added posts are read automatically: service, relevance score, dates/passengers/city/budget, adverts and excluded words flagged, stale posts flagged, suggested reply. Duplicate check also by text.
 - Follow-ups: hourly job gives the lead owner a follow-up task when a worked lead has no open task and no contact for 24h, then every 72h, at most 3, office hours only. Never for opted-out, lost, closed or booked leads. No message to customers. Tested on staging and cleaned up.
+
+## 2026-12-29: CRM Reports page, chatbot cheapest and closest hotel
+- New CRM page Reports (Supervisor, Admin, Manager): period 7/30/90/365 days; enquiries inbound vs outbound, bookings, conversion; pipeline funnel; sources with bookings; services; outbound discovery results; WhatsApp/call clicks; team performance (leads, contacted, booked, closed, tasks done, late now); running costs (Rs 0 while no paid service is on).
+- Chatbot: "cheapest" answer (5 lowest priced packages) and "closest hotel" answer (Makkah hotels nearest the Haram), both from the live package data. Discount answer no longer catches "sasta" or "cheap".
