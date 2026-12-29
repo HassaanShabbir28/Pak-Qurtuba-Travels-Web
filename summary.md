@@ -582,3 +582,12 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 
 ## My bookings form is no longer a sales lead (staging)
 - The "My bookings" form (Theme Options bookings_form) is for customers who already booked. If their phone or email is in the CRM (any stage, booked first), the request joins that lead as a "Booking status request" history line and the owner gets a reply task "send the customer their booking status". If the number is not in the CRM, a lead is made marked "Booking status request" so the team can look it up. Tested with two test customers (removed after); v05 77/77, v07 64/64.
+
+## CRM live on pakqurtubatravels.com (2026-12-29, owner approved)
+- Backups first: ~/backups/live-wpcontent-20261229-1111.tgz and ~/backups/live-db-precrm-20261229-1111.sql.
+- Copied the pqt-crm plugin from staging (without the tests folder) and the staging theme fixes (calculator popup and CSS/JS, chat call-back form, WP Leads "Open in CRM"). The live acf-json file was newer than staging, so it was left alone.
+- Activated the plugin and flushed permalinks: /crm/login/ is live with noindex. Website pages checked at 1366 and 390: no errors, no side scroll.
+- Only one CRM account: the Supervisor (@mhshabbir19). No password was made; the set-password email was sent to the owner.
+- Settings: automation off, test mode on, all messaging channels off, thank-you email off, Google/Meta ads off. Website forms, chatbot and calculator capture on. Assignment "Admins in turn" with the Supervisor as fallback, so while there is no Admin every lead goes to the Supervisor with a call task.
+- Server test: a test form lead was created, assigned to the Supervisor with a call task, no message sent; then deleted. Live CRM has 0 leads.
+- WhatsApp stays as it is on the live site (normal number and buttons, no API).
