@@ -555,6 +555,15 @@ function pqt_crm_capture_locked(array $d, $kind, array $v) {
 		$fill = [];
 		foreach (['name', 'city', 'travel_when', 'budget', 'departure_city'] as $f) if ($dup->$f === '' && $s($f) !== '') $fill[$f] = $s($f);
 		if (!$dup->service && $service) $fill['service'] = $service;
+		// Make sure someone notices: the owner gets a call-back task (which also lifts the lead to the
+		// top of the list); an unassigned lead is lifted to the top of Unassigned.
+		$owner_acc = $dup->owner_id ? pqt_crm_account($dup->owner_id) : null;
+		if ($owner_acc && $owner_acc->status === 'active') {
+			$open_cb = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . pqt_crm_table('crm_tasks') . " WHERE lead_id = %d AND owner_id = %d AND status = 'open' AND kind = 'callback'", $dup->id, $dup->owner_id));
+			if (!$open_cb) pqt_crm_add_task($dup->id, $dup->owner_id, 'callback', pqt_crm_now(), 'Customer asked again via ' . pqt_crm_label($sources, $source) . ': call back.', $kind === 'human' ? 'human' : 'automation');
+		} else {
+			$fill['next_action_at'] = pqt_crm_now();
+		}
 		pqt_crm_touch_lead($dup->id, $fill);
 		if ($key !== '' && !$dup->event_key) pqt_crm_touch_lead($dup->id, ['event_key' => $key]);
 		return [(int) $dup->id, 'merged'];

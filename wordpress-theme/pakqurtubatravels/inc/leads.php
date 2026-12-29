@@ -159,3 +159,37 @@ add_action('admin_post_pq_leads_csv', function () {
 	}
 	exit;
 });
+
+/* ---------- link to the CRM (only where the CRM plugin is active) ---------- */
+
+/** The CRM leads page. */
+function pq_crm_leads_url() {
+	return home_url('/' . PQT_CRM_SLUG . '/leads/');
+}
+
+/** CRM search link for one saved enquiry: by email, otherwise by name. */
+function pq_lead_crm_link($id) {
+	if (!defined('PQT_CRM_SLUG')) return '';
+	$q = get_post_meta($id, '_pq_email', true) ?: get_the_title($id);
+	return add_query_arg(['view' => 'all', 'q' => $q], pq_crm_leads_url());
+}
+
+/** Notice on the Leads screens: these are copies, the work happens in the CRM. */
+add_action('admin_notices', function () {
+	if (!defined('PQT_CRM_SLUG')) return;
+	$s = function_exists('get_current_screen') ? get_current_screen() : null;
+	if (!$s || $s->post_type !== 'pq_lead') return;
+	printf('<div class="notice notice-info"><p><strong>These are backup copies of website enquiries.</strong> Changes here do not reach the CRM. Assign, call, update and book leads in the <a href="%s">CRM</a>.</p></div>', esc_url(pq_crm_leads_url()));
+});
+
+/** "Open in CRM" link in the list and in the lead details box. */
+add_filter('post_row_actions', function ($actions, $post) {
+	if ($post->post_type === 'pq_lead' && ($u = pq_lead_crm_link($post->ID))) $actions['pq_crm'] = sprintf('<a href="%s">Open in CRM</a>', esc_url($u));
+	return $actions;
+}, 10, 2);
+add_action('add_meta_boxes_pq_lead', function () {
+	if (!defined('PQT_CRM_SLUG')) return;
+	add_meta_box('pq-lead-crm', 'CRM', function ($post) {
+		printf('<p>This is a backup copy. Work on this customer in the CRM.</p><p><a class="button button-primary" href="%s">Open in CRM</a></p>', esc_url(pq_lead_crm_link($post->ID)));
+	}, 'pq_lead', 'side', 'high');
+});

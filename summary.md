@@ -558,3 +558,8 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Leads has a new Booked tab for confirmed bookings; Closed now holds only Lost, Closed and Opted out.
 - My tasks page explains that leads themselves are in Leads > My leads.
 - Tested in the browser (hand-over and take-back, one open task only) and v04-v07 all pass.
+
+## Duplicate enquiry alerts and WP Leads link (staging)
+- When a customer enquires again with the same phone or email, the existing lead gets a repeat entry in its history (always visible), an "Asked again" badge in the leads list for 7 days, and a call-back task for the owner (only one open at a time). If the lead has no active owner, it is marked for action now.
+- WP dashboard Leads (pq_lead) now say they are backup copies only, with an "Open in CRM" link in the row and in a side box. This only shows where the CRM plugin is active (staging for now).
+- Tests: v04 102/102, v05 77/77, v06 54/54, v07 64/64. Test lead 174 removed.

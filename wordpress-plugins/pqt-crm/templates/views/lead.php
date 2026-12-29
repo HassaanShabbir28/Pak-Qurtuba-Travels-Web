@@ -150,11 +150,11 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
         <button class="btn btn--primary btn--sm" type="submit">Save</button>
       </form>
       <?php if ($events) : ?>
-      <?php $auto_n = count(array_filter($events, fn($e) => $e->actor_kind !== 'human')); ?>
+      <?php $auto_n = count(array_filter($events, fn($e) => $e->actor_kind !== 'human' && $e->type !== 'repeat')); ?>
       <?php if ($auto_n) : ?><button type="button" class="btn btn--ghost btn--sm history-toggle" data-history-toggle aria-expanded="false">Show automatic history (<?php echo (int) $auto_n; ?>)</button><?php endif; ?>
       <ol class="timeline" data-history>
         <?php foreach ($events as $e) : ?>
-          <li class="timeline__item timeline__item--<?php echo esc_attr($e->actor_kind); ?>"<?php echo $e->actor_kind !== 'human' ? ' data-auto hidden' : ''; ?>>
+          <li class="timeline__item timeline__item--<?php echo esc_attr($e->actor_kind); ?>"<?php echo $e->actor_kind !== 'human' && $e->type !== 'repeat' ? ' data-auto hidden' : ''; ?>>
             <span class="timeline__icon"><svg class="i"><use href="#i-<?php echo esc_attr($icons[$e->type] ?? 'log'); ?>"/></svg></span>
             <div>
               <p class="timeline__meta"><strong><?php echo esc_html($e->actor_name ?: ($kinds[$e->actor_kind] ?: 'Someone')); ?></strong><?php if ($e->actor_kind !== 'human') : ?> <span class="tag tag--bot"><?php echo esc_html($kinds[$e->actor_kind]); ?></span><?php endif; ?> · <?php echo esc_html(ucfirst(str_replace('_', ' ', $e->type))); ?> · <time><?php echo esc_html(pqt_crm_when($e->created_at)); ?></time></p>

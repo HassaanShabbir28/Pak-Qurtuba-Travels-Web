@@ -22,6 +22,13 @@ $f = [
 $pg      = max(1, absint($g['pg'] ?? 1));
 $total   = 0;
 $leads   = pqt_crm_lead_list($f, 50, $pg, $total);
+// Leads whose customer enquired again in the last 7 days get an "Asked again" badge.
+$again = [];
+if ($leads) {
+	global $wpdb;
+	$ids = implode(',', array_map(fn($x) => (int) $x->id, $leads));
+	$again = array_flip(array_map('intval', $wpdb->get_col($wpdb->prepare('SELECT DISTINCT lead_id FROM ' . pqt_crm_table('crm_lead_events') . " WHERE type = 'repeat' AND lead_id IN ($ids) AND created_at > %s", gmdate('Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS)))));
+}
 $pages   = max(1, (int) ceil($total / 50));
 $c       = pqt_crm_lead_counts();
 $mine    = pqt_crm_lead_counts($me->id);
@@ -96,6 +103,7 @@ $base = pqt_crm_url('leads');
             <small class="lead-sub"><?php echo esc_html(pqt_crm_lead_ref($l)); ?>
               <?php if ($l->phone !== '') echo ' · ' . esc_html($open ? $l->phone : pqt_crm_mask($l->phone)); ?>
               <?php if ($l->city !== '') echo ' · ' . esc_html($l->city); ?>
+              <?php if (isset($again[(int) $l->id])) echo ' · <span class="flag flag--again" title="The same customer sent another enquiry in the last 7 days">Asked again</span>'; ?>
               <?php if ($l->priority === 'high') echo ' · <span class="flag">High priority</span>'; ?>
               <?php if ($l->opted_out) echo ' · <span class="flag flag--off">Opted out</span>'; ?></small>
           </td>
