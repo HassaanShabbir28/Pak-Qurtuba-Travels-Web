@@ -39,7 +39,8 @@ $tabs = [
 	'outbound'   => ['Outbound', $c['outbound'], 'People we found asking online'],
 	'qualified'  => ['Qualified', $c['qualified'], 'Serious customers, ready for a price'],
 	'open'       => ['All open', $c['open'], 'Every lead that is still in progress'],
-	'closed'     => ['Closed', null, 'Booked, lost or finished'],
+	'booked'     => ['Booked', $c['booked'], 'Confirmed bookings. Open one to see the full history'],
+	'closed'     => ['Closed', null, 'Lost, closed or the customer asked us to stop'],
 ];
 $filtered = $f['q'] || $f['source'] || $f['stage'] || $f['service'] || $f['owner'] || $f['from'] || $f['to'];
 $base = pqt_crm_url('leads');
@@ -143,7 +144,7 @@ $base = pqt_crm_url('leads');
   <?php else : ?>
     <div class="state">
       <svg class="i state__icon"><use href="#i-target"/></svg>
-      <p><?php echo $filtered ? 'No lead matches these filters.' : ($view === 'mine' ? 'You have no open leads yet. New ones assigned to you will appear here.' : 'No leads here yet. Website forms, the chatbot and ads will add them automatically once connected; until then add them by hand.'); ?></p>
+      <p><?php echo $filtered ? 'No lead matches these filters.' : ($view === 'booked' ? 'No confirmed bookings yet. When a lead is marked Booked it moves here.' : ($view === 'mine' ? 'You have no open leads yet. New ones assigned to you will appear here.' : 'No leads here yet. Website forms, the chatbot and ads will add them automatically once connected; until then add them by hand.')); ?></p>
       <a class="btn btn--ghost btn--sm" href="#add-lead">Add a lead by hand</a>
     </div>
   <?php endif; ?>

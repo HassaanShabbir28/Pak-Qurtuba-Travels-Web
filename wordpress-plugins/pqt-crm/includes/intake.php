@@ -205,12 +205,30 @@ function pqt_crm_chat_lead(WP_REST_Request $r) {
 /* ---------- tell the assigned person ---------- */
 
 add_action('pqt_crm_lead_assigned', function ($lead_id, $to, $kind) {
-	if (!$to || $kind === 'human') return; // people handing over leave a comment and the receiver sees it in the CRM
+	if (!$to) return;
 	$set = pqt_crm_settings('assignment');
 	$lead = pqt_crm_lead($lead_id);
-	if (!$lead) return;
-	$due = gmdate('Y-m-d H:i:s', time() + HOUR_IN_SECONDS);
-	pqt_crm_add_task($lead_id, $to, 'call', $due, 'New ' . pqt_crm_label(pqt_crm_sources(), $lead->source) . ' lead: contact the customer.', 'automation');
+	if (!$lead || in_array($lead->stage, ['booked', 'lost', 'closed', 'opted_out'], true)) return;
+	global $wpdb;
+	$tt = pqt_crm_table('crm_tasks');
+	// Open calls and follow-ups on this lead move with it, so the new person sees them in My tasks.
+	$moved = $wpdb->query($wpdb->prepare("UPDATE $tt SET owner_id = %d WHERE lead_id = %d AND status = 'open' AND owner_id <> %d", $to, $lead_id, $to));
+	$has = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $tt WHERE lead_id = %d AND owner_id = %d AND status = 'open'", $lead_id, $to));
+	if (!$has) {
+		if ($kind === 'human') {
+			$me = pqt_crm_me();
+			$self = $me && (int) $me->id === (int) $to;
+			$note = $self ? 'You took this lead: contact the customer.' : 'Given to you' . ($me ? ' by ' . $me->display_name : '') . ': contact the customer.';
+			$due = pqt_crm_now();
+		} else {
+			$note = 'New ' . pqt_crm_label(pqt_crm_sources(), $lead->source) . ' lead: contact the customer.';
+			$due = gmdate('Y-m-d H:i:s', time() + HOUR_IN_SECONDS);
+		}
+		pqt_crm_add_task($lead_id, $to, 'call', $due, $note, $kind === 'human' ? 'human' : 'automation');
+	} elseif ($moved) {
+		pqt_crm_refresh_next_action($lead_id);
+	}
+	if ($kind === 'human') return; // the person handing over already left a comment the receiver sees
 	if (!empty($set['notify'])) pqt_crm_queue('notify_owner', ['lead' => (int) $lead_id, 'to' => (int) $to], 'notify:' . $lead_id . ':' . $to, 0, 3);
 }, 10, 3);
 

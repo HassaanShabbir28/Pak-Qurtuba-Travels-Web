@@ -552,3 +552,9 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Every page has one plain line under the title saying what it is for. Leads tabs show what each tab means.
 - Lead page: click a step in the progress bar to update it (Booked asks first); a line explains the current step; "Booking value" says it is a company record only, never sent to the customer; every card has a short description; automatic history folded behind "Show automatic history"; spacing fixed; Delete lead moved to the left, away from the CRM help button; contact permission card no longer breaks.
 - Tests: v04 102/102 (updated for the new Admin rule), v05 77/77, v06 54/54, v07 64/64. Sweep as Admin at 1366/768/390: 19 pages, no errors, no sideways scroll.
+
+## 2026-12-29: Tasks for every hand-over, Booked tab (staging)
+- Whenever a lead is given to someone (by hand with the picker or Hand over, or automatically), a "contact the customer" call appears in their My tasks. Open calls on that lead move with it to the new person, so nothing is duplicated or left behind.
+- Leads has a new Booked tab for confirmed bookings; Closed now holds only Lost, Closed and Opted out.
+- My tasks page explains that leads themselves are in Leads > My leads.
+- Tested in the browser (hand-over and take-back, one open task only) and v04-v07 all pass.

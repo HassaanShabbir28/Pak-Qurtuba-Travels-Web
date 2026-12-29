@@ -729,7 +729,8 @@ function pqt_crm_lead_list(array $f, $limit = 50, $page = 1, &$total = null) {
 	if ($view === 'inbound') $w[] = "direction = 'inbound'";
 	if ($view === 'outbound') $w[] = "direction = 'outbound'";
 	if ($view === 'qualified') $w[] = "qualification IN ('qualified','ready_quote','ready_consult','ready_booking')";
-	if ($view === 'closed') $w[] = "stage IN ('booked','lost','closed','opted_out')";
+	if ($view === 'booked') $w[] = "stage = 'booked'";
+	elseif ($view === 'closed') $w[] = "stage IN ('lost','closed','opted_out')";
 	elseif ($view !== 'all') $w[] = "stage NOT IN ('booked','lost','closed','opted_out')";
 	foreach (['source', 'stage', 'service'] as $k) {
 		if (!empty($f[$k])) { $w[] = "$k = %s"; $a[] = $f[$k]; }
