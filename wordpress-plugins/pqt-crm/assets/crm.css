@@ -482,3 +482,20 @@ details.more>summary.card__title{margin-bottom:0}
 .page-intro{margin:0 0 1.25rem;color:var(--ink-500);font-size:.92rem;line-height:1.55;max-width:72ch}
 .tabs__desc{margin:.6rem 0 0;color:var(--ink-500);font-size:.82rem}
 .flag--again{background:#e6f0ff;color:var(--navy-700)}
+
+/* Package calculator estimate on the lead page */
+.est{margin:0 0 .8rem;padding:.9rem 1rem;border-left:3px solid var(--gold-500);background:var(--sand-50);border-radius:0 10px 10px 0}
+.est__title{margin:0 0 .5rem;font-weight:700}
+.est__table{width:100%;border-collapse:collapse;font-size:.92rem}
+.est__table th,.est__table td{padding:.45rem 0;border-bottom:1px solid rgba(0,0,0,.07);vertical-align:top;text-align:left}
+.est__table th{font-weight:500;color:var(--ink-500,#5b6472);padding-right:1rem;width:45%}
+.est__table td{text-align:right;font-variant-numeric:tabular-nums}
+.est__total th,.est__total td{border-bottom:0;padding-top:.65rem;font-weight:700;color:inherit;font-size:1rem}
+.est__note{margin:.5rem 0 0;font-size:.8rem;color:var(--ink-500,#5b6472)}
+/* Lead header badges: one size and shape for stage, tags and flags */
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.tags>.stage,.tags>.tag,.tags>.flag{display:inline-flex;align-items:center;min-height:30px;padding:.25rem .75rem;border-radius:999px;border:1px solid transparent;font-size:.78rem;font-weight:600;line-height:1.2;white-space:nowrap}
+.tags>.tag{border-color:var(--line)}
+.tags>.stage{border-color:rgba(0,0,0,.06)}
+.tags>.flag{border-color:rgba(138,90,0,.18)}
+.tags>.flag--off{border-color:rgba(200,40,40,.2)}

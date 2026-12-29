@@ -210,6 +210,21 @@
     var s = summaryText(e);
     return String(tpl || '').replace(/\{package\}/g, e.pkg.title).replace(/\{dates\}/g, s.dates).replace(/\{passengers\}/g, paxText(e)).replace(/\{rooms\}/g, s.rooms).replace(/\{total\}/g, s.total).replace(/\{pending\}/g, s.pending);
   }
+  // For the CRM: one "Label: value" per line, the CRM shows it as a table.
+  function crmText(e) {
+    var s = summaryText(e), out = ['Package: ' + e.pkg.title];
+    if (s.dates) out.push('Dates: ' + s.dates);
+    out.push('Travellers: ' + paxText(e).replace(/^[^:]*: /, ''));
+    e.groups.forEach(function (g) {
+      g.lines.forEach(function (l) {
+        out.push((g.room ? roomLabel(g.room) : 'Room') + ', ' + l.n + ' ' + who(l) + ': ' + (l.rate == null ? D.text.missing : (l.n > 1 ? l.n + ' × ' + money(l.rate) + ' = ' : '') + money(l.sub)));
+      });
+    });
+    e.charges.forEach(function (c) { out.push(c.name + ': ' + money(c.amount)); });
+    if (e.pending.length) out.push('Prices to confirm: ' + e.pending.join(', '));
+    out.push('Estimated total: ' + s.total);
+    return out.join('\n');
+  }
   function copyText(e) {
     var s = summaryText(e);
     return [D.text.pdfTitle + ': ' + e.pkg.title, s.dates, paxText(e), s.rooms, 'Estimated total: ' + s.total, s.pending.replace(/\*/g, ''), D.text.disclaimer, D.site].filter(Boolean).join('\n');
@@ -250,7 +265,7 @@
     var fd = new FormData();
     fd.set('name', f.lead_name.value.trim()); fd.set('phone', ph);
     fd.set('consent', f.lead_consent.checked ? '1' : ''); fd.set('website', f.lead_website.value);
-    fd.set('package', p ? (p.title || state.pkg) : ''); fd.set('estimate', copyText(e));
+    fd.set('package', p ? (p.title || state.pkg) : ''); fd.set('estimate', crmText(e));
     fd.set('adults', sum('adult')); fd.set('children', sum('child_bed') + sum('child_nobed')); fd.set('infants', sum('infant'));
     fd.set('page', location.href); fd.set('booking', book ? '1' : '');
     fetch(leadDlg.dataset.url, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) {

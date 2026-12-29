@@ -93,7 +93,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
     <section class="card reveal">
       <h3 class="card__title"><svg class="i"><use href="#i-chat"/></svg> Original enquiry</h3>
       <p class="card__desc">What the customer wrote, and where it came from.</p>
-      <blockquote class="quote"><?php echo nl2br(esc_html($lead->original_enquiry)); ?></blockquote>
+      <?php echo pqt_crm_enquiry_html($lead->original_enquiry); ?>
       <?php if ($lead->source_url !== '') : ?><p class="small"><a href="<?php echo esc_url($lead->source_url); ?>" target="_blank" rel="noopener noreferrer nofollow">Open the original post or page</a></p><?php endif; ?>
       <?php if ($lead->campaign !== '' || $lead->source_detail !== '' || $lead->landing_page !== '') : ?>
       <dl class="dl small"><?php if ($lead->source_detail !== '') : ?><dt>Source details</dt><dd><?php echo esc_html($lead->source_detail); ?></dd><?php endif; ?><?php if ($lead->campaign !== '') : ?><dt>Campaign</dt><dd><?php echo esc_html($lead->campaign); ?></dd><?php endif; ?><?php if ($lead->landing_page !== '') : ?><dt>Landing page</dt><dd><?php echo esc_html($lead->landing_page); ?></dd><?php endif; ?></dl>

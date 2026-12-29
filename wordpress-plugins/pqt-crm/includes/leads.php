@@ -970,3 +970,21 @@ function pqt_crm_discovery_counts() {
 	foreach ($rows as $r) $out[$r->status] = (int) $r->n;
 	return $out;
 }
+
+/**
+ * The original enquiry as HTML. An estimate from the package calculator ("Label: value" lines under
+ * a heading) is shown as a small table; anything else as the customer's words.
+ */
+function pqt_crm_enquiry_html($text) {
+	$text = (string) $text;
+	$lines = preg_split('/\r\n|\r|\n/', trim($text));
+	if (!preg_match('/^(Estimate|Booking request) from the package calculator$/', $lines[0] ?? '')) return '<blockquote class="quote">' . nl2br(esc_html($text)) . '</blockquote>';
+	$h = '<div class="est"><p class="est__title">' . esc_html(array_shift($lines)) . '</p><table class="est__table"><tbody>';
+	foreach ($lines as $l) {
+		$at = strpos($l, ': ');
+		if ($at === false) { $h .= '<tr><td colspan="2">' . esc_html($l) . '</td></tr>'; continue; }
+		$k = substr($l, 0, $at); $v = substr($l, $at + 2);
+		$h .= '<tr' . ($k === 'Estimated total' ? ' class="est__total"' : '') . '><th scope="row">' . esc_html($k) . '</th><td>' . esc_html($v) . '</td></tr>';
+	}
+	return $h . '</tbody></table><p class="est__note">Estimate only, worked out by the customer on the website. Confirm the final price before quoting.</p></div>';
+}

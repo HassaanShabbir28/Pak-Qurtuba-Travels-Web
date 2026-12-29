@@ -237,7 +237,7 @@ function pqt_crm_calc_lead(WP_REST_Request $r) {
 		'service' => pqt_crm_guess_service($pkg . ' ' . $est) ?: 'umrah',
 		'package_ref' => $pkg,
 		'pax_adults' => $pax('adults'), 'pax_children' => $pax('children'), 'pax_infants' => $pax('infants'),
-		'original_enquiry' => ($r->get_param('booking') ? "Asked to confirm a booking from the package calculator:\n" : "Estimate made in the package calculator:\n") . $est,
+		'original_enquiry' => ($r->get_param('booking') ? "Booking request from the package calculator\n" : "Estimate from the package calculator\n") . $est,
 		'source' => 'website_form', 'source_detail' => $r->get_param('booking') ? 'Package calculator: booking request' : 'Package calculator',
 		'contact_pref' => 'whatsapp',
 		'consent_channels' => $consent ? ['whatsapp', 'phone'] : [],
