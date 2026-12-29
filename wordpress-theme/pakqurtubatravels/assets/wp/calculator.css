@@ -262,3 +262,4 @@
 /* Package page after its dates have passed */
 .pqc-expired { display: flex; gap: .6rem; align-items: flex-start; max-width: 46rem; margin: 0 0 1.25rem; padding: .85rem 1.1rem; border-radius: 12px; background: rgba(255, 255, 255, .94); color: var(--navy-900); font-weight: 600; line-height: 1.5; }
 .pqc-expired .icon { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .1rem; color: var(--gold-600, #b8862b); }
+.pqc-popup:focus { outline: none; }

@@ -512,3 +512,4 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 
 ## 2026-12-29: Floating WhatsApp and chat buttons
 - They now appear with an animation as soon as the page opens. They hide only while they would cover a field or button of the hero enquiry form (on mobile, until you scroll a little past it). On staging and live.
+- Homepage popup now opens with focus on the dialog, so the close button no longer shows a focus ring on open (Tab still reaches it). On staging and live.

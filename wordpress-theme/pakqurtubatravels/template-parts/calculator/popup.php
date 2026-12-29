@@ -8,7 +8,7 @@ $b1 = get_field('popup_button', 'option') ?: ['url' => '/umrah-packages/#ramadan
 $b2 = get_field('popup_button_2', 'option') ?: ['url' => pq_calc_url(), 'title' => 'Calculate Package Estimate', 'target' => ''];
 $cfg = ['delay' => (int) pq_opt('popup_delay', 3), 'freq' => (string) pq_opt('popup_frequency', 'session'), 'key' => 'pq_popup_' . substr(md5(implode(',', $imgs) . get_field('popup_start', 'option')), 0, 8)];
 ?>
-<dialog class="pqc-popup" id="pqc-popup" aria-labelledby="pqc-popup-title" data-config="<?php echo esc_attr(wp_json_encode($cfg)); ?>">
+<dialog class="pqc-popup" id="pqc-popup" tabindex="-1" autofocus aria-labelledby="pqc-popup-title" data-config="<?php echo esc_attr(wp_json_encode($cfg)); ?>">
   <div class="pqc-popup__box">
     <h2 class="visually-hidden" id="pqc-popup-title"><?php echo esc_html(pq_opt('popup_title', 'Ramadan Umrah Packages 2027')); ?></h2>
     <button class="pqc-popup__close" type="button" data-popup-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>

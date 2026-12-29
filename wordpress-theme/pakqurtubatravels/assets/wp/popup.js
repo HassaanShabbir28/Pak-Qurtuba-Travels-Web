@@ -43,6 +43,7 @@
     document.documentElement.classList.add('pqc-lock');
     document.body.style.top = -scrollY + 'px';
     d.showModal();
+    d.focus({ preventScroll: true }); // focus the dialog, not the close button
     remember();
     if (imgs.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(function () { show(cur + 1); }, 6000);
   }
