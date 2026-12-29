@@ -1755,6 +1755,38 @@
             "default_value": "Price confirmation required"
         },
         {
+            "key": "field_pqc_calc_expired_text",
+            "label": "Message on a package page after its dates pass",
+            "name": "calc_expired_text",
+            "type": "textarea",
+            "instructions": "Shown at the top of a package page once its \"valid to\" date has passed. Prices and the calculator button are then hidden on that page.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "The departure dates for this package have passed, so it can no longer be booked. Please see our current Umrah packages or message us for the next dates.",
+            "rows": 3,
+            "new_lines": ""
+        },
+        {
+            "key": "field_pqc_calc_expired_button",
+            "label": "Button on a package page after its dates pass",
+            "name": "calc_expired_button",
+            "type": "text",
+            "instructions": "Opens the Umrah packages page.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "See current Umrah packages"
+        },
+        {
             "key": "field_pqc_calc_faq_title",
             "label": "FAQ heading",
             "name": "calc_faq_title",
@@ -2442,5 +2474,5 @@
     "active": true,
     "description": "Packages, prices, child prices, charges and texts for the Package Calculator.",
     "show_in_rest": 0,
-    "modified": 1798521267
+    "modified": 1798522504
 }

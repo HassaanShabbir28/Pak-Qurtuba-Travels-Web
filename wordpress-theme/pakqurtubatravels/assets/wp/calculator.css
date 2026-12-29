@@ -241,8 +241,10 @@
 .pqc-popup__close:focus-visible { outline: 3px solid var(--gold-300); outline-offset: 2px; }
 .pqc-popup__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; flex: none; }
 .pqc-popup__actions .btn { min-height: 48px; }
-.pqc-popup__nav { display: flex; gap: .5rem; }
-.pqc-popup__nav button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .9); color: var(--navy-900); cursor: pointer; }
+.pqc-popup__nav { position: absolute; z-index: 2; inset-inline: .1rem; top: 40%; display: flex; justify-content: space-between; pointer-events: none; }
+.pqc-popup__nav button { pointer-events: auto; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--white); background: var(--navy-950); color: var(--white); cursor: pointer; box-shadow: var(--shadow); }
+.pqc-popup__nav button:hover { background: var(--gold-600); }
+.pqc-popup__nav button:focus-visible { outline: 3px solid var(--gold-300); outline-offset: 2px; }
 @media (max-width: 480px) { .pqc-popup__actions .btn { flex: 1 1 100%; padding-inline: 1rem; } .pqc-popup__img { max-height: calc(100dvh - 1.5rem - 1.2rem - 7.5rem); } }
 @media (orientation: landscape) and (max-height: 520px) {
   .pqc-popup__box { flex-direction: row; max-width: 96vw; }
@@ -256,3 +258,7 @@
 .pqc-pkgs__season:first-of-type { margin-top: 0; }
 .pqc-pkgs__season small { font-weight: 500; color: var(--text-muted); font-size: .875rem; }
 .pqc-compare + .pqc-subhead { margin-top: 2.5rem; }
+
+/* Package page after its dates have passed */
+.pqc-expired { display: flex; gap: .6rem; align-items: flex-start; max-width: 46rem; margin: 0 0 1.25rem; padding: .85rem 1.1rem; border-radius: 12px; background: rgba(255, 255, 255, .94); color: var(--navy-900); font-weight: 600; line-height: 1.5; }
+.pqc-expired .icon { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .1rem; color: var(--gold-600, #b8862b); }

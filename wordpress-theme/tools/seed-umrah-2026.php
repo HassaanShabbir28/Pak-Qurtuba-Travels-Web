@@ -137,7 +137,7 @@ if (!get_field('calc_seasons', $S)) {
 	$set('calc_seasons', [
 		['season' => 'Ramadan 2027', 'anchor' => 'ramadan-2027', 'eyebrow' => (string) pq_calc('calc_list_eyebrow', 'Ramadan 2027'), 'title' => (string) pq_calc('calc_list_title', 'Ramadan Umrah packages 2027'), 'text' => (string) pq_calc('calc_list_text', '')],
 		['season' => 'Umrah 2026', 'anchor' => 'umrah-2026', 'eyebrow' => 'Umrah 2026 · January 2027 departures', 'title' => 'Umrah packages 2026',
-			'text' => 'Six 21 day packages with 12 nights in Makkah and 8 nights in Madinah. Saudia departures from Lahore on 18, 19, 21 and 22 January 2027.'],
+			'text' => 'Six 21 day packages with 12 nights in Makkah and 8 nights in Madinah. Choose from four departure dates: 18, 19, 21 or 22 January.'],
 	]);
 	$log('seasons saved');
 }

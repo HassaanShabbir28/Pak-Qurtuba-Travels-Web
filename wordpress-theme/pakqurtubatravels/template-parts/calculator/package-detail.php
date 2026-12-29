@@ -11,6 +11,7 @@ $rooms = pq_calc_rooms();
 $c = pq_contact();
 $hero = (int) get_post_thumbnail_id();
 $faq = (array) pq_calc('calc_faq', []);
+$live = $p['active']; // false once the last date has passed (valid to) or the package is switched off
 $place = fn($h) => array_filter([$h['distance'] ? $h['distance'] . ' from the Haram' : '', $h['shuttle'] ? 'Shuttle service' : '']);
 ?>
 <section class="page-hero">
@@ -20,12 +21,19 @@ $place = fn($h) => array_filter([$h['distance'] ? $h['distance'] . ' from the Ha
       <?php pq_breadcrumbs(); ?>
       <h1><?php the_title(); ?></h1>
       <p class="lead"><?php echo esc_html($p['summary']); ?></p>
+      <?php if (!$live) : ?>
+      <p class="pqc-expired" role="status"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> <?php echo esc_html(pq_calc('calc_expired_text', 'The departure dates for this package have passed, so it can no longer be booked. Please see our current Umrah packages or message us for the next dates.')); ?></p>
+      <?php endif; ?>
       <div class="page-hero__actions">
+        <?php if (!$live) : ?>
+        <a class="btn btn--gold btn--lg" href="<?php echo esc_url(home_url('/umrah-packages/')); ?>"><?php echo esc_html(pq_calc('calc_expired_button', 'See current Umrah packages')); ?> <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <?php else : ?>
         <a class="btn btn--gold btn--lg" href="<?php echo esc_url(pq_calc_url($p['code'])); ?>"><?php echo esc_html(pq_calc('calc_pkg_button', 'Calculate estimate')); ?> <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <?php endif; ?>
         <a class="btn btn--whatsapp btn--lg" href="<?php echo esc_url($c['whatsapp_href']); ?>" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-whatsapp"/></svg> Ask on WhatsApp</a>
       </div>
       <ul class="page-hero__facts" role="list">
-        <?php if ($p['from'] !== null) : ?><li><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>From <?php echo esc_html(pq_calc_money($p['from'])); ?> per person</li><?php endif; ?>
+        <?php if ($live && $p['from'] !== null) : ?><li><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>From <?php echo esc_html(pq_calc_money($p['from'])); ?> per person</li><?php endif; ?>
         <?php if ($p['out']['date']) : ?><li><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><?php echo esc_html($p['out']['date'] . ' to ' . $p['ret']['date']); ?></li><?php endif; ?>
         <?php if ($p['airline']) : ?><li><svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg><?php echo esc_html($p['airline']); ?> flights</li><?php endif; ?>
       </ul>
@@ -33,6 +41,7 @@ $place = fn($h) => array_filter([$h['distance'] ? $h['distance'] . ' from the Ha
   </div>
 </section>
 
+<?php if ($live) : ?>
 <section class="section" aria-labelledby="price-title">
   <div class="container pqc-detail">
     <div class="pqc-detail__main">
@@ -111,6 +120,8 @@ if (pq_calc_on('calc_pkg_show')) get_template_part('template-parts/calculator/ct
     <?php get_template_part('template-parts/calculator/compare', null, ['current' => $p['code'], 'packages' => array_filter(pq_calc_packages(true), fn($x) => $x['season'] === $p['season'])]); ?>
   </div>
 </section>
+
+<?php endif; // $live ?>
 
 <?php if ($faq) : ?>
 <section class="section faq-home" aria-labelledby="pfaq-title">

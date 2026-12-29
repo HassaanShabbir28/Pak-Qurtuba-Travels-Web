@@ -277,7 +277,8 @@
       renderGroups(); renderSummary();
     } else if (/^room-/.test(t.name)) { state.groups[+t.dataset.g].room = t.value; renderSummary(); }
     else if (t.dataset.extra != null) { state.extras[t.dataset.extra] = t.checked; renderSummary(); }
-    else if (t.dataset.k) change(+t.dataset.g, t.dataset.k, t.value);
+    // Typed counts: re-render after the browser finishes moving focus (re-rendering during blur throws).
+    else if (t.dataset.k) { var g = +t.dataset.g, k = t.dataset.k, v = t.value; setTimeout(function () { change(g, k, v); }, 0); }
   });
   form.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;

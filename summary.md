@@ -494,3 +494,8 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Seed: wordpress-theme/tools/seed-umrah-2026.php (safe to re-run, never overwrites prices).
 - Backups: ~/backups/staging-theme-20261229.tgz and staging-db-pre-umrah2026-20261229.sql.
 - Waiting for owner approval before live.
+- 2026-12-29 (later): The owner approved staging. Deployed to LIVE (backups: ~/backups/live-theme-20261229.tgz and live-db-pre-umrah2026-20261229.sql).
+  - Expired packages: once a package's "valid to" date has passed, its page shows a clear message ("departure dates have passed") with a "See current Umrah packages" button. Its prices, calculator button and comparison are hidden, and it drops out of the calculator and Umrah page automatically. The text can be edited in ACF (Calculator Content tab). Tested on staging by back-dating one package, then restored.
+  - Popup arrows were covered by the poster image, so they could not be clicked. They are now on both sides of the image.
+  - Calculator: fixed a JS error when a count is typed and Tab is pressed (pre-existing).
+  - Playwright browser test on staging and live, desktop 1366 and mobile 390: 12 of 12 calculator totals correct (new and Ramadan packages), popup carousel works with Ramadan first, 0 JS errors.
