@@ -633,3 +633,6 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 ## 2026-12-29: CRM user guide PDF
 - docs/CRM-User-Guide.pdf (English, with live screenshots) made for the owner: roles, sign-in, every CRM page, settings tabs, daily routine, what waits for company access. Kept on this computer only, not pushed, because the Team and Activity screenshots show staff emails and IP addresses.
 - Guide updated: new section "The lead page, step by step" with 5 screenshots of a test lead, plus the leads list and My tasks with that lead. The test lead (L-00004, "Sample Customer (guide test)") and its task and history were deleted from live afterwards. PDF still kept locally only.
+
+## 2026-12-29: GPT audit prompt reviewed
+- Reviewed the GPT implementation prompt against the code. Already built: queue, worker, cron, channel adapters, webhooks, MFA, ownership transfer, attribution. Waiting on access: Meta channels, Lead Ads, Google Ads, Google Business Profile API. Missed and buildable now: automatic scheduled outbound search, AI assistant engine, automatic customer follow-up messages (with mock tests). Waiting for the owner to approve starting them.
