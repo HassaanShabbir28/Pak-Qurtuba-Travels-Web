@@ -549,7 +549,7 @@ function pqt_crm_capture_locked(array $d, $kind, array $v) {
 	$me = $kind === 'human' ? pqt_crm_me() : null;
 	$dup = pqt_crm_find_duplicate($phone, $email);
 	if ($dup) {
-		$text = 'Same customer enquired again via ' . pqt_crm_label($sources, $source) . '.';
+		$text = 'Same customer enquired again via ' . pqt_crm_label($sources, $source) . ($s('source_detail') !== '' ? ' (' . $s('source_detail') . ')' : '') . '.';
 		if ($enquiry !== '') $text .= "\n\n" . $enquiry;
 		pqt_crm_lead_event($dup->id, 'repeat', $text, array_filter(['source' => $source, 'detail' => $s('source_detail'), 'campaign' => $s('campaign')]), $kind);
 		$fill = [];
@@ -560,7 +560,7 @@ function pqt_crm_capture_locked(array $d, $kind, array $v) {
 		$owner_acc = $dup->owner_id ? pqt_crm_account($dup->owner_id) : null;
 		if ($owner_acc && $owner_acc->status === 'active') {
 			$open_cb = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . pqt_crm_table('crm_tasks') . " WHERE lead_id = %d AND owner_id = %d AND status = 'open' AND kind = 'callback'", $dup->id, $dup->owner_id));
-			if (!$open_cb) pqt_crm_add_task($dup->id, $dup->owner_id, 'callback', pqt_crm_now(), 'Customer asked again via ' . pqt_crm_label($sources, $source) . ': call back.', $kind === 'human' ? 'human' : 'automation');
+			if (!$open_cb) pqt_crm_add_task($dup->id, $dup->owner_id, 'callback', pqt_crm_now(), 'Customer asked again via ' . pqt_crm_label($sources, $source) . ($s('source_detail') !== '' ? ' (' . $s('source_detail') . ')' : '') . ': call back.', $kind === 'human' ? 'human' : 'automation');
 		} else {
 			$fill['next_action_at'] = pqt_crm_now();
 		}
