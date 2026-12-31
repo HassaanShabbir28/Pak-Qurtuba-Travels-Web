@@ -777,3 +777,6 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Discovery number boxes now match the tabs: Found in total, New, Opened, Commented, Became leads, Ads filtered out (hover shows what each means). Owner asked why 64 total vs 47 to review: the difference was 17 filtered-out adverts.
 
 - Manual search buttons fixed: Google past week, Facebook groups (via Google), Facebook search (/search/top, needs Facebook login), Reddit via Google (site:reddit.com). Keyword table shows the first 10 with a search box for all 110. Schedule text now shows "every 2 hours".
+
+- Theme check: live already has the Ramadan 2027 packages and calculator (live acf-json is newer than staging), so nothing to deploy.
+- Staging dummy cleanup (owner asked), after a backup at ~/backups/staging-db-before-cleanup-20261231.sql: deleted all 5 test leads (251, 256, 258, 259, 261) with their 12 events, 2 tasks and 2 contacts, plus all 48 staging outbound posts (copies are on live). The owner accounts 1, 36, 37, 38 and 39 were kept.
