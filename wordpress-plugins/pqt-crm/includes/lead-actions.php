@@ -281,6 +281,24 @@ function pqt_crm_handle_discovery_action() {
 		return ['success', 'Marked as ' . pqt_crm_discovery_statuses()[$st] . '.'];
 	}
 
+	// One click: "They replied" or "Make lead" turns the post into a lead at once. The lead goes to the
+	// person this post was given to, otherwise to the normal assignment rules (Admins in turn).
+	if ($do === 'quicklead' || ($do === 'status' && ($p['status'] ?? '') === 'responded' && !$d->lead_id)) {
+		if ($d->lead_id) return ['error', 'Already a lead: ' . pqt_crm_lead_ref($d->lead_id) . '.'];
+		[$id, $how] = pqt_crm_capture_lead([
+			'name' => $d->author, 'service' => $d->service,
+			'source' => $d->source === 'community' ? 'community' : 'public_enquiry', 'source_detail' => $d->source,
+			'source_url' => $d->source_url, 'original_enquiry' => $d->enquiry, 'travel_when' => $d->travel_info,
+			'discovery_id' => $d->id, 'owner_id' => (int) $d->assigned_to,
+		], 'human');
+		if (!$id) return ['error', $how];
+		$GLOBALS['wpdb']->update(pqt_crm_table('crm_discoveries'), ['status' => 'converted', 'lead_id' => $id, 'reviewed_by' => (int) $me->id, 'viewed_at' => $d->viewed_at ?: pqt_crm_now(), 'updated_at' => pqt_crm_now()], ['id' => $d->id]);
+		$lead = pqt_crm_lead($id);
+		$o = $lead && $lead->owner_id ? pqt_crm_account($lead->owner_id) : null;
+		pqt_crm_log('discovery_convert', 'Enquiry #' . $d->id . ' became lead ' . pqt_crm_lead_ref($id));
+		return ['success', 'Lead ' . pqt_crm_lead_ref($id) . ' made' . ($o ? ' and given to ' . $o->display_name : ' (no one to assign yet)') . '. Add their phone on the lead page when they share it.'];
+	}
+
 	if ($do === 'convert') {
 		if ($d->lead_id) return ['error', 'Already a lead: ' . pqt_crm_lead_ref($d->lead_id) . '.'];
 		[$id, $how] = pqt_crm_capture_lead([

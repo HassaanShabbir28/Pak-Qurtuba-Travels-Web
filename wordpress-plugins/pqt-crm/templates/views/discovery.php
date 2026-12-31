@@ -101,52 +101,83 @@ $total    = array_sum($counts);
           <p><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('id', $d->lead_id, pqt_crm_url('lead'))); ?>">Open lead <?php echo esc_html(pqt_crm_lead_ref($d->lead_id)); ?></a></p>
         <?php else : ?>
         <details class="sub" data-viewed="<?php echo $d->viewed_at ? '' : (int) $d->id; ?>">
-          <summary class="btn btn--primary btn--sm">Open: reply, give to someone or convert</summary>
+          <summary class="btn btn--primary btn--sm">Open post</summary>
           <div class="drawer__backdrop" data-drawer-close></div>
           <div class="drawer" role="dialog" aria-label="Post #<?php echo (int) $d->id; ?>">
-          <div class="drawer__head">
-            <strong><?php echo esc_html($sources[$d->source] ?? $d->source); ?><?php echo $d->service ? ' · ' . esc_html($services[$d->service]) : ''; ?></strong>
-            <button class="btn btn--ghost btn--sm" type="button" data-drawer-close aria-label="Close">✕ Close</button>
-          </div>
-          <blockquote class="quote"><?php echo nl2br(esc_html($d->enquiry)); ?></blockquote>
-          <?php if ($real_link = ($d->source_url !== '' && strpos($d->source_url, '.example.com/') === false)) : ?><p class="small"><a href="<?php echo esc_url($d->source_url); ?>" target="_blank" rel="noopener noreferrer nofollow">Open original post</a></p><?php endif; ?>
-          <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form form--inline">
-            <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="assign"><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>">
-            <label class="field"><span class="field__label">Who handles this post</span><select class="input input--sm" name="assigned_to"><option value="0">Nobody yet</option><?php foreach ($people as $pp) : ?><option value="<?php echo (int) $pp->id; ?>"<?php selected((int) $d->assigned_to, (int) $pp->id); ?>><?php echo esc_html($pp->display_name); ?></option><?php endforeach; ?></select></label>
-            <button class="btn btn--ghost btn--sm" type="submit">Give to them</button>
-          </form>
-          <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form">
-            <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="status"><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>">
-            <label class="field"><span class="field__label">Suggested reply (as Pak Qurtuba Travels)</span><textarea class="input" name="suggested_reply" rows="3" maxlength="3000" data-copy-src><?php echo esc_textarea($d->suggested_reply ?: "Assalamualaikum! Pak Qurtuba Travels arranges " . ($d->service ? $services[$d->service] : 'Umrah and Hajj') . " packages from Pakistan with different hotel options to suit your budget. You are welcome to message us on WhatsApp at +92 311 1276454 or visit pakqurtubatravels.com for details."); ?></textarea></label>
-            <?php
+          <?php
             $real = $d->source_url !== '' && strpos($d->source_url, '.example.com/') === false;
             $wa = '';
             if (preg_match('/(?:\+?92|0)\s?3\d{2}[\s-]?\d{7}/', $d->enquiry, $pm)) { $n = preg_replace('/\D/', '', $pm[0]); $wa = '92' . substr($n, -10); }
-            ?>
-            <p class="hint">Quick reply: the button copies the reply and opens the post. On the post, click the comment box, press Ctrl+V and post it from the company page. Then mark it as Communication sent.<?php echo $wa ? ' The WhatsApp button opens a chat with the number they shared, with the reply already typed: you press Send yourself.' : ''; ?></p>
-            <div class="btn-row">
-              <?php if ($real) : ?><button class="btn btn--primary btn--sm" type="button" data-copy-open="<?php echo esc_url($d->source_url); ?>">Copy reply &amp; open post</button><?php endif; ?>
-              <?php if ($wa) : ?><button class="btn btn--primary btn--sm" type="button" data-wa="<?php echo esc_attr($wa); ?>">WhatsApp them</button><?php endif; ?>
-              <button class="btn btn--ghost btn--sm" type="button" data-copy>Copy reply</button>
-              <button class="btn btn--ghost btn--sm" type="submit" name="status" value="sent">Communication sent</button>
-              <button class="btn btn--ghost btn--sm" type="submit" name="status" value="responded">They replied</button>
-              <button class="btn btn--ghost btn--sm" type="submit" name="status" value="irrelevant">Not relevant</button>
-              <button class="btn btn--ghost btn--sm" type="submit" name="status" value="duplicate">Duplicate</button>
-              <button class="btn btn--ghost btn--sm" type="submit" name="status" value="closed">Close</button>
+            $hid = $csrf . '<input type="hidden" name="discovery_id" value="' . (int) $d->id . '">';
+          ?>
+          <header class="drawer__head">
+            <div class="drawer__title">
+              <span class="drawer__src"><?php echo esc_html($sources[$d->source] ?? $d->source); ?></span>
+              <?php if ($d->service) : ?><span class="tag"><?php echo esc_html($services[$d->service]); ?></span><?php endif; ?>
+              <?php if ($d->relevance) : ?><span class="drawer__score"><?php echo (int) $d->relevance; ?>% match</span><?php endif; ?>
             </div>
-          </form>
-          <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form convert-form">
-            <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="convert"><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>">
-            <h4 class="form-sec">Convert to lead</h4>
-            <div class="form-grid form-grid--tight">
-              <label class="field"><span class="field__label">Name</span><input class="input input--sm" name="name" maxlength="120" value="<?php echo esc_attr($d->author); ?>"></label>
-              <label class="field"><span class="field__label">Phone (only if they shared it)</span><input class="input input--sm" name="phone" maxlength="40"></label>
-              <label class="field"><span class="field__label">Email (only if they shared it)</span><input class="input input--sm" type="email" name="email" maxlength="190"></label>
+            <button class="drawer__x" type="button" data-drawer-close aria-label="Close">✕</button>
+          </header>
+
+          <div class="drawer__post">
+            <p><?php echo nl2br(esc_html($d->enquiry)); ?></p>
+            <div class="drawer__meta">
+              <?php if ($d->published_at) : ?><span>Posted <?php echo esc_html(wp_date('j M Y', strtotime($d->published_at . ' UTC'))); ?></span><?php endif; ?>
+              <?php if ($d->travel_info !== '') : ?><span><?php echo esc_html($d->travel_info); ?></span><?php endif; ?>
+              <?php if ($real) : ?><a href="<?php echo esc_url($d->source_url); ?>" target="_blank" rel="noopener noreferrer nofollow">View post ↗</a><?php endif; ?>
             </div>
-            <div class="checks"><label class="check"><input type="checkbox" name="consent_channels[]" value="whatsapp"> They asked to be contacted on WhatsApp</label><label class="check"><input type="checkbox" name="consent_channels[]" value="email"> They asked for details by email</label></div>
-            <input class="input input--sm" name="consent_note" maxlength="255" placeholder="How, e.g. &quot;Replied to our comment asking for prices on WhatsApp&quot;">
-            <button class="btn btn--primary btn--sm" type="submit">Convert to lead</button>
-          </form>
+          </div>
+
+          <section class="drawer__step">
+            <h4><span>1</span> Reply on the post</h4>
+            <form method="post" action="<?php echo $self; // phpcs:ignore ?>" id="dr-status-<?php echo (int) $d->id; ?>">
+              <?php echo $hid; // phpcs:ignore ?><input type="hidden" name="do" value="status">
+              <textarea class="input drawer__reply" name="suggested_reply" rows="4" maxlength="3000" data-copy-src><?php echo esc_textarea($d->suggested_reply ?: "Assalamualaikum! Pak Qurtuba Travels arranges " . ($d->service ? $services[$d->service] : 'Umrah and Hajj') . " packages from Pakistan with different hotel options to suit your budget. You are welcome to message us on WhatsApp at +92 311 1276454 or visit pakqurtubatravels.com for details."); ?></textarea>
+              <div class="drawer__actions">
+                <?php if ($real) : ?><button class="btn btn--primary" type="button" data-copy-open="<?php echo esc_url($d->source_url); ?>">Copy reply &amp; open post</button><?php endif; ?>
+                <?php if ($wa) : ?><button class="btn btn--primary" type="button" data-wa="<?php echo esc_attr($wa); ?>">WhatsApp them</button><?php endif; ?>
+                <button class="btn btn--ghost" type="button" data-copy>Copy</button>
+              </div>
+              <p class="hint">On the post press Ctrl+V and post it from the company page. Then tap "I replied" below.</p>
+            </form>
+          </section>
+
+          <section class="drawer__step">
+            <h4><span>2</span> What happened?</h4>
+            <div class="drawer__grid">
+              <button class="choice" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="sent"><strong>I replied</strong><small>Comment or message sent</small></button>
+              <button class="choice choice--go" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="responded"><strong>They replied</strong><small>Makes a lead and assigns it</small></button>
+              <button class="choice" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="irrelevant"><strong>Not relevant</strong><small>Agency ad, spam, old</small></button>
+              <button class="choice" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="duplicate"><strong>Duplicate</strong><small>Already have it</small></button>
+            </div>
+          </section>
+
+          <section class="drawer__step">
+            <h4><span>3</span> Team</h4>
+            <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="drawer__row">
+              <?php echo $hid; // phpcs:ignore ?><input type="hidden" name="do" value="assign">
+              <select class="input" name="assigned_to" aria-label="Who handles this post"><option value="0">Nobody yet</option><?php foreach ($people as $pp) : ?><option value="<?php echo (int) $pp->id; ?>"<?php selected((int) $d->assigned_to, (int) $pp->id); ?>><?php echo esc_html($pp->display_name); ?></option><?php endforeach; ?></select>
+              <button class="btn btn--ghost" type="submit">Give to them</button>
+            </form>
+            <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="drawer__row">
+              <?php echo $hid; // phpcs:ignore ?><input type="hidden" name="do" value="quicklead">
+              <button class="btn btn--primary btn--block" type="submit">Make lead now</button>
+            </form>
+            <p class="hint">The lead goes to the person chosen above, otherwise to the Admins in turn.</p>
+            <details class="drawer__more">
+              <summary>They shared a phone or email? Add it</summary>
+              <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form">
+                <?php echo $hid; // phpcs:ignore ?><input type="hidden" name="do" value="convert">
+                <label class="field"><span class="field__label">Name</span><input class="input" name="name" maxlength="120" value="<?php echo esc_attr($d->author); ?>"></label>
+                <label class="field"><span class="field__label">Phone</span><input class="input" name="phone" maxlength="40"></label>
+                <label class="field"><span class="field__label">Email</span><input class="input" type="email" name="email" maxlength="190"></label>
+                <div class="checks"><label class="check"><input type="checkbox" name="consent_channels[]" value="whatsapp"> They asked for WhatsApp</label><label class="check"><input type="checkbox" name="consent_channels[]" value="email"> They asked for email</label></div>
+                <input class="input" name="consent_note" maxlength="255" placeholder="How, e.g. replied to our comment asking for prices">
+                <button class="btn btn--primary" type="submit">Make lead with these details</button>
+              </form>
+            </details>
+            <button class="drawer__close-post" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="closed">Close this post</button>
+          </section>
           </div>
         </details>
         <?php endif; ?>

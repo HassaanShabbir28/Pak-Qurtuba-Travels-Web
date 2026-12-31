@@ -521,13 +521,40 @@ details.more>summary.card__title{margin-bottom:0}
 /* outbound post side panel (opens right to left) */
 details.sub>summary{list-style:none;display:inline-flex;width:auto;margin-top:.4rem}
 details.sub>summary::-webkit-details-marker{display:none}
+details.sub>summary.btn{color:#fff;min-height:40px}
 .drawer__backdrop{display:none}
-details.sub[open] .drawer__backdrop{display:block;position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:90;animation:drawerFade .2s ease}
+details.sub[open] .drawer__backdrop{display:block;position:fixed;inset:0;background:rgba(8,18,38,.5);backdrop-filter:blur(2px);z-index:90;animation:drawerFade .2s ease}
 .drawer{display:none}
-details.sub[open] .drawer{display:block;position:fixed;top:0;right:0;bottom:0;width:min(600px,100%);overflow-y:auto;background:var(--surface,#fff);box-shadow:-12px 0 32px rgba(0,0,0,.18);z-index:91;padding:1.1rem 1.25rem 2rem;animation:drawerIn .25s ease}
-.drawer__head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;position:sticky;top:-1.1rem;background:var(--surface,#fff);padding:.6rem 0;margin:-.6rem 0 .6rem;border-bottom:1px solid var(--line);z-index:1}
+details.sub[open] .drawer{display:flex;flex-direction:column;gap:1rem;position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);overflow-y:auto;background:var(--sand-50,#faf8f4);box-shadow:-16px 0 40px rgba(0,0,0,.2);z-index:91;padding:0 1.25rem 2rem;animation:drawerIn .28s cubic-bezier(.2,.8,.2,1)}
+.drawer__head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:0 -1.25rem;padding:1rem 1.25rem;background:var(--navy-900,#0b1b3a);color:#fff}
+.drawer__title{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.drawer__src{font-weight:700;font-size:1rem}
+.drawer__head .tag{background:rgba(255,255,255,.14);color:#fff;border-color:transparent}
+.drawer__score{font-size:.78rem;font-weight:700;color:var(--gold-500,#c9a227)}
+.drawer__x{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:1rem;cursor:pointer}
+.drawer__x:hover{background:rgba(255,255,255,.24)}
+.drawer__post{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold-500,#c9a227);border-radius:12px;padding:1rem 1.1rem}
+.drawer__post p{margin:0;line-height:1.55}
+.drawer__meta{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.7rem;font-size:.8rem;color:var(--ink-500)}
+.drawer__meta a{font-weight:600;color:var(--navy-600)}
+.drawer__step{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem}
+.drawer__step h4{display:flex;align-items:center;gap:.55rem;margin:0 0 .75rem;font-size:.95rem}
+.drawer__step h4 span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy-900,#0b1b3a);color:#fff;font-size:.75rem}
+.drawer__reply{width:100%;resize:vertical;line-height:1.5}
+.drawer__actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0 .2rem}
+.drawer__grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.choice{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;padding:.75rem .85rem;min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--sand-50,#faf8f4);cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,background .15s}
+.choice small{font-size:.75rem;color:var(--ink-500)}
+.choice:hover{border-color:var(--navy-600);background:#fff}
+.choice--go{border-color:var(--gold-500,#c9a227);background:var(--gold-100,#fbf3dc)}
+.drawer__row{display:flex;gap:.5rem;margin-bottom:.6rem}
+.drawer__row .input{flex:1}
+.btn--block{width:100%;justify-content:center}
+.drawer__more{margin-top:.6rem;border-top:1px dashed var(--line);padding-top:.6rem}
+.drawer__more>summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(--navy-600);min-height:40px;display:flex;align-items:center}
+.drawer__close-post{margin-top:.6rem;background:none;border:0;color:var(--red-500,#c0392b);font:inherit;font-size:.82rem;cursor:pointer;padding:.4rem 0;min-height:40px}
 body.has-drawer{overflow:hidden}
 @keyframes drawerIn{from{transform:translateX(100%)}to{transform:none}}
 @keyframes drawerFade{from{opacity:0}to{opacity:1}}
+@media (max-width:480px){.drawer__grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){details.sub[open] .drawer,details.sub[open] .drawer__backdrop{animation:none}}
-details.sub>summary.btn{color:#fff;min-height:40px}
