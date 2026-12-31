@@ -1030,12 +1030,12 @@ function pqt_crm_discovery_searches() {
 	foreach (preg_split('/\r\n|\r|\n/', (string) ($set['keywords'] ?? '')) as $k) {
 		$k = trim($k);
 		if ($k === '') continue;
-		$q = rawurlencode('"' . $k . '"');
+		$q = rawurlencode($k);
 		$out[] = ['keyword' => $k, 'links' => [
-			'Google, past week' => 'https://www.google.com/search?q=' . $q . '&tbs=qdr:w',
-			'Facebook posts'    => 'https://www.facebook.com/search/posts/?q=' . rawurlencode($k),
-			'Facebook groups'   => 'https://www.google.com/search?q=' . rawurlencode('site:facebook.com/groups "' . $k . '"') . '&tbs=qdr:m',
-			'Reddit'            => 'https://www.reddit.com/search/?q=' . rawurlencode($k) . '&sort=new&t=month',
+			'Google, past month' => 'https://www.google.com/search?q=' . $q . '&tbs=qdr:m',
+			'Facebook posts'     => 'https://www.facebook.com/search/posts?q=' . $q,
+			'Facebook groups'    => 'https://www.google.com/search?q=' . rawurlencode('site:facebook.com/groups ' . $k) . '&tbs=qdr:m',
+			'Reddit'             => 'https://www.reddit.com/search/?q=' . $q . '&sort=new',
 		]];
 	}
 	return $out;

@@ -101,9 +101,23 @@
       d.setAttribute('data-viewed', '');
       var fd = new FormData(f); fd.set('discovery_id', id);
       fetch(f.action, { method: 'POST', body: fd, credentials: 'same-origin' }).catch(function () {});
-      var li = d.closest('.found__item'); if (li) li.classList.remove('found__item--new');
+      var li = d.closest('.found__item');
+      if (li) { li.classList.remove('found__item--new'); var p = $('[data-new-pill]', li); if (p) p.remove(); }
+      ['new', 'viewed'].forEach(function (k, i) {
+        var c = $('[data-vtab="' + k + '"] .count'); if (c) c.textContent = Math.max(0, (parseInt(c.textContent, 10) || 0) + (i ? 1 : -1));
+      });
     });
   });
+
+  /* ---------- outbound: the post opens as a side panel; close with X, the dark area or Esc ---------- */
+  $$('details.sub').filter(function (d) { return $('.drawer', d); }).forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (d.open) { $$('details.sub[open]').forEach(function (o) { if (o !== d) o.open = false; }); document.body.classList.add('has-drawer'); }
+      else if (!$('details.sub[open]')) document.body.classList.remove('has-drawer');
+    });
+    $$('[data-drawer-close]', d).forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); d.open = false; }); });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $$('details.sub[open]').forEach(function (o) { o.open = false; }); });
 
   /* ---------- table search ---------- */
   $$('[data-filter]').forEach(function (input) {

@@ -52,7 +52,7 @@ $total    = array_sum($counts);
 
 <details class="card reveal more" id="search-now">
   <summary class="card__title"><svg class="i"><use href="#i-search"/></svg> Search for new enquiries</summary>
-  <p class="hint">Each keyword opens a search in a new tab: Google (last week), Facebook posts, Facebook groups (last month) and Reddit. Open the posts where someone is asking for a service, then paste them in "Add a found enquiry". Keywords are changed in Settings › Outbound discovery.</p>
+  <p class="hint">Optional: automatic search already does this for you. Use these buttons only to look by hand. Each one opens a search in a new tab (Google past month, Facebook posts, Facebook groups, Reddit). Facebook posts needs you to be logged in to Facebook. Open the posts where someone is asking for a service, then paste them in "Add a found enquiry". Keywords are changed in Settings › Outbound discovery.</p>
   <div class="table-wrap"><table class="table">
     <thead><tr><th>Keyword</th><th>Search on</th></tr></thead>
     <tbody><?php foreach (pqt_crm_discovery_searches() as $sr) : ?><tr>
@@ -65,7 +65,7 @@ $total    = array_sum($counts);
 <section class="card reveal">
   <div class="card__head">
     <nav class="tabs" aria-label="Show">
-      <?php foreach ($views as $k => [$l]) : ?><a class="tabs__tab<?php echo $view === $k ? ' is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg(array_filter(['view' => $k, 'src' => $f_src, 'svc' => $f_svc]), pqt_crm_url('discovery'))); ?>"><?php echo esc_html($l); ?> <span class="count"><?php echo (int) $vcounts[$k]; ?></span></a><?php endforeach; ?>
+      <?php foreach ($views as $k => [$l]) : ?><a data-vtab="<?php echo esc_attr($k); ?>" class="tabs__tab<?php echo $view === $k ? ' is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg(array_filter(['view' => $k, 'src' => $f_src, 'svc' => $f_svc]), pqt_crm_url('discovery'))); ?>"><?php echo esc_html($l); ?> <span class="count"><?php echo (int) $vcounts[$k]; ?></span></a><?php endforeach; ?>
     </nav>
     <a class="btn btn--primary btn--sm" href="#add-found"><svg class="i"><use href="#i-plus"/></svg> Add a found enquiry</a>
   </div>
@@ -84,7 +84,7 @@ $total    = array_sum($counts);
           <span class="tag"><?php echo esc_html($sources[$d->source] ?? $d->source); ?></span>
           <?php if ($d->service) : ?><span class="tag"><?php echo esc_html($services[$d->service]); ?></span><?php endif; ?>
           <span class="pill pill--<?php echo in_array($d->status, ['converted', 'responded'], true) ? 'on' : (in_array($d->status, ['irrelevant', 'duplicate', 'closed'], true) ? 'off' : 'warn'); ?>"><?php echo esc_html($st_list[$d->status]); ?></span>
-          <?php if (!$d->viewed_at) : ?><span class="pill pill--on">New</span><?php endif; ?>
+          <?php if (!$d->viewed_at) : ?><span class="pill pill--on" data-new-pill>New</span><?php endif; ?>
           <?php if ($asg) : ?><span class="tag">With <?php echo esc_html($asg->display_name); ?></span><?php endif; ?>
           <?php if ($d->relevance) : ?><span class="muted small">Relevance <?php echo (int) $d->relevance; ?>%</span><?php endif; ?>
           <time class="muted small"><?php echo esc_html(($d->found_kind === 'human' ? 'Added by ' . ($by ? $by->display_name : 'team') : 'Found automatically') . ' · ' . pqt_crm_when($d->created_at)); ?></time>
@@ -101,7 +101,15 @@ $total    = array_sum($counts);
           <p><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('id', $d->lead_id, pqt_crm_url('lead'))); ?>">Open lead <?php echo esc_html(pqt_crm_lead_ref($d->lead_id)); ?></a></p>
         <?php else : ?>
         <details class="sub" data-viewed="<?php echo $d->viewed_at ? '' : (int) $d->id; ?>">
-          <summary>Review, reply and convert</summary>
+          <summary class="btn btn--primary btn--sm">Open: reply, give to someone or convert</summary>
+          <div class="drawer__backdrop" data-drawer-close></div>
+          <div class="drawer" role="dialog" aria-label="Post #<?php echo (int) $d->id; ?>">
+          <div class="drawer__head">
+            <strong><?php echo esc_html($sources[$d->source] ?? $d->source); ?><?php echo $d->service ? ' · ' . esc_html($services[$d->service]) : ''; ?></strong>
+            <button class="btn btn--ghost btn--sm" type="button" data-drawer-close aria-label="Close">✕ Close</button>
+          </div>
+          <blockquote class="quote"><?php echo nl2br(esc_html($d->enquiry)); ?></blockquote>
+          <?php if ($real_link = ($d->source_url !== '' && strpos($d->source_url, '.example.com/') === false)) : ?><p class="small"><a href="<?php echo esc_url($d->source_url); ?>" target="_blank" rel="noopener noreferrer nofollow">Open original post</a></p><?php endif; ?>
           <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form form--inline">
             <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="assign"><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>">
             <label class="field"><span class="field__label">Who handles this post</span><select class="input input--sm" name="assigned_to"><option value="0">Nobody yet</option><?php foreach ($people as $pp) : ?><option value="<?php echo (int) $pp->id; ?>"<?php selected((int) $d->assigned_to, (int) $pp->id); ?>><?php echo esc_html($pp->display_name); ?></option><?php endforeach; ?></select></label>
@@ -139,6 +147,7 @@ $total    = array_sum($counts);
             <input class="input input--sm" name="consent_note" maxlength="255" placeholder="How, e.g. &quot;Replied to our comment asking for prices on WhatsApp&quot;">
             <button class="btn btn--primary btn--sm" type="submit">Convert to lead</button>
           </form>
+          </div>
         </details>
         <?php endif; ?>
       </li>
