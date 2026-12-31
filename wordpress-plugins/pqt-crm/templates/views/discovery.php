@@ -44,11 +44,12 @@ $total    = array_sum($counts);
 </details>
 
 <section class="stats stats--strip reveal" aria-label="Discovery numbers">
-  <div class="stat"><span class="stat__num"><?php echo (int) $total; ?></span><span class="stat__label">Found in total</span></div>
-  <div class="stat"><span class="stat__num"><?php echo (int) ($counts['relevant'] + $counts['review'] + $counts['discovered']); ?></span><span class="stat__label">To review</span></div>
-  <div class="stat"><span class="stat__num"><?php echo (int) ($counts['sent'] + $counts['eligible']); ?></span><span class="stat__label">Answered / ready</span></div>
-  <div class="stat"><span class="stat__num"><?php echo (int) $counts['responded']; ?></span><span class="stat__label">Replied to us</span></div>
-  <div class="stat"><span class="stat__num"><?php echo (int) $counts['converted']; ?></span><span class="stat__label">Became leads</span></div>
+  <div class="stat" title="Every post the search has found, ads included."><span class="stat__num"><?php echo (int) $total; ?></span><span class="stat__label">Found in total</span></div>
+  <div class="stat" title="Not opened by anyone yet."><span class="stat__num"><?php echo (int) $vcounts['new']; ?></span><span class="stat__label">New</span></div>
+  <div class="stat" title="Opened, but nobody has commented, made a lead or closed it."><span class="stat__num"><?php echo (int) $vcounts['todo']; ?></span><span class="stat__label">Opened</span></div>
+  <div class="stat"><span class="stat__num"><?php echo (int) $vcounts['sent']; ?></span><span class="stat__label">Commented</span></div>
+  <div class="stat"><span class="stat__num"><?php echo (int) $vcounts['leads']; ?></span><span class="stat__label">Became leads</span></div>
+  <div class="stat" title="Travel agency adverts and spam, set aside automatically. No need to review."><span class="stat__num"><?php echo (int) $vcounts['rejected']; ?></span><span class="stat__label">Ads filtered out</span></div>
 </section>
 
 <details class="card reveal more" id="search-now">

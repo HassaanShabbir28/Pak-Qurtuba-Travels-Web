@@ -773,3 +773,5 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
   - **Staging search is OFF**, so the free Serper searches are only used by live.
   - Live test mode stays ON, so no automatic customer messages are sent. Messaging needs the company accounts (Meta, WhatsApp) first.
 - **Rollback:** restore the plugin tar into wp-content/plugins/pqt-crm and import the SQL backup.
+
+- Discovery number boxes now match the tabs: Found in total, New, Opened, Commented, Became leads, Ads filtered out (hover shows what each means). Owner asked why 64 total vs 47 to review: the difference was 17 filtered-out adverts.
