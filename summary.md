@@ -13,7 +13,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 |---|---|
 | Repo | github.com/HassaanShabbir28/Pak-Qurtuba-Travels-Web, branch `main` (never force push) |
 | WordPress theme | `wordpress-theme/pakqurtubatravels/` (ACF Pro, CF7, Yoast) |
-| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.6.1, own login at /crm/login/, not WordPress users) |
+| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.6.4 on live and staging, own login at /crm/login/, not WordPress users) |
 | CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v07.php` (run on staging only) |
 | Static approved design | `static-frontend/` (backup, never edit or move) |
 | Live site | https://pakqurtubatravels.com (CRM at /crm/) |
@@ -46,16 +46,36 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 - Cron (system, every minute): staging worker and live worker run `wp-content/plugins/pqt-crm/bin/worker.php`. wp-cron runs every 5 minutes.
 - Staging has Wordfence with "lock out invalid usernames" on. The staging WordPress admin username is `pakqurtubatravels` (CRM usernames do not work on wp-login). A lockout is cleared by deleting type 7 rows from the `wfblocks7` table.
 
-### Live CRM state (31 Dec 2026)
+### Live CRM state (end of 31 Dec 2026)
+- CRM **0.6.4 is LIVE**, the same code as staging. Backups taken before the deploy: `~/backups/live-db-20261231.sql` (full DB) and `~/backups/live-pqt-crm-0.6.1-20261231.tar`.
 - Accounts: Supervisor (owner) and one Admin "PQT Admin". New leads go to Admins in turn; fallback owner is PQT Admin.
-- Automation off, test mode on, no channels connected, thank-you email off. Staff reminders on (2 h, escalate 24 h). Follow-up tasks on (24 h, then 72 h, max 3). Office hours Mon to Sat 10:00 to 21:00.
-- WhatsApp: the website uses the normal company number, no API yet.
+- **Outbound discovery runs automatically on LIVE only:**
+  - Serper (Google results), every 2 hours, 3 searches per run, at most 36 a day, using the owner's 110 keywords and 69 exclude phrases.
+  - Free one-time quota of 2,500 searches (no monthly reset), about 2 months at this rate. Warn the owner before it runs out. Paid only with the owner's OK.
+  - **Staging search is OFF** on purpose, so credits are not used twice. Keep it off.
+- Outbound tabs: New, Opened, Given to me, Commented, Leads, Not relevant, Filtered out (ads).
+  - The panel stays open after every action.
+  - Make lead goes to the person the post was given to, then to the assignment rules, then to the person who clicked.
+  - The buyer-vs-seller classifier is `pqt_crm_intent_classify`: free and rule-based, reads English, Urdu, Roman Urdu and Arabic.
+  - Google results are limited to the past week, and posts that only name past years are skipped.
+- Reddit direct search is built but OFF: Reddit returns 403 to our server. Reddit posts come in through Google.
+- Automation messaging is off and test mode is on; no channels connected. Staff reminders and follow-up tasks are on. Office hours Mon to Sat 10:00 to 21:00.
+- The theme is the same on live and staging (the Ramadan 2027 packages and calculator are live).
+- The staging dummy data was removed on 31 Dec (backup at `~/backups/staging-db-before-cleanup-20261231.sql`). Only the owner's accounts 1, 36, 37, 38 and 39 remain.
 
 ### Next (waiting on the owner)
-1. **Ask the owner:** approve copying the 3 new automation items (built and tested on staging 31 Dec, see log) to live. All stay switched off on live until the owner turns them on.
-2. **Waiting for company access:** Google Business Profile Gmail login, Meta (Business Suite, Page, Instagram) login, the WhatsApp Business phone for one setup session, one Meta verification document. The owner logs in himself; Claude never types passwords. Then: Google Business Profile first, then Facebook and Instagram, then WhatsApp API.
-3. Asked on 31 Dec, no answer yet: turn off Wordfence "lock out invalid usernames" on staging?
-4. Later: calculator child and infant prices; delete staging test lead 251 when asked.
+1. **Company access:** Google Business Profile Gmail, Meta (Business Suite, Page, Instagram), the WhatsApp Business phone for one setup session, one Meta verification document. The owner logs in himself; Claude never types passwords.
+   - Order: Google Business Profile, then Facebook and Instagram, then the WhatsApp API.
+   - Then it becomes automatic: own-page comment replies, Messenger, Instagram DM, WhatsApp AI replies, Lead Ads into the CRM.
+   - Comments in other people's Facebook groups stay manual (Meta Groups API closed).
+   - Ads: Claude prepares them; the owner approves the budget and launches.
+2. The owner is to test the "Facebook search" button while logged in to Facebook. If it still shows "Not Found", remove that button (the Facebook groups button via Google works).
+3. Open questions:
+   - Calculator child and infant prices.
+   - Platinum Sharing (340,000) is lower than Diamond Sharing: is that right?
+   - Wordfence "lock out invalid usernames" on staging?
+   - Make a company Reddit account for the official API (commercial use needs Reddit approval)?
+4. The owner decided **no paid AI for now**. The 4 GPT extras: Arabic is done, Reddit full text is blocked by Reddit, paid AI is not done, and global markets are done (Pakistan first).
 
 ### Setting up a new computer
 - Root files must stay at the root: `claude.md` (rules, read by Claude Code), `summary.md`, `vercel.json`, `vercel-build.sh`, `.gitignore`, `.gitattributes`.
