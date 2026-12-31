@@ -14,9 +14,10 @@ defined('ABSPATH') || exit;
 
 function pqt_crm_search_providers() {
 	return [
+		'serper'     => 'Google results through Serper.dev (free 2,500 searches, no card)',
 		'mock'       => 'Demo posts only (fake sample posts to see how it works, no real search)',
 		'brave'      => 'Brave: real internet search (needs a free Brave key)',
-		'google_cse' => 'Google: real internet search (needs a free Google key)',
+		'google_cse' => 'Google Programmable Search (closed to new users by Google)',
 	];
 }
 
@@ -43,6 +44,21 @@ function pqt_crm_search($provider, $q, $days) {
 			$t = mb_strtolower(($r['title'] ?? '') . ' ' . ($r['snippet'] ?? ''));
 			foreach ($words as $w) if (mb_strpos($t, $w) !== false) { $r['published'] = gmdate('Y-m-d', time() - (int) ($r['age_days'] ?? 1) * DAY_IN_SECONDS); $r['source'] = 'test'; $out[] = $r; break; }
 		}
+		return [$out, ''];
+	}
+	if ($provider === 'serper') {
+		$key = pqt_crm_secret('serper_key');
+		if ($key === '') return [[], 'No Serper key saved.'];
+		$sites = array_filter(array_map('trim', explode("\n", (string) (pqt_crm_settings('outbound')['sites'] ?? ''))));
+		$qq = $q . ($sites ? ' (' . implode(' OR ', array_map(fn($s) => 'site:' . $s, $sites)) . ')' : '');
+		$tbs = $days <= 1 ? 'qdr:d' : ($days <= 7 ? 'qdr:w' : ($days <= 31 ? 'qdr:m' : 'qdr:y'));
+		$res = wp_remote_post('https://google.serper.dev/search', ['timeout' => 12, 'headers' => ['X-API-KEY' => $key, 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['q' => $qq, 'num' => 10, 'tbs' => $tbs])]);
+		$code = (int) wp_remote_retrieve_response_code($res);
+		pqt_crm_ilog('search', 'serper_search', $code === 200, $code, is_wp_error($res) ? $res->get_error_message() : ($code === 200 ? '' : 'HTTP ' . $code), '');
+		if ($code !== 200) return [[], 'Serper did not answer (HTTP ' . $code . ').'];
+		$j = json_decode(wp_remote_retrieve_body($res), true);
+		$out = [];
+		foreach ((array) ($j['organic'] ?? []) as $r) $out[] = ['url' => $r['link'] ?? '', 'title' => $r['title'] ?? '', 'snippet' => $r['snippet'] ?? '', 'published' => $r['date'] ?? '', 'source' => pqt_crm_source_from_url($r['link'] ?? '')];
 		return [$out, ''];
 	}
 	if ($provider === 'brave') {

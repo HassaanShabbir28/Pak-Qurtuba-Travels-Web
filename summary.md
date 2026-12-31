@@ -709,3 +709,9 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Tested on staging: mock search added 5 finds, second run 0 (duplicates), job post and old post filtered; AI tests in all 3 languages; handover pauses AI; paused chat, opt-out and emergency stop all block sends. Test lead removed, settings restored. The 5 "[Mock test data]" finds stay on staging Outbound for the owner to see; delete at final cleanup.
 
 - Same day: Outbound demo posts now show "Test post, it has no real link" instead of a broken link. Outbound and AI settings descriptions rewritten in plain words (what demo posts, Brave and Google mean; AI assistant is for WhatsApp/Facebook/Instagram/email replies, not the website chatbot; private Facebook groups cannot be searched).
+
+## 2026-12-31: Real outbound search working (Serper.dev)
+- Google Custom Search JSON API is closed to new users (403), so added a Serper.dev provider (Google results, free 2,500 searches, no card). Company account created on serper.dev with the company Gmail; owner entered the password and the key in CRM himself (Messaging channels > Connection keys > Outbound search).
+- New Outbound setting "Search only these websites": facebook.com, instagram.com, x.com, threads.net, reddit.com, quora.com, linkedin.com/posts, tiktok.com.
+- Stronger advert filter (agency offers, price lists, phone numbers without a question). First real runs on staging: 24 relevant public posts kept, ads removed. Demo posts deleted.
+- Google Programmable Search engine cx kept but unused; Google Cloud "My First Project" has Custom Search API enabled, no billing.

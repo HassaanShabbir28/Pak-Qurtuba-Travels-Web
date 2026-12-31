@@ -57,6 +57,7 @@ function pqt_crm_settings_defaults() {
 			'min_relevance'  => 60,
 			'review_required'=> 1,
 			'provider'       => 'mock',
+			'sites'          => "facebook.com\ninstagram.com\nx.com\nthreads.net\nreddit.com\nquora.com\nlinkedin.com/posts\ntiktok.com",
 			'per_run'        => 3,
 			'daily_limit'    => 20,
 		],
@@ -137,6 +138,7 @@ function pqt_crm_secret_fields() {
 			'google_lead_key' => ['Lead form webhook key', 'The key you enter in Google Ads > lead form > webhook.'],
 		]],
 		'search' => ['Outbound search', [
+			'serper_key'      => ['Serper.dev API key', 'Google results through Serper.dev. From serper.dev > API key. Free 2,500 searches, no card.'],
 			'brave_key'       => ['Brave Search API key', 'For automatic outbound search through Brave (has a free monthly quota).'],
 			'google_cse_key'  => ['Search API key', 'For outbound discovery through Google Programmable Search (free daily quota).'],
 			'google_cse_cx'   => ['Search engine ID', 'The cx value of the Programmable Search engine.'],
@@ -293,7 +295,7 @@ function pqt_crm_handle_settings_action() {
 			$new = ['enabled' => $on('enabled'), 'keywords' => $txt('keywords', 5000), 'exclude' => $txt('exclude', 2000), 'areas' => $line('areas', 300),
 				'frequency' => in_array($p['frequency'] ?? '', ['hourly', 'twicedaily', 'daily'], true) ? $p['frequency'] : 'daily',
 				'freshness_days' => $int('freshness_days', 1, 90), 'min_relevance' => $int('min_relevance', 0, 100), 'review_required' => $on('review_required'),
-				'provider' => isset(pqt_crm_search_providers()[$p['provider'] ?? '']) ? $p['provider'] : 'mock', 'per_run' => $int('per_run', 1, 10), 'daily_limit' => $int('daily_limit', 1, 500)];
+				'provider' => isset(pqt_crm_search_providers()[$p['provider'] ?? '']) ? $p['provider'] : 'mock', 'per_run' => $int('per_run', 1, 10), 'sites' => $txt('sites', 1000), 'daily_limit' => $int('daily_limit', 1, 500)];
 			break;
 		case 'channels':
 			$new = ['whatsapp_enabled' => $on('whatsapp_enabled'), 'messenger_enabled' => $on('messenger_enabled'), 'instagram_enabled' => $on('instagram_enabled'),

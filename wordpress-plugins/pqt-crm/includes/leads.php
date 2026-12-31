@@ -1002,7 +1002,11 @@ function pqt_crm_discovery_analyse($text, $published = '') {
 	$flags = [];
 	$excl = '';
 	foreach (preg_split('/\r\n|\r|\n/', (string) ($set['exclude'] ?? '')) as $x) { $x = trim(mb_strtolower($x)); if ($x !== '' && mb_strpos($t, $x) !== false) { $excl = $x; break; } }
-	if ($has(['we offer', 'contact us for', 'book now', 'our packages', 'hamare package', 'dm for price', 'inbox for details', 'call now'])) { $flags[] = 'Looks like another agency\'s advert.'; $score -= 40; }
+	$ad = $has(['we offer', 'contact us for', 'book now', 'our packages', 'hamare package', 'dm for price', 'inbox for details', 'call now', 'inbox me', 'jumbo offer', 'special offer', 'webinar', 'quad sharing', 'triple room', 'per person', 'whatsapp us', 'contact:', 'call/whatsapp', 'seats available', 'limited seats', 'available in reasonable', 'in reasonable rates', 'register now', 'packages available', 'all inclusive', 'starting from', 'kin baaton ka']);
+	$prices = preg_match_all('/(pkr|rs\.?)\s*[\d,]{5,}|[\d]{3},[\d]{3}\s*\/-/u', $t);
+	$phone = preg_match('/(\+?92|0)3\d{2}[\s-]?\d{7}/', $t);
+	$asks = $has(['looking for', 'need ', 'chahiye', 'chahye', 'recommend', 'suggest', 'koi bata', 'bata sakta', 'any agency', 'anyone', 'kisi ko', 'help', '?']);
+	if ($ad || $prices >= 2 || ($phone && !$asks)) { $flags[] = 'Looks like another agency\'s advert.'; $score -= 45; }
 	if ($excl !== '') { $flags[] = 'Has an excluded word: "' . $excl . '".'; $score -= 50; }
 	if ($published && ($ts = strtotime($published)) && $ts < time() - max(1, (int) ($set['freshness_days'] ?? 14)) * DAY_IN_SECONDS) { $flags[] = 'Older than ' . (int) $set['freshness_days'] . ' days, may be stale.'; $score -= 20; }
 	$score = max(0, min(100, $score));
