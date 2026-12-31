@@ -14,9 +14,9 @@ defined('ABSPATH') || exit;
 
 function pqt_crm_search_providers() {
 	return [
-		'mock'       => 'Test data (works only while test mode is on)',
-		'brave'      => 'Brave Search API (needs a key)',
-		'google_cse' => 'Google Programmable Search (needs a key and engine id)',
+		'mock'       => 'Demo posts only (fake sample posts to see how it works, no real search)',
+		'brave'      => 'Brave: real internet search (needs a free Brave key)',
+		'google_cse' => 'Google: real internet search (needs a free Google key)',
 	];
 }
 

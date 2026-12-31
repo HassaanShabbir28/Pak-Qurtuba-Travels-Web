@@ -111,7 +111,7 @@ $sw = function ($name, $label, $help, $on) {
         <?php $sw('acknowledge', 'Send a thank-you on eligible channels', 'When someone enquires and agreed to be contacted, send one acknowledgement automatically (only when automation is on).', (bool) $s['acknowledge']); ?>
 
       <?php elseif ($tab === 'outbound') : ?>
-        <?php $sw('enabled', 'Automatic search on', 'Search permitted public sources on a schedule. Needs a search key; until then add found enquiries by hand on Outbound discovery.', (bool) $s['enabled']); ?>
+        <?php $sw('enabled', 'Automatic search on', 'The CRM searches the internet by itself for people asking for Umrah, Hajj or tickets (forums, Reddit, Quora, public pages). Found posts go to Outbound discovery, where your team replies. Private Facebook groups cannot be searched: add those posts by hand.', (bool) $s['enabled']); ?>
         <label class="field"><span class="field__label">Search phrases (one per line)</span><textarea class="input" name="keywords" rows="8" maxlength="5000"><?php echo esc_textarea($s['keywords']); ?></textarea><span class="hint">English, Urdu and Roman Urdu. The AI also understands posts that do not use these exact words.</span></label>
         <label class="field"><span class="field__label">Ignore posts containing (one per line)</span><textarea class="input" name="exclude" rows="3" maxlength="2000"><?php echo esc_textarea($s['exclude']); ?></textarea></label>
         <label class="field"><span class="field__label">Service areas</span><input class="input" name="areas" maxlength="300" value="<?php echo esc_attr($s['areas']); ?>"></label>
@@ -122,7 +122,7 @@ $sw = function ($name, $label, $help, $on) {
         </div>
         <?php $sw('review_required', 'A person reviews every found enquiry', 'Recommended. Nothing found automatically is answered before a team member checks it.', (bool) $s['review_required']); ?>
         <div class="form-grid">
-          <label class="field"><span class="field__label">Search service</span><select class="input" name="provider"><?php foreach (pqt_crm_search_providers() as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($s['provider'] ?? 'mock', $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select><span class="hint">Keys go in Connections. Test data shows sample posts so you can see how it works.</span></label>
+          <label class="field"><span class="field__label">Search service</span><select class="input" name="provider"><?php foreach (pqt_crm_search_providers() as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($s['provider'] ?? 'mock', $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select><span class="hint">Which company does the searching. Demo posts are fake examples with no real link. For real results choose Brave or Google and add its key in Connections.</span></label>
           <label class="field"><span class="field__label">Phrases searched per run</span><input class="input" type="number" name="per_run" min="1" max="10" value="<?php echo (int) ($s['per_run'] ?? 3); ?>"><span class="hint">Phrases are taken in turn, a few each run.</span></label>
           <label class="field"><span class="field__label">Most searches per day</span><input class="input" type="number" name="daily_limit" min="1" max="500" value="<?php echo (int) ($s['daily_limit'] ?? 20); ?>"><span class="hint">Keeps use inside the free quota.</span></label>
         </div>
@@ -164,7 +164,7 @@ $sw = function ($name, $label, $help, $on) {
     <?php $skip_save = true; ?>
 
       <?php elseif ($tab === 'ai') : ?>
-        <?php $sw('enabled', 'AI assistant on', 'Understands customer messages, answers from approved company data and asks qualification questions. Needs an AI key; costs are billed by the provider.', (bool) $s['enabled']); ?>
+        <?php $sw('enabled', 'AI assistant on', 'Replies by itself when a customer messages on WhatsApp, Facebook, Instagram or email (not the website chatbot). It asks travel dates and passengers, fills the lead, and passes the customer to your team when they want a call or booking. Works only after those channels are connected.', (bool) $s['enabled']); ?>
         <label class="field"><span class="field__label">AI provider</span><select class="input" name="provider"><?php foreach (['' => 'Free built-in answers (no key, no cost)', 'anthropic' => 'Anthropic (Claude, needs a key)', 'openai' => 'OpenAI (not built yet)', 'google' => 'Google Gemini (not built yet)'] as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($s['provider'], $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
         <label class="field"><span class="field__label">How it should talk</span><textarea class="input" name="tone" rows="2" maxlength="600"><?php echo esc_textarea($s['tone']); ?></textarea></label>
         <fieldset class="field"><legend class="field__label">Languages</legend><div class="checks"><?php foreach (['en' => 'English', 'ur' => 'Urdu', 'roman_ur' => 'Roman Urdu'] as $k => $l) : ?><label class="check"><input type="checkbox" name="languages[]" value="<?php echo esc_attr($k); ?>"<?php checked(in_array($k, (array) $s['languages'], true)); ?>> <?php echo esc_html($l); ?></label><?php endforeach; ?></div></fieldset>
@@ -220,12 +220,12 @@ $sw = function ($name, $label, $help, $on) {
     </form><?php endif; ?>
     <?php if ($tab === 'outbound') : $dl = get_option('pqt_crm_discovery_last'); ?>
       <h3 class="form-sec">Run a search now</h3>
-      <p class="hint">Last run: <?php echo $dl ? esc_html(pqt_crm_when(gmdate('Y-m-d H:i:s', (int) $dl['at'])) . ' · ' . (int) $dl['added'] . ' new · ' . ($dl['error'] ?: 'no errors')) : 'never'; ?>. New finds appear on Outbound discovery for review.</p>
+      <p class="hint">Searches once right now, without waiting for the schedule. Last run: <?php echo $dl ? esc_html(pqt_crm_when(gmdate('Y-m-d H:i:s', (int) $dl['at'])) . ' · ' . (int) $dl['added'] . ' new · ' . ($dl['error'] ?: 'no errors')) : 'never'; ?>. New finds appear on Outbound discovery for review.</p>
       <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form"><?php echo $csrf . $hid; // phpcs:ignore ?><button class="btn btn--ghost" type="submit" name="run_discovery" value="1">Run discovery now</button></form>
     <?php elseif ($tab === 'ai') : ?>
       <h3 class="form-sec">Test AI response</h3>
       <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form"><?php echo $csrf . $hid; // phpcs:ignore ?>
-        <label class="field"><span class="field__label">Customer message</span><textarea class="input" name="ai_test" rows="2" maxlength="1000" placeholder="March mein 4 log Lahore se Umrah jana hai, price kya hai?"></textarea><span class="hint">Shows what the assistant would reply. Nothing is sent and no lead is changed.</span></label>
+        <label class="field"><span class="field__label">Customer message</span><textarea class="input" name="ai_test" rows="2" maxlength="1000" placeholder="March mein 4 log Lahore se Umrah jana hai, price kya hai?"></textarea><span class="hint">Type a message as if you were a customer, then press the button. You will see the reply at the top of the page. Nothing is sent to anyone.</span></label>
         <div class="form-actions"><button class="btn btn--ghost" type="submit">Test AI response</button></div>
       </form>
     <?php endif; ?>

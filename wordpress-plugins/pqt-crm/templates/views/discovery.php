@@ -75,7 +75,7 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
           <?php if ($d->author !== '') echo 'By ' . esc_html($d->author) . ' · '; ?>
           <?php if ($d->published_at) echo 'Posted ' . esc_html(wp_date('j M Y', strtotime($d->published_at . ' UTC'))) . ' · '; ?>
           <?php if ($d->keyword !== '') echo 'Keyword: ' . esc_html($d->keyword) . ' · '; ?>
-          <?php if ($d->source_url !== '') : ?><a href="<?php echo esc_url($d->source_url); ?>" target="_blank" rel="noopener noreferrer nofollow">Open original</a><?php endif; ?>
+          <?php if (strpos($d->source_url, '.example.com/') !== false) : ?><span class="small">Test post, it has no real link</span><?php elseif ($d->source_url !== '') : ?><a href="<?php echo esc_url($d->source_url); ?>" target="_blank" rel="noopener noreferrer nofollow">Open original</a><?php endif; ?>
         </p>
         <?php if ($d->lead_id) : ?>
           <p><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('id', $d->lead_id, pqt_crm_url('lead'))); ?>">Open lead <?php echo esc_html(pqt_crm_lead_ref($d->lead_id)); ?></a></p>
