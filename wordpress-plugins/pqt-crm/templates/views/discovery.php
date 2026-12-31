@@ -79,13 +79,13 @@ $total    = array_sum($counts);
   <?php if ($rows) : ?>
   <ul class="found">
     <?php foreach ($rows as $d) : $by = $d->found_by ? pqt_crm_account($d->found_by) : null; $asg = $d->assigned_to ? pqt_crm_account($d->assigned_to) : null; ?>
-      <li class="found__item<?php echo $d->viewed_at ? '' : ' found__item--new'; ?>">
+      <li data-id="<?php echo (int) $d->id; ?>" class="found__item<?php echo $d->viewed_at ? '' : ' found__item--new'; ?>">
         <div class="found__head">
           <span class="tag"><?php echo esc_html($sources[$d->source] ?? $d->source); ?></span>
           <?php if ($d->service) : ?><span class="tag"><?php echo esc_html($services[$d->service]); ?></span><?php endif; ?>
           <span class="pill pill--<?php echo in_array($d->status, ['converted', 'responded'], true) ? 'on' : (in_array($d->status, ['irrelevant', 'duplicate', 'closed'], true) ? 'off' : 'warn'); ?>"><?php echo esc_html($st_list[$d->status]); ?></span>
           <?php if (!$d->viewed_at) : ?><span class="pill pill--on" data-new-pill>New</span><?php endif; ?>
-          <?php if ($asg) : ?><span class="tag">With <?php echo esc_html($asg->display_name); ?></span><?php endif; ?>
+          <?php if ($asg) : ?><span class="tag" data-with>With <?php echo esc_html($asg->display_name); ?></span><?php endif; ?>
           <?php if ($d->relevance) : ?><span class="muted small">Relevance <?php echo (int) $d->relevance; ?>%</span><?php endif; ?>
           <time class="muted small"><?php echo esc_html(($d->found_kind === 'human' ? 'Added by ' . ($by ? $by->display_name : 'team') : 'Found automatically') . ' · ' . pqt_crm_when($d->created_at)); ?></time>
         </div>
@@ -101,7 +101,7 @@ $total    = array_sum($counts);
           <p><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('id', $d->lead_id, pqt_crm_url('lead'))); ?>">Open lead <?php echo esc_html(pqt_crm_lead_ref($d->lead_id)); ?></a></p>
         <?php else : ?>
         <details class="sub" data-viewed="<?php echo $d->viewed_at ? '' : (int) $d->id; ?>">
-          <summary class="btn btn--primary btn--sm">Open post</summary>
+          <summary class="btn btn--primary btn--sm">Open details</summary>
           <div class="drawer__backdrop" data-drawer-close></div>
           <div class="drawer" role="dialog" aria-label="Post #<?php echo (int) $d->id; ?>">
           <?php

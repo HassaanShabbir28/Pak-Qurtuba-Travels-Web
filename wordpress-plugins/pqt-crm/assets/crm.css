@@ -558,3 +558,7 @@ body.has-drawer{overflow:hidden}
 @keyframes drawerFade{from{opacity:0}to{opacity:1}}
 @media (max-width:480px){.drawer__grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){details.sub[open] .drawer,details.sub[open] .drawer__backdrop{animation:none}}
+.toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,150%);z-index:200;max-width:min(560px,92vw);padding:.85rem 1.1rem;border-radius:12px;font-size:.9rem;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .25s ease;color:#fff;background:#0b5a40}
+.toast--error{background:#8a1419}
+.toast.is-on{transform:translate(-50%,0)}
+.found__item--gone{opacity:0;transform:translateX(30px);transition:opacity .35s,transform .35s}

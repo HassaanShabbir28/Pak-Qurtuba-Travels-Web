@@ -119,6 +119,48 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $$('details.sub[open]').forEach(function (o) { o.open = false; }); });
 
+  /* ---------- outbound side panel: every button saves in the background, no page reload ---------- */
+  var toast = function (msg, type) {
+    var t = $('#crm-toast');
+    if (!t) { t = document.createElement('div'); t.id = 'crm-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.className = 'toast toast--' + (type || 'success') + ' is-on'; t.textContent = msg;
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('is-on'); }, 3500);
+  };
+  document.addEventListener('submit', function (e) {
+    var form = e.target, panel = form.closest('.drawer'); if (!panel || !window.fetch || !window.DOMParser) return;
+    e.preventDefault();
+    var li = form.closest('.found__item'), id = li && li.getAttribute('data-id');
+    var fd = new FormData(form), btn = e.submitter;
+    if (btn && btn.name) fd.append(btn.name, btn.value);
+    if (btn) btn.disabled = true;
+    fetch(form.getAttribute('action') || location.href, { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var n = doc.querySelector('.notice'), err = n && n.classList.contains('notice--error');
+        toast(n ? n.textContent.trim() : 'Saved.', err ? 'error' : 'success');
+        if (err) return;
+        var tabs = doc.querySelector('nav.tabs'), cur = $('nav.tabs'); if (tabs && cur) cur.innerHTML = tabs.innerHTML;
+        var fresh = id && doc.querySelector('.found__item[data-id="' + id + '"]');
+        var act = fd.get('do');
+        if (act === 'assign' && li) {
+          var sel = $('select[name="assigned_to"]', form), head = $('.found__head', li), tag = $('[data-with]', head);
+          if (!tag && head) { tag = document.createElement('span'); tag.className = 'tag'; tag.setAttribute('data-with', ''); head.appendChild(tag); }
+          if (tag) { if (sel && sel.value !== '0') tag.textContent = 'With ' + sel.options[sel.selectedIndex].text; else tag.remove(); }
+          var np = $('[data-new-pill]', li); if (np) np.remove(); li.classList.remove('found__item--new');
+          return;
+        }
+        if (fresh && li) {
+          var h1 = $('.found__head', li), h2 = $('.found__head', fresh); if (h1 && h2) h1.innerHTML = h2.innerHTML;
+        } else if (li) {
+          var d = $('details.sub', li); if (d) d.open = false;
+          li.classList.add('found__item--gone'); setTimeout(function () { li.remove(); }, 400);
+        }
+      })
+      .catch(function () { toast('Could not save. Check the connection and try again.', 'error'); })
+      .then(function () { if (btn) btn.disabled = false; });
+  });
+
   /* ---------- table search ---------- */
   $$('[data-filter]').forEach(function (input) {
     var table = $(input.getAttribute('data-filter')); if (!table) return;
