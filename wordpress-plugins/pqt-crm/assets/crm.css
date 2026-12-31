@@ -547,6 +547,9 @@ details.sub[open] .drawer{display:flex;flex-direction:column;gap:1rem;position:f
 .choice small{font-size:.75rem;color:var(--ink-500)}
 .choice:hover{border-color:var(--navy-600);background:#fff}
 .choice--go{border-color:var(--gold-500,#c9a227);background:var(--gold-100,#fbf3dc)}
+.choice.is-active{border-color:var(--navy-700,#0f2a4a);background:var(--navy-700,#0f2a4a);color:#fff;box-shadow:0 0 0 2px rgba(15,42,74,.15)}.choice.is-active small{color:rgba(255,255,255,.8)}.choice.is-active strong::before{content:'✓ '}
+.drawer__grid--3{grid-template-columns:1fr 1fr 1fr}.drawer__done p{margin:.2rem 0 .7rem}
+
 .drawer__row{display:flex;gap:.5rem;margin-bottom:.6rem}
 .drawer__row .input{flex:1}
 .btn--block{width:100%;justify-content:center}
@@ -556,7 +559,7 @@ details.sub[open] .drawer{display:flex;flex-direction:column;gap:1rem;position:f
 body.has-drawer{overflow:hidden}
 @keyframes drawerIn{from{transform:translateX(100%)}to{transform:none}}
 @keyframes drawerFade{from{opacity:0}to{opacity:1}}
-@media (max-width:480px){.drawer__grid{grid-template-columns:1fr}}
+@media (max-width:600px){.drawer__grid,.drawer__grid--3{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){details.sub[open] .drawer,details.sub[open] .drawer__backdrop{animation:none}}
 .toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,150%);z-index:200;max-width:min(560px,92vw);padding:.85rem 1.1rem;border-radius:12px;font-size:.9rem;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .25s ease;color:#fff;background:#0b5a40}
 .toast--error{background:#8a1419}

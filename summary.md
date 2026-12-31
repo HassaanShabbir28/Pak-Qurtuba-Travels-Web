@@ -721,3 +721,17 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Outbound post opens as a right side panel (Asana style; close with X, dark area or Esc). Opening updates New/Seen counts and removes the New label without refresh. Manual search buttons: no exact quotes, Google past month, marked optional.
 - Outbound side panel redesigned: navy header, post card, steps 1 Reply / 2 What happened (I replied, They replied, Not relevant, Duplicate) / 3 Team (give to, Make lead now, optional phone/email). "They replied" and "Make lead now" create the lead in one click; owner = person the post was given to, else normal assignment (Admins in turn).
 - Outbound panel saves without page reload (fetch + toast message); giving a post to someone keeps the panel open; finishing a post removes it from the list smoothly. Button renamed "Open details". Tested in browser on staging: give to, Make lead now (test lead L-00257 deleted, posts 39 and 43 reset).
+
+## 2026-12-31 — Outbound discovery SQA rework (CRM v0.6.3, staging only)
+- Tabs cut to 6: To do, Given to me, Commented, Leads, Not relevant, Filtered out. Each tab has a short help line.
+- The side panel stays open after every action. After saving, the post is read again (`?only=ID`), so status, buttons and the lead link are always current. A post leaves the list only when its panel is closed.
+- Step 2 now has 3 buttons: I commented, Make lead, Not relevant. The current status is highlighted (navy with a tick). "They replied" and "Duplicate" were removed.
+- Make lead goes to the person the post was given to, then to the assignment rules. If nobody gets it (manual mode), the person who pressed the button keeps it, so a lead is never left unassigned.
+- Opening a post removes the New badge. The post stays in To do until someone acts on it.
+- New free buyer-vs-seller classifier `pqt_crm_intent_classify` (leads.php). It reads English, Urdu and Roman Urdu, normalises spellings, and sorts posts into customer, recommendation, quote, discussion, agency_ad, competitor, spam or ambiguous. Adverts that open with a question are caught. The reason and the matched signals are stored in the new columns intent, intent_reason and signals.
+- Adverts, competitor posts and spam go to "Filtered out", where a "Not an advert, put back" button restores a post. New setting: "Other travel agencies" (competitor list).
+- Tests:
+  - All 24 existing posts were classified.
+  - Browser test as Admin Copy: I commented and Make lead both passed, and the panel stayed open. The test lead L-00260 was deleted and post 47 was reset.
+  - Every page was checked for 5 roles, with no PHP errors. Team Member is blocked from discovery, reports and settings. Operator is blocked from reports and settings. Manager is blocked from settings and Bin. Temporary test sessions were removed.
+- Waiting for the owner's decision on 4 GPT extras: Arabic, paid AI classification, fetching the full post text, more countries.

@@ -6,8 +6,9 @@
 defined('ABSPATH') || exit;
 $st_list  = pqt_crm_discovery_statuses();
 $views    = pqt_crm_discovery_views();
-$view     = sanitize_key($_GET['view'] ?? 'new');
-if (!isset($views[$view])) $view = 'new';
+$view     = sanitize_key($_GET['view'] ?? 'todo');
+if (!isset($views[$view])) $view = 'todo';
+$only     = absint($_GET['only'] ?? 0); // the side panel asks for one post again after saving
 $sources  = pqt_crm_discovery_sources();
 $f_src    = sanitize_key($_GET['src'] ?? '');
 if (!isset($sources[$f_src])) $f_src = '';
@@ -15,7 +16,7 @@ $f_svc    = sanitize_key($_GET['svc'] ?? '');
 if (!isset(pqt_crm_services()[$f_svc])) $f_svc = '';
 $per      = 10;
 $pg       = max(1, (int) ($_GET['pg'] ?? 1));
-[$rows, $found] = pqt_crm_discovery_query($view, $f_src, $f_svc, $pg, $per);
+[$rows, $found] = pqt_crm_discovery_query($view, $f_src, $f_svc, $pg, $per, $only);
 $pages    = max(1, (int) ceil($found / $per));
 $vcounts  = pqt_crm_discovery_view_counts();
 $people   = pqt_crm_lead_assignees();
@@ -65,10 +66,11 @@ $total    = array_sum($counts);
 <section class="card reveal">
   <div class="card__head">
     <nav class="tabs" aria-label="Show">
-      <?php foreach ($views as $k => [$l]) : ?><a data-vtab="<?php echo esc_attr($k); ?>" class="tabs__tab<?php echo $view === $k ? ' is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg(array_filter(['view' => $k, 'src' => $f_src, 'svc' => $f_svc]), pqt_crm_url('discovery'))); ?>"><?php echo esc_html($l); ?> <span class="count"><?php echo (int) $vcounts[$k]; ?></span></a><?php endforeach; ?>
+      <?php foreach ($views as $k => [$l, $c, $hl]) : ?><a title="<?php echo esc_attr($hl); ?>" data-vtab="<?php echo esc_attr($k); ?>" class="tabs__tab<?php echo $view === $k ? ' is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg(array_filter(['view' => $k, 'src' => $f_src, 'svc' => $f_svc]), pqt_crm_url('discovery'))); ?>"><?php echo esc_html($l); ?> <span class="count"><?php echo (int) $vcounts[$k]; ?></span></a><?php endforeach; ?>
     </nav>
     <a class="btn btn--primary btn--sm" href="#add-found"><svg class="i"><use href="#i-plus"/></svg> Add a found enquiry</a>
   </div>
+  <p class="hint" data-vhelp><?php echo esc_html($views[$view][2]); ?></p>
   <form method="get" action="<?php echo esc_url(pqt_crm_url('discovery')); ?>" class="disc-filter">
     <input type="hidden" name="view" value="<?php echo esc_attr($view); ?>">
     <select class="input input--sm" name="src" aria-label="Where" onchange="this.form.submit()"><option value="">All places</option><?php foreach ($sources as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($f_src, $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select>
@@ -79,16 +81,17 @@ $total    = array_sum($counts);
   <?php if ($rows) : ?>
   <ul class="found">
     <?php foreach ($rows as $d) : $by = $d->found_by ? pqt_crm_account($d->found_by) : null; $asg = $d->assigned_to ? pqt_crm_account($d->assigned_to) : null; ?>
-      <li data-id="<?php echo (int) $d->id; ?>" class="found__item<?php echo $d->viewed_at ? '' : ' found__item--new'; ?>">
+      <li data-id="<?php echo (int) $d->id; ?>"<?php if ($only) echo ' data-in-view="' . (pqt_crm_discovery_in_view($d->id, $view) ? '1' : '0') . '"'; ?> class="found__item<?php echo $d->viewed_at ? '' : ' found__item--new'; ?>">
         <div class="found__head">
           <span class="tag"><?php echo esc_html($sources[$d->source] ?? $d->source); ?></span>
           <?php if ($d->service) : ?><span class="tag"><?php echo esc_html($services[$d->service]); ?></span><?php endif; ?>
-          <span class="pill pill--<?php echo in_array($d->status, ['converted', 'responded'], true) ? 'on' : (in_array($d->status, ['irrelevant', 'duplicate', 'closed'], true) ? 'off' : 'warn'); ?>"><?php echo esc_html($st_list[$d->status]); ?></span>
+          <span class="pill pill--<?php echo in_array($d->status, ['converted', 'responded'], true) ? 'on' : (in_array($d->status, ['irrelevant', 'duplicate', 'closed', 'rejected'], true) ? 'off' : 'warn'); ?>"><?php echo esc_html($st_list[$d->status]); ?></span>
           <?php if (!$d->viewed_at) : ?><span class="pill pill--on" data-new-pill>New</span><?php endif; ?>
           <?php if ($asg) : ?><span class="tag" data-with>With <?php echo esc_html($asg->display_name); ?></span><?php endif; ?>
           <?php if ($d->relevance) : ?><span class="muted small">Relevance <?php echo (int) $d->relevance; ?>%</span><?php endif; ?>
           <time class="muted small"><?php echo esc_html(($d->found_kind === 'human' ? 'Added by ' . ($by ? $by->display_name : 'team') : 'Found automatically') . ' · ' . pqt_crm_when($d->created_at)); ?></time>
         </div>
+        <?php if ($d->intent !== '') : $ints = pqt_crm_intents(); ?><p class="small"><strong><?php echo esc_html($ints[$d->intent] ?? $d->intent); ?>.</strong> <span class="muted"><?php echo esc_html($d->intent_reason); ?></span></p><?php endif; ?>
         <blockquote class="quote"><?php echo nl2br(esc_html($d->enquiry)); ?></blockquote>
         <?php if ($d->travel_info !== '' || $d->note !== '') : ?><p class="small"><?php if ($d->travel_info !== '') echo '<strong>Mentions:</strong> ' . esc_html($d->travel_info) . ' '; ?><?php if ($d->note !== '') echo '<span class="muted">' . esc_html($d->note) . '</span>'; ?></p><?php endif; ?>
         <p class="small muted">
@@ -97,8 +100,8 @@ $total    = array_sum($counts);
           <?php if ($d->keyword !== '') echo 'Keyword: ' . esc_html($d->keyword) . ' · '; ?>
           <?php if (strpos($d->source_url, '.example.com/') !== false) : ?><span class="small">Test post, it has no real link</span><?php elseif ($d->source_url !== '') : ?><a href="<?php echo esc_url($d->source_url); ?>" target="_blank" rel="noopener noreferrer nofollow">Open original</a><?php endif; ?>
         </p>
-        <?php if ($d->lead_id) : ?>
-          <p><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('id', $d->lead_id, pqt_crm_url('lead'))); ?>">Open lead <?php echo esc_html(pqt_crm_lead_ref($d->lead_id)); ?></a></p>
+        <?php if ($d->status === 'rejected') : ?>
+          <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="btn-row"><?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>"><input type="hidden" name="do" value="restore"><button class="btn btn--ghost btn--sm" type="submit">Not an advert, put back in To do</button></form>
         <?php else : ?>
         <details class="sub" data-viewed="<?php echo $d->viewed_at ? '' : (int) $d->id; ?>">
           <summary class="btn btn--primary btn--sm">Open details</summary>
@@ -138,34 +141,37 @@ $total    = array_sum($counts);
                 <?php if ($wa) : ?><button class="btn btn--primary" type="button" data-wa="<?php echo esc_attr($wa); ?>">WhatsApp them</button><?php endif; ?>
                 <button class="btn btn--ghost" type="button" data-copy>Copy</button>
               </div>
-              <p class="hint">On the post press Ctrl+V and post it from the company page. Then tap "I replied" below.</p>
+              <p class="hint">On the post press Ctrl+V and post it from the company page. Then tap "I commented" below.</p>
             </form>
           </section>
 
+          <?php if ($d->lead_id) : $ld = pqt_crm_lead($d->lead_id); $lo = $ld && $ld->owner_id ? pqt_crm_account($ld->owner_id) : null; ?>
+          <section class="drawer__step drawer__done">
+            <h4><span>✓</span> This post is a lead</h4>
+            <p>Lead <strong><?php echo esc_html(pqt_crm_lead_ref($d->lead_id)); ?></strong><?php echo $lo ? ', with ' . esc_html($lo->display_name) : ', nobody has it yet'; ?>. Calls, follow-ups and handover happen on the lead page.</p>
+            <a class="btn btn--primary btn--block" href="<?php echo esc_url(add_query_arg('id', $d->lead_id, pqt_crm_url('lead'))); ?>">Open lead <?php echo esc_html(pqt_crm_lead_ref($d->lead_id)); ?></a>
+          </section>
+          <?php else : ?>
           <section class="drawer__step">
-            <h4><span>2</span> What happened?</h4>
-            <div class="drawer__grid">
-              <button class="choice" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="sent"><strong>I replied</strong><small>Comment or message sent</small></button>
-              <button class="choice choice--go" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="responded"><strong>They replied</strong><small>Makes a lead and assigns it</small></button>
-              <button class="choice" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="irrelevant"><strong>Not relevant</strong><small>Agency ad, spam, old</small></button>
-              <button class="choice" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="duplicate"><strong>Duplicate</strong><small>Already have it</small></button>
+            <h4><span>2</span> After you reply</h4>
+            <div class="drawer__grid drawer__grid--3">
+              <button class="choice<?php echo in_array($d->status, ['sent', 'responded'], true) ? ' is-active' : ''; ?>" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="sent"<?php echo in_array($d->status, ['sent', 'responded'], true) ? ' aria-pressed="true"' : ''; ?>><strong>I commented</strong><small>Moves it to Commented. Make it a lead when they answer</small></button>
+              <button class="choice choice--go" type="submit" form="dr-lead-<?php echo (int) $d->id; ?>"><strong>Make lead</strong><small>Interested customer. Goes to the person below, or to you</small></button>
+              <button class="choice<?php echo in_array($d->status, ['irrelevant', 'duplicate', 'closed'], true) ? ' is-active' : ''; ?>" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="irrelevant"><strong>Not relevant</strong><small>Agency ad, spam, old or already have it</small></button>
             </div>
+            <form method="post" action="<?php echo $self; // phpcs:ignore ?>" id="dr-lead-<?php echo (int) $d->id; ?>" hidden><?php echo $hid; // phpcs:ignore ?><input type="hidden" name="do" value="quicklead"></form>
           </section>
 
           <section class="drawer__step">
-            <h4><span>3</span> Team</h4>
+            <h4><span>3</span> Who handles it</h4>
             <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="drawer__row">
               <?php echo $hid; // phpcs:ignore ?><input type="hidden" name="do" value="assign">
               <select class="input" name="assigned_to" aria-label="Who handles this post"><option value="0">Nobody yet</option><?php foreach ($people as $pp) : ?><option value="<?php echo (int) $pp->id; ?>"<?php selected((int) $d->assigned_to, (int) $pp->id); ?>><?php echo esc_html($pp->display_name); ?></option><?php endforeach; ?></select>
               <button class="btn btn--ghost" type="submit">Give to them</button>
             </form>
-            <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="drawer__row">
-              <?php echo $hid; // phpcs:ignore ?><input type="hidden" name="do" value="quicklead">
-              <button class="btn btn--primary btn--block" type="submit">Make lead now</button>
-            </form>
-            <p class="hint">The lead goes to the person chosen above, otherwise to the Admins in turn.</p>
+            <p class="hint">Shows in their "Given to me" tab. When it becomes a lead, the lead goes to them too.</p>
             <details class="drawer__more">
-              <summary>They shared a phone or email? Add it</summary>
+              <summary>They shared a phone or email? Make the lead with it</summary>
               <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form">
                 <?php echo $hid; // phpcs:ignore ?><input type="hidden" name="do" value="convert">
                 <label class="field"><span class="field__label">Name</span><input class="input" name="name" maxlength="120" value="<?php echo esc_attr($d->author); ?>"></label>
@@ -176,8 +182,8 @@ $total    = array_sum($counts);
                 <button class="btn btn--primary" type="submit">Make lead with these details</button>
               </form>
             </details>
-            <button class="drawer__close-post" type="submit" form="dr-status-<?php echo (int) $d->id; ?>" name="status" value="closed">Close this post</button>
           </section>
+          <?php endif; ?>
           </div>
         </details>
         <?php endif; ?>
@@ -193,7 +199,7 @@ $total    = array_sum($counts);
   </nav>
   <?php endif; ?>
   <?php else : ?>
-    <div class="state"><svg class="i state__icon"><use href="#i-search"/></svg><p><?php echo ($f_src || $f_svc) ? 'No post matches these filters.' : ($view === 'new' ? 'No new posts. Automatic search adds them by itself; you can also add one by hand below.' : 'Nothing in this tab yet.'); ?></p></div>
+    <div class="state"><svg class="i state__icon"><use href="#i-search"/></svg><p><?php echo ($f_src || $f_svc) ? 'No post matches these filters.' : ($view === 'todo' ? 'Nothing to do. Automatic search adds them by itself; you can also add one by hand below.' : 'Nothing in this tab yet.'); ?></p></div>
   <?php endif; ?>
 </section>
 

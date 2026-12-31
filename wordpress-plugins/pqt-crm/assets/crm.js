@@ -82,83 +82,93 @@
     });
   });
 
-  /* ---------- outbound quick reply: copy + open post, or WhatsApp with the reply typed ---------- */
-  $$('[data-copy-open],[data-wa]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var src = $('[data-copy-src]', b.closest('form')); if (!src) return;
-      var url = b.getAttribute('data-copy-open');
-      if (!url) url = 'https://wa.me/' + b.getAttribute('data-wa') + '?text=' + encodeURIComponent(src.value);
-      if (navigator.clipboard) navigator.clipboard.writeText(src.value).catch(function () {});
-      var w = window.open(url, '_blank', 'noopener');
-      var t = b.textContent; b.textContent = b.hasAttribute('data-wa') ? 'Opened: press Send' : 'Copied: paste with Ctrl+V'; setTimeout(function () { b.textContent = t; }, 4000);
-    });
-  });
-
-  /* ---------- outbound: opening a new post marks it seen (no page reload) ---------- */
-  $$('details[data-viewed]').forEach(function (d) {
-    d.addEventListener('toggle', function () {
-      var id = d.getAttribute('data-viewed'), f = $('#disc-viewed'); if (!d.open || !id || !f) return;
-      d.setAttribute('data-viewed', '');
-      var fd = new FormData(f); fd.set('discovery_id', id);
-      fetch(f.action, { method: 'POST', body: fd, credentials: 'same-origin' }).catch(function () {});
-      var li = d.closest('.found__item');
-      if (li) { li.classList.remove('found__item--new'); var p = $('[data-new-pill]', li); if (p) p.remove(); }
-      ['new', 'viewed'].forEach(function (k, i) {
-        var c = $('[data-vtab="' + k + '"] .count'); if (c) c.textContent = Math.max(0, (parseInt(c.textContent, 10) || 0) + (i ? 1 : -1));
-      });
-    });
-  });
-
-  /* ---------- outbound: the post opens as a side panel; close with X, the dark area or Esc ---------- */
-  $$('details.sub').filter(function (d) { return $('.drawer', d); }).forEach(function (d) {
-    d.addEventListener('toggle', function () {
-      if (d.open) { $$('details.sub[open]').forEach(function (o) { if (o !== d) o.open = false; }); document.body.classList.add('has-drawer'); }
-      else if (!$('details.sub[open]')) document.body.classList.remove('has-drawer');
-    });
-    $$('[data-drawer-close]', d).forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); d.open = false; }); });
-  });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $$('details.sub[open]').forEach(function (o) { o.open = false; }); });
-
-  /* ---------- outbound side panel: every button saves in the background, no page reload ---------- */
+  /* ---------- outbound discovery (all delegated, so posts refreshed after saving keep working) ---------- */
   var toast = function (msg, type) {
     var t = $('#crm-toast');
     if (!t) { t = document.createElement('div'); t.id = 'crm-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.className = 'toast toast--' + (type || 'success') + ' is-on'; t.textContent = msg;
     clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('is-on'); }, 3500);
   };
+  var bump = function (k, n) { var c = $('[data-vtab="' + k + '"] .count'); if (c) c.textContent = Math.max(0, (parseInt(c.textContent, 10) || 0) + n); };
+
+  document.addEventListener('click', function (e) {
+    // Copy the reply and open the post, or open WhatsApp with the reply typed in.
+    var b = e.target.closest('[data-copy-open],[data-wa]');
+    if (b) {
+      var src = $('[data-copy-src]', b.closest('.drawer') || document); if (!src) return;
+      var url = b.getAttribute('data-copy-open') || ('https://wa.me/' + b.getAttribute('data-wa') + '?text=' + encodeURIComponent(src.value));
+      if (navigator.clipboard) navigator.clipboard.writeText(src.value).catch(function () {});
+      window.open(url, '_blank', 'noopener');
+      var t = b.textContent; b.textContent = b.hasAttribute('data-wa') ? 'Opened: press Send' : 'Copied: paste with Ctrl+V'; setTimeout(function () { b.textContent = t; }, 4000);
+      return;
+    }
+    var c = e.target.closest('[data-drawer-close]');
+    if (c) { e.preventDefault(); var d = c.closest('details.sub'); if (d) d.open = false; }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $$('details.sub[open]').forEach(function (o) { o.open = false; }); });
+
+  // 'toggle' does not bubble, so listen in the capture phase.
+  document.addEventListener('toggle', function (e) {
+    var d = e.target; if (!d.matches || !d.matches('details.sub') || !$('.drawer', d)) return;
+    var li = d.closest('.found__item');
+    if (d.open) {
+      $$('details.sub[open]').forEach(function (o) { if (o !== d && $('.drawer', o)) o.open = false; });
+      document.body.classList.add('has-drawer');
+      // Opening a post marks it seen: the "New" badge goes, it stays in To do until someone acts on it.
+      var id = d.getAttribute('data-viewed'), f = $('#disc-viewed');
+      if (id && f) {
+        d.setAttribute('data-viewed', '');
+        var fd = new FormData(f); fd.set('discovery_id', id);
+        fetch(f.action, { method: 'POST', body: fd, credentials: 'same-origin' }).catch(function () {});
+        if (li) { li.classList.remove('found__item--new'); var p = $('[data-new-pill]', li); if (p) p.remove(); }
+      }
+    } else {
+      if (!$('details.sub[open]')) document.body.classList.remove('has-drawer');
+      // A post that no longer belongs in this tab leaves the list only when its panel is closed.
+      if (li && li.getAttribute('data-in-view') === '0') { li.classList.add('found__item--gone'); setTimeout(function () { li.remove(); }, 400); }
+    }
+  }, true);
+
+  // Every form in the panel (and "put back") saves in the background; the panel stays open and the
+  // post is read again from the server so its status, buttons and lead link are always current.
   document.addEventListener('submit', function (e) {
-    var form = e.target, panel = form.closest('.drawer'); if (!panel || !window.fetch || !window.DOMParser) return;
+    var form = e.target, li = form.closest('.found__item');
+    if (!li || !window.fetch || !window.DOMParser) return;
+    var panel = form.closest('.drawer'), isRestore = !panel;
+    var id = li.getAttribute('data-id');
     e.preventDefault();
-    var li = form.closest('.found__item'), id = li && li.getAttribute('data-id');
     var fd = new FormData(form), btn = e.submitter;
     if (btn && btn.name) fd.append(btn.name, btn.value);
     if (btn) btn.disabled = true;
-    fetch(form.getAttribute('action') || location.href, { method: 'POST', body: fd, credentials: 'same-origin' })
+    var act = form.getAttribute('action') || location.href;
+    fetch(act, { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (r) { return r.text(); })
       .then(function (html) {
         var doc = new DOMParser().parseFromString(html, 'text/html');
         var n = doc.querySelector('.notice'), err = n && n.classList.contains('notice--error');
         toast(n ? n.textContent.trim() : 'Saved.', err ? 'error' : 'success');
-        if (err) return;
+        if (err) return null;
+        var u = new URL(act, location.href); u.searchParams.set('only', id); u.searchParams.delete('pg');
+        return fetch(u.toString(), { credentials: 'same-origin' }).then(function (r) { return r.text(); });
+      })
+      .then(function (html) {
+        if (!html) return;
+        var doc = new DOMParser().parseFromString(html, 'text/html');
         var tabs = doc.querySelector('nav.tabs'), cur = $('nav.tabs'); if (tabs && cur) cur.innerHTML = tabs.innerHTML;
-        var fresh = id && doc.querySelector('.found__item[data-id="' + id + '"]');
-        var act = fd.get('do');
-        if (act === 'assign' && li) {
-          var sel = $('select[name="assigned_to"]', form), head = $('.found__head', li), tag = $('[data-with]', head);
-          if (!tag && head) { tag = document.createElement('span'); tag.className = 'tag'; tag.setAttribute('data-with', ''); head.appendChild(tag); }
-          if (tag) { if (sel && sel.value !== '0') tag.textContent = 'With ' + sel.options[sel.selectedIndex].text; else tag.remove(); }
-          var np = $('[data-new-pill]', li); if (np) np.remove(); li.classList.remove('found__item--new');
-          return;
-        }
-        if (fresh && li) {
-          var h1 = $('.found__head', li), h2 = $('.found__head', fresh); if (h1 && h2) h1.innerHTML = h2.innerHTML;
-        } else if (li) {
-          var d = $('details.sub', li); if (d) d.open = false;
-          li.classList.add('found__item--gone'); setTimeout(function () { li.remove(); }, 400);
-        }
+        var fresh = doc.querySelector('.found__item[data-id="' + id + '"]');
+        if (!fresh) { li.remove(); return; }
+        if (isRestore) { li.classList.add('found__item--gone'); setTimeout(function () { li.remove(); }, 400); return; }
+        var wasOpen = $('details.sub', li) && $('details.sub', li).open;
+        var reply = $('[data-copy-src]', li), txt = reply ? reply.value : null;
+        li.className = fresh.className; li.setAttribute('data-in-view', fresh.getAttribute('data-in-view') || '1');
+        li.innerHTML = fresh.innerHTML;
+        var nd = $('details.sub', li);
+        if (nd) { nd.setAttribute('data-viewed', ''); if (wasOpen) nd.open = true; }
+        var nr = $('[data-copy-src]', li); if (nr && txt !== null && fd.get('do') !== 'status') nr.value = txt;
+        var np = $('[data-new-pill]', li); if (np) np.remove(); li.classList.remove('found__item--new');
       })
       .catch(function () { toast('Could not save. Check the connection and try again.', 'error'); })
-      .then(function () { if (btn) btn.disabled = false; });
+      .then(function () { if (btn && document.contains(btn)) btn.disabled = false; });
   });
 
   /* ---------- table search ---------- */

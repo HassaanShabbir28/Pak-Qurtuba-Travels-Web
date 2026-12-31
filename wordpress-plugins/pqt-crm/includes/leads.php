@@ -180,6 +180,9 @@ function pqt_crm_install_lead_tables() {
 		reviewed_by bigint(20) unsigned NOT NULL DEFAULT 0,
 		assigned_to bigint(20) unsigned NOT NULL DEFAULT 0,
 		viewed_at datetime NULL,
+		intent varchar(20) NOT NULL DEFAULT '',
+		intent_reason varchar(255) NOT NULL DEFAULT '',
+		signals varchar(500) NOT NULL DEFAULT '',
 		note varchar(500) NOT NULL DEFAULT '',
 		created_at datetime NOT NULL,
 		updated_at datetime NOT NULL,
@@ -309,6 +312,7 @@ function pqt_crm_discovery_statuses() {
 		'responded'  => 'Customer responded',
 		'converted'  => 'Converted to lead',
 		'closed'     => 'Closed',
+		'rejected'   => 'Filtered out (advert or spam)',
 	];
 }
 
@@ -938,6 +942,7 @@ function pqt_crm_add_discovery(array $d, $kind = 'human') {
 	foreach (['service', 'travel_info', 'keyword', 'suggested_reply'] as $f) if (empty($d[$f]) && $a[$f] !== '') $d[$f] = $a[$f];
 	if (empty($d['relevance'])) $d['relevance'] = $a['relevance'];
 	if (empty($d['note']) && $a['flags']) $d['note'] = implode(' ', $a['flags']);
+	$ci = pqt_crm_intent_classify($text, $a['service'] !== '', $url);
 	if ($hash) {
 		$seen = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM $t WHERE url_hash = %s", $hash));
 		if ($seen) return [$seen, 'duplicate'];
@@ -959,7 +964,10 @@ function pqt_crm_add_discovery(array $d, $kind = 'human') {
 		'suggested_reply' => mb_substr(sanitize_textarea_field((string) ($d['suggested_reply'] ?? '')), 0, 3000),
 		'channels'        => mb_substr(sanitize_text_field((string) ($d['channels'] ?? '')), 0, 190),
 		'eligibility'     => 'review',
-		'status'          => $a['excluded'] ? 'review' : ($kind === 'human' ? 'relevant' : 'discovered'),
+		'status'          => $kind !== 'human' && (in_array($ci['intent'], ['agency_ad', 'competitor', 'spam'], true) || $a['excluded']) ? 'rejected' : ($a['excluded'] ? 'review' : ($kind === 'human' ? 'relevant' : 'discovered')),
+		'intent'          => $ci['intent'],
+		'intent_reason'   => mb_substr($ci['reason'] . ($a['excluded'] && !in_array($ci['intent'], ['agency_ad', 'competitor', 'spam'], true) ? ' Low match or excluded word.' : ''), 0, 255),
+		'signals'         => mb_substr($ci['signals'], 0, 500),
 		'found_by'        => $me ? (int) $me->id : 0,
 		'found_kind'      => $kind,
 		'note'            => mb_substr(sanitize_text_field((string) ($d['note'] ?? '')), 0, 500),
@@ -1005,11 +1013,11 @@ function pqt_crm_discovery_analyse($text, $published = '') {
 	$flags = [];
 	$excl = '';
 	foreach (preg_split('/\r\n|\r|\n/', (string) ($set['exclude'] ?? '')) as $x) { $x = trim(mb_strtolower($x)); if ($x !== '' && mb_strpos($t, $x) !== false) { $excl = $x; break; } }
-	$ad = $has(['we offer', 'contact us for', 'book now', 'our packages', 'hamare package', 'dm for price', 'inbox for details', 'call now', 'inbox me', 'jumbo offer', 'special offer', 'webinar', 'quad sharing', 'triple room', 'per person', 'whatsapp us', 'contact:', 'call/whatsapp', 'seats available', 'limited seats', 'available in reasonable', 'in reasonable rates', 'register now', 'packages available', 'all inclusive', 'starting from', 'kin baaton ka']);
-	$prices = preg_match_all('/(pkr|rs\.?)\s*[\d,]{5,}|[\d]{3},[\d]{3}\s*\/-/u', $t);
-	$phone = preg_match('/(\+?92|0)3\d{2}[\s-]?\d{7}/', $t);
-	$asks = $has(['looking for', 'need ', 'chahiye', 'chahye', 'recommend', 'suggest', 'koi bata', 'bata sakta', 'any agency', 'anyone', 'kisi ko', 'help', '?']);
-	if ($ad || $prices >= 2 || ($phone && !$asks)) { $flags[] = 'Looks like another agency\'s advert.'; $score -= 45; }
+	$ci = pqt_crm_intent_classify($text, $service !== '');
+	if (in_array($ci['intent'], ['agency_ad', 'competitor', 'spam'], true)) { $flags[] = $ci['reason']; $score = min($score, 10); }
+	elseif ($ci['intent'] === 'discussion') { $flags[] = $ci['reason']; $score -= 25; }
+	elseif ($ci['intent'] === 'ambiguous') { $flags[] = $ci['reason']; $score -= 10; }
+	else $score += 10;
 	if ($excl !== '') { $flags[] = 'Has an excluded word: "' . $excl . '".'; $score -= 50; }
 	if ($published && ($ts = strtotime($published)) && $ts < time() - max(1, (int) ($set['freshness_days'] ?? 14)) * DAY_IN_SECONDS) { $flags[] = 'Older than ' . (int) $set['freshness_days'] . ' days, may be stale.'; $score -= 20; }
 	$score = max(0, min(100, $score));
@@ -1020,7 +1028,82 @@ function pqt_crm_discovery_analyse($text, $published = '') {
 		. ($info ? ' and can plan this for you (' . implode(', ', array_slice($info, 0, 3)) . ')' : '')
 		. '. You are welcome to message us on WhatsApp at +92 311 1276454 or see the details at pakqurtubatravels.com.';
 	return ['service' => $service, 'relevance' => $score, 'travel_info' => implode(', ', $info), 'keyword' => $kw ?: $hit,
-		'suggested_reply' => $reply, 'flags' => $flags, 'excluded' => $excl !== '' || $score < (int) ($set['min_relevance'] ?? 60) / 2];
+		'suggested_reply' => $reply, 'flags' => $flags, 'excluded' => $excl !== '' || $score < (int) ($set['min_relevance'] ?? 60) / 2,
+		'intent' => $ci['intent'], 'intent_reason' => $ci['reason'], 'signals' => $ci['signals']];
+}
+
+function pqt_crm_intents() {
+	return [
+		'customer'       => 'Genuine potential customer',
+		'recommendation' => 'Customer asking for recommendations',
+		'quote'          => 'Customer asking for a price',
+		'discussion'     => 'General travel discussion',
+		'agency_ad'      => 'Travel agency advert',
+		'competitor'     => 'Competitor promotion',
+		'spam'           => 'Spam',
+		'ambiguous'      => 'Not sure, needs a look',
+	];
+}
+
+/**
+ * Buyer or seller? Reads the whole text for who is speaking and what they want, instead of single
+ * words: customers also write "agent", "package", "price" or "WhatsApp". An advert that opens with
+ * a question ("Looking for an Umrah package?") still counts as an advert when it then sells.
+ * Free and rule-based (English, Urdu, Roman Urdu with common spellings). Returns intent, reason, signals.
+ */
+function pqt_crm_intent_classify($text, $has_service = true, $url = '') {
+	$raw = (string) $text;
+	$t = ' ' . mb_strtolower(preg_replace('/\s+/u', ' ', $raw)) . ' ';
+	// Roman Urdu spellings to one form.
+	$t = strtr($t, ['chaiye' => 'chahiye', 'chahye' => 'chahiye', 'chaheye' => 'chahiye', 'chahie' => 'chahiye', 'bta ' => 'bata ', 'btao' => 'batao', 'bta dain' => 'bata dain', 'krna' => 'karna', 'jna ' => 'jana ', 'umra ' => 'umrah ', 'ramzan' => 'ramadan', 'ramdan' => 'ramadan', 'pakage' => 'package', 'packege' => 'package', 'pkg' => 'package', 'reccomend' => 'recommend', 'recomend' => 'recommend']);
+	$count = function (array $ws) use ($t) { $n = 0; $hit = []; foreach ($ws as $w) if (mb_strpos($t, $w) !== false) { $n++; $hit[] = trim($w); } return [$n, $hit]; };
+	$set = pqt_crm_settings('outbound');
+
+	// Known competitor pages or sites (Settings > Outbound).
+	$comp = '';
+	foreach (preg_split('/\r\n|\r|\n/', (string) ($set['competitors'] ?? '')) as $c) { $c = trim(mb_strtolower($c)); if ($c !== '' && ($url !== '' && mb_strpos(mb_strtolower($url), $c) !== false)) { $comp = $c; break; } }
+
+	[$sp, $sp_hit] = $count(['crypto', 'bitcoin', 'forex', 'earn money', 'work from home', 'loan offer', 'casino', 'betting', 'onlyfans', 'free followers', 'giveaway winner']);
+	if ($sp) return ['intent' => 'spam', 'reason' => 'Spam words: ' . implode(', ', $sp_hit) . '.', 'signals' => 'spam: ' . implode(', ', $sp_hit)];
+
+	[$b, $b_hit] = $count([' i need', ' i am looking', " i'm looking", ' im looking', ' we need', ' we are looking', " we're looking", ' looking for a ', ' looking for an ', ' looking for good', ' looking for reliable', ' looking for trusted',
+		' mujhe ', ' mujhay ', ' humein ', ' hamein ', ' hum ne ', ' humne ', ' mera ', ' meri ', ' mere ', ' my family', ' my parents', ' my mother', ' my father', ' my wife', ' my husband', ' for my ', ' ammi ', ' abbu ', ' walida', ' walid ',
+		' jana hai', ' jaana hai', ' jana chahte', ' karna hai', ' plan kar rah', ' planning to', ' planning for', ' want to go', ' want to perform', ' going for umrah', ' first time',
+		'recommend', 'suggest', 'anyone know', 'anyone has', 'anyone recommend', 'has anyone', 'any reliable', 'any trusted', 'any good', 'koi bata', 'koi achi', 'koi acha', 'kisi ko pata', 'kisi ne', 'koi agent', 'bata sakta', 'bata sakti', 'bata dain', 'bata den', 'batayen', 'guide kar', 'help me', 'please help', 'please suggest', 'advice', 'experience with',
+		'how much', 'kitne ka', 'kitna kharcha', 'kitna cost', 'price kya', 'rate kya', 'kya rate', 'kya price', 'quote', 'quotation', 'budget is', 'budget hai', 'within budget', 'mera budget', 'our budget',
+		'چاہیے', 'بتائیں', 'جانا ہے', 'مجھے', 'ہمیں']);
+	[$s, $s_hit] = $count(['we offer', 'we provide', 'we are offering', 'we arrange', 'our package', 'our packages', 'our services', 'our agency', 'hamara package', 'hamare package', 'hamari agency', 'hum offer', 'hum provide',
+		'book now', 'book your', 'booking open', 'bookings open', 'contact us', 'contact now', 'call now', 'call/whatsapp', 'call / whatsapp', 'whatsapp us', 'whatsapp now', 'dm us', 'dm for', 'inbox for', 'inbox us', 'message us for', 'for booking', 'for details contact', 'for more details', 'for more info', 'visit our', 'link in bio', 'register now',
+		'limited seats', 'seats available', 'seats left', 'hurry', 'special offer', 'jumbo offer', 'mega offer', 'best offer', 'discount offer', 'early bird', 'starting from', 'starting at', 'only pkr', 'only rs', 'per person', 'per head', 'quad sharing', 'triple sharing', 'double sharing', 'quad:', 'triple:', 'double:', 'sharing:',
+		'package includes', 'package include', 'inclusions', 'includes:', 'all inclusive', 'visa + ticket', 'visa+ticket', 'ticket + hotel', 'hotel + transport', 'ziyarat included', 'govt approved', 'government approved', 'licensed', 'iata', 'webinar', 'join us', 'we are hiring', 'pvt ltd', '(pvt)', 'travel & tours', 'travels & tours', 'tours and travels']);
+	$prices = preg_match_all('/(pkr|rs\.?|\$|£|aed)\s*[\d,.]{3,}|\b\d{2,3},\d{3}\s*\/-|\b\d{3}k\b/u', $t);
+	$phone = preg_match('/(\+?92|0)\s?3\d{2}[\s-]?\d{7}|\+44\s?7\d{3}|\+971\s?5\d/u', $t);
+	$emoji = preg_match_all('/[\x{2705}\x{2708}\x{1F54B}\x{1F4DE}\x{1F4F1}\x{2B50}\x{1F525}\x{2714}\x{1F449}\x{25AA}\x{25B6}]/u', $raw);
+	$tags = preg_match_all('/#\w+/u', $raw);
+	if ($prices >= 2) { $s += 2; $s_hit[] = $prices . ' prices'; }
+	if ($phone && $b === 0) { $s += 1; $s_hit[] = 'phone number, no question'; }
+	if ($emoji >= 3) { $s += 1; $s_hit[] = 'many sales emojis'; }
+	if ($tags >= 3) { $s += 1; $s_hit[] = 'many hashtags'; }
+	$question = mb_strpos($t, '?') !== false;
+	// "Looking for an Umrah package? We offer..." is an advert that opens with a question.
+	if ($question && $s >= 2 && preg_match('/^\s*(looking for|planning|want to|need)[^?]{0,80}\?/u', $t)) { $s += 1; $s_hit[] = 'question used as an advert opener'; }
+	$sig = trim(($b ? 'customer: ' . implode(', ', array_slice($b_hit, 0, 6)) : '') . ($s ? ($b ? ' | ' : '') . 'seller: ' . implode(', ', array_slice($s_hit, 0, 6)) : ''));
+	$short = mb_strlen(trim($raw)) < 50;
+
+	if ($s >= 3 && $s >= $b + 2) {
+		$i = $comp ? 'competitor' : 'agency_ad';
+		return ['intent' => $i, 'reason' => ($comp ? 'Known competitor (' . $comp . ') selling: ' : 'Sells a service, not asking for one: ') . implode(', ', array_slice($s_hit, 0, 4)) . '.', 'signals' => $sig];
+	}
+	if ($b >= 1 && $s <= max(1, $b - 1)) {
+		$quote = preg_match('/how much|kitne ka|kitna|price kya|rate kya|kya rate|kya price|quote|quotation|budget/u', $t);
+		$rec = preg_match('/recommend|suggest|anyone|kisi ko|koi achi|koi acha|koi agent|any reliable|any trusted|any good|advice|experience/u', $t);
+		$i = $quote ? 'quote' : ($rec ? 'recommendation' : 'customer');
+		$why = ['quote' => 'Asks for a price', 'recommendation' => 'Asks others to recommend an agent or package', 'customer' => 'Says they need this service'][$i];
+		if (!$has_service) return ['intent' => 'ambiguous', 'reason' => 'Sounds like a customer but the service is not clear.', 'signals' => $sig];
+		return ['intent' => $i, 'reason' => $why . ': ' . implode(', ', array_slice($b_hit, 0, 3)) . ($comp ? ' (on a competitor page, kept because it is a customer)' : '') . '.', 'signals' => $sig];
+	}
+	if ($b === 0 && $s === 0) return $short ? ['intent' => 'ambiguous', 'reason' => 'Too little text to tell. Open the post to check.', 'signals' => ''] : ['intent' => 'discussion', 'reason' => 'Talks about travel but nobody is asking for a service.', 'signals' => ''];
+	return ['intent' => 'ambiguous', 'reason' => 'Mixed signals (both asking and selling). Open the post to check.', 'signals' => $sig];
 }
 
 /** Ready-made searches for the team: each keyword on Google (past week), Facebook posts and Reddit. */
@@ -1052,13 +1135,12 @@ function pqt_crm_discoveries($status = '', $limit = 200) {
 function pqt_crm_discovery_views() {
 	$open = "status IN ('discovered','relevant','review','eligible')";
 	return [
-		'new'      => ['New', "$open AND viewed_at IS NULL"],
-		'mine'     => ['Given to me', "assigned_to = %ME% AND status NOT IN ('irrelevant','duplicate','closed','converted')"],
-		'viewed'   => ['Seen, not answered', "$open AND viewed_at IS NOT NULL"],
-		'sent'     => ['Answered', "status = 'sent'"],
-		'replied'  => ['They replied', "status = 'responded'"],
-		'leads'    => ['Became leads', "status = 'converted'"],
-		'closed'   => ['Not relevant / closed', "status IN ('irrelevant','duplicate','closed')"],
+		'todo'     => ['To do', $open, 'Posts nobody has acted on yet. A gold line and "New" mean nobody has opened it.'],
+		'mine'     => ['Given to me', "assigned_to = %ME% AND status IN ('discovered','relevant','review','eligible','sent','responded')", 'Posts a team member gave to you.'],
+		'sent'     => ['Commented', "status IN ('sent','responded')", 'We commented or messaged. Make it a lead when they answer.'],
+		'leads'    => ['Leads', "status = 'converted'", 'Posts that became leads.'],
+		'closed'   => ['Not relevant', "status IN ('irrelevant','duplicate','closed')", 'Marked not relevant by the team.'],
+		'rejected' => ['Filtered out', "status = 'rejected'", 'Agency adverts and spam the filter removed. Check now and then: if a real customer is here, tap "Not an ad".'],
 	];
 }
 
@@ -1068,12 +1150,13 @@ function pqt_crm_discovery_sources() {
 }
 
 /** One page of found posts. Returns [rows, total]. */
-function pqt_crm_discovery_query($view, $source = '', $service = '', $page = 1, $per = 10) {
+function pqt_crm_discovery_query($view, $source = '', $service = '', $page = 1, $per = 10, $only = 0) {
 	global $wpdb;
 	$t = pqt_crm_table('crm_discoveries');
+	if ($only) { $r = $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE id = %d", $only)); return [$r, count($r)]; }
 	$views = pqt_crm_discovery_views();
 	$me = pqt_crm_me();
-	$w = [str_replace('%ME%', (string) ($me ? (int) $me->id : -1), $views[$view][1] ?? $views['new'][1])];
+	$w = [str_replace('%ME%', (string) ($me ? (int) $me->id : -1), $views[$view][1] ?? $views['todo'][1])];
 	$args = [];
 	if ($source !== '') { $w[] = 'source = %s'; $args[] = $source; }
 	if ($service !== '') { $w[] = 'service = %s'; $args[] = $service; }
@@ -1084,12 +1167,20 @@ function pqt_crm_discovery_query($view, $source = '', $service = '', $page = 1, 
 	return [$rows, $total];
 }
 
+/** Does post $id still belong in tab $view? (The side panel uses it to drop a post when it closes.) */
+function pqt_crm_discovery_in_view($id, $view) {
+	global $wpdb;
+	$v = pqt_crm_discovery_views(); if (!isset($v[$view])) return false;
+	$me = pqt_crm_me();
+	return (bool) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . pqt_crm_table('crm_discoveries') . ' WHERE id = %d AND ' . str_replace('%ME%', (string) ($me ? (int) $me->id : -1), $v[$view][1]), $id));
+}
+
 function pqt_crm_discovery_view_counts() {
 	global $wpdb;
 	$t = pqt_crm_table('crm_discoveries');
 	$me = pqt_crm_me();
 	$out = [];
-	foreach (pqt_crm_discovery_views() as $k => [$l, $cond]) $out[$k] = (int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE " . str_replace('%ME%', (string) ($me ? (int) $me->id : -1), $cond));
+	foreach (pqt_crm_discovery_views() as $k => [$l, $cond, $help]) $out[$k] = (int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE " . str_replace('%ME%', (string) ($me ? (int) $me->id : -1), $cond));
 	return $out;
 }
 

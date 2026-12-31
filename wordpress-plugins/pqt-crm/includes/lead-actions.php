@@ -273,7 +273,7 @@ function pqt_crm_handle_discovery_action() {
 
 	if ($do === 'status') {
 		$st = sanitize_key($p['status'] ?? '');
-		if (!isset(pqt_crm_discovery_statuses()[$st]) || $st === 'converted') return ['error', 'Unknown status.'];
+		if (!isset(pqt_crm_discovery_statuses()[$st]) || in_array($st, ['converted', 'rejected'], true)) return ['error', 'Unknown status.'];
 		$fields = ['status' => $st, 'reviewed_by' => (int) $me->id, 'viewed_at' => $d->viewed_at ?: pqt_crm_now(), 'updated_at' => pqt_crm_now()];
 		if (isset($p['suggested_reply'])) $fields['suggested_reply'] = mb_substr(sanitize_textarea_field((string) $p['suggested_reply']), 0, 3000);
 		$GLOBALS['wpdb']->update(pqt_crm_table('crm_discoveries'), $fields, ['id' => $d->id]);
@@ -283,7 +283,14 @@ function pqt_crm_handle_discovery_action() {
 
 	// One click: "They replied" or "Make lead" turns the post into a lead at once. The lead goes to the
 	// person this post was given to, otherwise to the normal assignment rules (Admins in turn).
-	if ($do === 'quicklead' || ($do === 'status' && ($p['status'] ?? '') === 'responded' && !$d->lead_id)) {
+	if ($do === 'restore') {
+		if ($d->status !== 'rejected') return ['error', 'This post was not filtered out.'];
+		$GLOBALS['wpdb']->update(pqt_crm_table('crm_discoveries'), ['status' => 'discovered', 'intent_reason' => mb_substr('Put back by a team member. ' . $d->intent_reason, 0, 255), 'reviewed_by' => (int) $me->id, 'updated_at' => pqt_crm_now()], ['id' => $d->id]);
+		pqt_crm_log('discovery_status', 'Enquiry #' . $d->id . ' put back in To do (not an advert)');
+		return ['success', 'Put back in To do.'];
+	}
+
+	if ($do === 'quicklead') {
 		if ($d->lead_id) return ['error', 'Already a lead: ' . pqt_crm_lead_ref($d->lead_id) . '.'];
 		[$id, $how] = pqt_crm_capture_lead([
 			'name' => $d->author, 'service' => $d->service,
@@ -294,6 +301,8 @@ function pqt_crm_handle_discovery_action() {
 		if (!$id) return ['error', $how];
 		$GLOBALS['wpdb']->update(pqt_crm_table('crm_discoveries'), ['status' => 'converted', 'lead_id' => $id, 'reviewed_by' => (int) $me->id, 'viewed_at' => $d->viewed_at ?: pqt_crm_now(), 'updated_at' => pqt_crm_now()], ['id' => $d->id]);
 		$lead = pqt_crm_lead($id);
+		// Never leave it with nobody: if the rules gave it to no one (manual mode), the person who made it keeps it.
+		if ($lead && !$lead->owner_id && $me && $me->id > 0) { pqt_crm_assign_lead($lead, (int) $me->id, 'Made from outbound post #' . $d->id, 'assign'); $lead = pqt_crm_lead($id); }
 		$o = $lead && $lead->owner_id ? pqt_crm_account($lead->owner_id) : null;
 		pqt_crm_log('discovery_convert', 'Enquiry #' . $d->id . ' became lead ' . pqt_crm_lead_ref($id));
 		return ['success', 'Lead ' . pqt_crm_lead_ref($id) . ' made' . ($o ? ' and given to ' . $o->display_name : ' (no one to assign yet)') . '. Add their phone on the lead page when they share it.'];
