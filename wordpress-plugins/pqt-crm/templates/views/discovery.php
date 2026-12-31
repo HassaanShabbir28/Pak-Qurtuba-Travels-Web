@@ -6,8 +6,8 @@
 defined('ABSPATH') || exit;
 $st_list  = pqt_crm_discovery_statuses();
 $views    = pqt_crm_discovery_views();
-$view     = sanitize_key($_GET['view'] ?? 'todo');
-if (!isset($views[$view])) $view = 'todo';
+$view     = sanitize_key($_GET['view'] ?? 'new');
+if (!isset($views[$view])) $view = 'new';
 $only     = absint($_GET['only'] ?? 0); // the side panel asks for one post again after saving
 $sources  = pqt_crm_discovery_sources();
 $f_src    = sanitize_key($_GET['src'] ?? '');
@@ -89,7 +89,7 @@ $total    = array_sum($counts);
           <?php if (!$d->viewed_at) : ?><span class="pill pill--on" data-new-pill>New</span><?php endif; ?>
           <?php if ($asg) : ?><span class="tag" data-with>With <?php echo esc_html($asg->display_name); ?></span><?php endif; ?>
           <?php if ($d->relevance) : ?><span class="muted small">Relevance <?php echo (int) $d->relevance; ?>%</span><?php endif; ?>
-          <time class="muted small"><?php echo esc_html(($d->found_kind === 'human' ? 'Added by ' . ($by ? $by->display_name : 'team') : 'Found automatically') . ' · ' . pqt_crm_when($d->created_at)); ?></time>
+          <time class="muted small" title="<?php echo esc_attr(wp_date('j M Y, g:i a', strtotime($d->created_at . ' UTC'))); ?>"><?php echo esc_html(($d->found_kind === 'human' ? 'Added by ' . ($by ? $by->display_name : 'team') : 'Found automatically') . ' · ' . pqt_crm_when($d->created_at)); ?></time>
         </div>
         <?php if ($d->intent !== '') : $ints = pqt_crm_intents(); ?><p class="small"><strong><?php echo esc_html($ints[$d->intent] ?? $d->intent); ?>.</strong> <span class="muted"><?php echo esc_html($d->intent_reason); ?></span></p><?php endif; ?>
         <blockquote class="quote"><?php echo nl2br(esc_html($d->enquiry)); ?></blockquote>
@@ -199,7 +199,7 @@ $total    = array_sum($counts);
   </nav>
   <?php endif; ?>
   <?php else : ?>
-    <div class="state"><svg class="i state__icon"><use href="#i-search"/></svg><p><?php echo ($f_src || $f_svc) ? 'No post matches these filters.' : ($view === 'todo' ? 'Nothing to do. Automatic search adds them by itself; you can also add one by hand below.' : 'Nothing in this tab yet.'); ?></p></div>
+    <div class="state"><svg class="i state__icon"><use href="#i-search"/></svg><p><?php echo ($f_src || $f_svc) ? 'No post matches these filters.' : ($view === 'new' ? 'No new posts right now. The automatic search adds them by itself. Automatic search adds them by itself; you can also add one by hand below.' : 'Nothing in this tab yet.'); ?></p></div>
   <?php endif; ?>
 </section>
 

@@ -735,3 +735,12 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
   - Browser test as Admin Copy: I commented and Make lead both passed, and the panel stayed open. The test lead L-00260 was deleted and post 47 was reset.
   - Every page was checked for 5 roles, with no PHP errors. Team Member is blocked from discovery, reports and settings. Operator is blocked from reports and settings. Manager is blocked from settings and Bin. Temporary test sessions were removed.
 - Waiting for the owner's decision on 4 GPT extras: Arabic, paid AI classification, fetching the full post text, more countries.
+
+## 2026-12-31 — Outbound v0.6.4 (staging only)
+- "To do" is now split into **New** (nobody has opened it yet, newest first) and **Opened** (someone opened it but nobody acted on it). Opening a post in New moves it to Opened when its panel is closed. Hovering over the time shows the exact date and time the post was found.
+- **Arabic** support in the service, ask and buyer-vs-seller checks. More Urdu words were added, and Roman Urdu ad phrases (booking jari, rabta karein and similar).
+- **Reddit:** the full public post text is read from Reddit's own JSON view, cached for a day, skipping adult or removed posts. Facebook and the other sites still use the search snippet only.
+- **Countries:** any country is accepted. Posts from Pakistan get +10 relevance and the main markets get +5. "From UK/USA/Canada/..." is picked up as the departure country.
+- Search frequency can now be every 30 minutes, every hour or every 2 hours. Staging is set to every hour, 3 searches per run, at most 72 a day. The free Serper quota of 2,500 searches lasts about a month at this rate.
+- The owner's keyword list (110 search phrases) and exclude list (69 phrases) are saved on staging. Search phrase limits were raised to 12,000 and 6,000 characters.
+- Adverts found by a search are now kept in "Filtered out" instead of being thrown away. Test run: 28 found, 11 added, 4 filtered out as adverts.

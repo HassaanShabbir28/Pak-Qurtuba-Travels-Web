@@ -116,11 +116,15 @@ function pqt_crm_run_discovery($manual = false) {
 		foreach ($res as $r) {
 			$sum['found']++;
 			$text = trim(($r['title'] ?? '') . "\n" . ($r['snippet'] ?? ''));
+			if (($full = pqt_crm_reddit_post((string) ($r['url'] ?? ''))) !== null) { $text = $full['text']; $r['author'] = $full['author']; if (!empty($full['published'])) $r['published'] = $full['published']; }
 			$a = pqt_crm_discovery_analyse($text, (string) ($r['published'] ?? ''));
-			if ($a['excluded'] || $a['relevance'] < (int) $set['min_relevance']) { $sum['low']++; continue; }
+			// Adverts and spam are kept in "Filtered out" so the team can check the filter; other weak matches are skipped.
+			$ad = in_array($a['intent'] ?? '', ['agency_ad', 'competitor', 'spam'], true) && $a['service'] !== '';
+			if (!$ad && ($a['excluded'] || $a['relevance'] < (int) $set['min_relevance'])) { $sum['low']++; continue; }
+			if ($ad) $sum['filtered'] = ($sum['filtered'] ?? 0) + 1;
 			[$id, $st] = pqt_crm_add_discovery([
 				'source' => $r['source'] ?? 'forum', 'source_url' => $r['url'] ?? '', 'enquiry' => ($prov === 'mock' ? '[Mock test data] ' : '') . $text,
-				'published_at' => $r['published'] ?? '', 'keyword' => $q, 'channels' => 'Reply on the post (by a person)',
+				'published_at' => $r['published'] ?? '', 'author' => $r['author'] ?? '', 'keyword' => $q, 'channels' => 'Reply on the post (by a person)',
 			], 'automation');
 			if ($st === 'created') $sum['added']++; elseif ($st === 'duplicate') $sum['duplicate']++;
 		}
@@ -131,13 +135,37 @@ function pqt_crm_run_discovery($manual = false) {
 	return $sum;
 }
 
+/**
+ * Reddit posts: search results only show a line or two, so read the whole public post from Reddit's
+ * own JSON view (public posts only, one request per new post, cached for a day). Facebook and the
+ * others are never fetched: only the search snippet is used there.
+ */
+function pqt_crm_reddit_post($url) {
+	if (!preg_match('~^https?://(www\.|old\.)?reddit\.com/r/[^/]+/comments/[a-z0-9]+~i', $url, $m)) return null;
+	$key = 'pqt_rd_' . md5($m[0]);
+	$c = get_transient($key); if ($c !== false) return $c ?: null;
+	$res = wp_remote_get($m[0] . '/.json?limit=1&raw_json=1', ['timeout' => 8, 'user-agent' => 'web:pqt-crm:1.0 (travel enquiry reader)']);
+	$out = '';
+	if (!is_wp_error($res) && wp_remote_retrieve_response_code($res) === 200) {
+		$j = json_decode(wp_remote_retrieve_body($res), true);
+		$p = $j[0]['data']['children'][0]['data'] ?? null;
+		if ($p && empty($p['over_18']) && ($p['removed_by_category'] ?? null) === null) {
+			$body = trim((string) ($p['title'] ?? '') . "\n" . mb_substr((string) ($p['selftext'] ?? ''), 0, 2000));
+			$out = ['text' => $body, 'author' => '', 'published' => !empty($p['created_utc']) ? gmdate('Y-m-d H:i:s', (int) $p['created_utc']) : ''];
+		}
+	}
+	set_transient($key, $out, DAY_IN_SECONDS);
+	return $out ?: null;
+}
+
 add_filter('pqt_crm_job_discover', function () { pqt_crm_run_discovery(false); return true; }, 10, 3);
 
 add_action('pqt_crm_schedule_periodic', function () {
 	$set = pqt_crm_settings('outbound');
 	if (empty($set['enabled'])) return;
 	$f = $set['frequency'] ?? 'daily';
-	$bucket = $f === 'hourly' ? gmdate('Y-m-d-H') : ($f === 'twicedaily' ? gmdate('Y-m-d-') . intdiv((int) gmdate('G'), 12) : gmdate('Y-m-d'));
+	$bucket = $f === '30min' ? gmdate('Y-m-d-H-') . intdiv((int) gmdate('i'), 30) : ($f === '2hours' ? gmdate('Y-m-d-') . intdiv((int) gmdate('G'), 2) : null);
+	if ($bucket === null) $bucket = $f === 'hourly' ? gmdate('Y-m-d-H') : ($f === 'twicedaily' ? gmdate('Y-m-d-') . intdiv((int) gmdate('G'), 12) : gmdate('Y-m-d'));
 	pqt_crm_queue('discover', [], 'discover-' . $bucket, 0, 7);
 });
 

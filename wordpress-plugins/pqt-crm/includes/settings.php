@@ -293,8 +293,8 @@ function pqt_crm_handle_settings_action() {
 			$new = ['website_enabled' => $on('website_enabled'), 'chatbot_enabled' => $on('chatbot_enabled'), 'google_ads_enabled' => $on('google_ads_enabled'), 'meta_ads_enabled' => $on('meta_ads_enabled'), 'acknowledge' => $on('acknowledge')];
 			break;
 		case 'outbound':
-			$new = ['enabled' => $on('enabled'), 'keywords' => $txt('keywords', 5000), 'exclude' => $txt('exclude', 2000), 'areas' => $line('areas', 300),
-				'frequency' => in_array($p['frequency'] ?? '', ['hourly', 'twicedaily', 'daily'], true) ? $p['frequency'] : 'daily',
+			$new = ['enabled' => $on('enabled'), 'keywords' => $txt('keywords', 12000), 'exclude' => $txt('exclude', 6000), 'areas' => $line('areas', 300),
+				'frequency' => in_array($p['frequency'] ?? '', ['30min', 'hourly', '2hours', 'twicedaily', 'daily'], true) ? $p['frequency'] : 'daily',
 				'freshness_days' => $int('freshness_days', 1, 90), 'min_relevance' => $int('min_relevance', 0, 100), 'review_required' => $on('review_required'),
 				'provider' => isset(pqt_crm_search_providers()[$p['provider'] ?? '']) ? $p['provider'] : 'mock', 'per_run' => $int('per_run', 1, 10), 'sites' => $txt('sites', 1000), 'competitors' => $txt('competitors', 2000), 'daily_limit' => $int('daily_limit', 1, 500)];
 			break;

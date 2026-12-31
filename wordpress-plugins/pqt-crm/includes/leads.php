@@ -989,17 +989,17 @@ function pqt_crm_discovery_analyse($text, $published = '') {
 	$set = pqt_crm_settings('outbound');
 	$has = function (array $words) use ($t) { foreach ($words as $w) if (mb_strpos($t, $w) !== false) return $w; return ''; };
 	$svc_words = [
-		'ramadan_umrah' => ['ramadan umrah', 'ramzan umrah', 'ramzan mein umrah', 'ramadan mein umrah', 'رمضان'],
+		'ramadan_umrah' => ['ramadan umrah', 'ramzan umrah', 'ramzan mein umrah', 'ramadan mein umrah', 'رمضان', 'عمرة في رمضان', 'عمرہ رمضان'],
 		'hajj'          => ['hajj', ' haj ', 'حج'],
-		'umrah'         => ['umrah', 'umra ', 'umrah', 'عمرہ', 'عمره'],
-		'visa'          => [' visa', 'visit visa', 'ویزا'],
-		'flight_intl'   => ['air ticket', 'airline ticket', 'flight to', 'ticket to', 'return ticket', 'one way ticket', 'flight from', 'ticket chahiye', 'ٹکٹ'],
-		'hotel'         => ['hotel in makkah', 'hotel in madinah', 'hotel booking', 'hotel chahiye'],
+		'umrah'         => ['umrah', 'umra ', 'عمرہ', 'عمره', 'عمرة', 'العمرة'],
+		'visa'          => [' visa', 'visit visa', 'ویزا', 'ویزہ', 'تأشيرة', 'فيزا'],
+		'flight_intl'   => ['air ticket', 'airline ticket', 'flight to', 'ticket to', 'return ticket', 'one way ticket', 'flight from', 'ticket chahiye', 'flight ticket', 'flight booking', 'ticketing agent', 'ٹکٹ', 'تذكرة', 'تذاكر', 'طيران'],
+		'hotel'         => ['hotel in makkah', 'hotel in madinah', 'hotel booking', 'hotel chahiye', 'فندق', 'ہوٹل'],
 		'tour'          => ['tour package', 'honeymoon', 'holiday package', 'trip to baku', 'trip to turkey', 'dubai trip'],
 	];
 	$service = ''; $hit = '';
 	foreach ($svc_words as $k => $ws) if (($w = $has($ws)) !== '') { $service = $k; $hit = trim($w); break; }
-	$ask = $has(['looking for', 'need ', 'chahiye', 'chaiye', 'chahye', 'recommend', 'suggest', 'koi bata', 'bata sakta', 'bata dain', 'bata den', 'any good', 'best agency', 'best travel', 'reasonable', 'affordable', 'cheap', 'price', 'rates', 'kitne ka', 'kitna kharcha', 'how much', 'jana hai', 'jaana hai', 'plan kar', 'planning', '?', 'چاہیے', 'بتائیں']);
+	$ask = $has(['looking for', 'need ', 'chahiye', 'chaiye', 'chahye', 'recommend', 'suggest', 'koi bata', 'bata sakta', 'bata dain', 'bata den', 'any good', 'best agency', 'best travel', 'reasonable', 'affordable', 'cheap', 'price', 'rates', 'kitne ka', 'kitna kharcha', 'how much', 'jana hai', 'jaana hai', 'plan kar', 'planning', '?', 'چاہیے', 'بتائیں', 'جانا ہے', 'کتنا', 'أبحث', 'ابحث', 'أحتاج', 'احتاج', 'أريد', 'اريد', 'كم تكلفة', 'كم سعر', 'هل يوجد']);
 	$kw = '';
 	foreach (preg_split('/\r\n|\r|\n/', (string) ($set['keywords'] ?? '')) as $k) { $k = trim($k); if ($k !== '' && mb_strpos($t, mb_strtolower($k)) !== false) { $kw = $k; break; } }
 	$score = ($service ? 45 : 0) + ($ask ? 30 : 0) + ($kw ? 15 : 0);
@@ -1010,6 +1010,10 @@ function pqt_crm_discovery_analyse($text, $published = '') {
 	if (preg_match('/\b(jan(?:uary)?|feb(?:ruary)?|march|april|may|june|july|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|ramadan|ramzan|eid|december|next month|agle mahine)\b/u', $t, $m)) { $info[] = $m[1]; $score += 5; }
 	if (preg_match('/\b(from|se|sy)\s+(lahore|karachi|islamabad|multan|faisalabad|peshawar|sialkot|quetta|london|manchester|birmingham|dubai)\b|\b(lahore|karachi|islamabad|multan|faisalabad|peshawar|sialkot|quetta)\s+(se|sy|from)\b/u', $t, $m)) $info[] = 'from ' . ucfirst($m[2] ?: $m[3]);
 	if (preg_match('/(budget|under|within|tak)\s*(rs\.?|pkr)?\s*([\d,.]+\s*(lakh|lac|k|thousand)?)/u', $t, $m)) $info[] = 'budget ' . trim($m[3]);
+	// Customers anywhere are welcome; Pakistan comes first (most of our customers), then the main markets.
+	if (preg_match('/pakistan|lahore|karachi|islamabad|rawalpindi|multan|faisalabad|peshawar|sialkot|quetta|gujranwala|hyderabad|پاکستان|لاہور|کراچی|اسلام آباد/u', $t)) $score += 10;
+	elseif (preg_match('/\b(uk|united kingdom|england|london|manchester|birmingham|bradford|usa|united states|america|new york|uae|dubai|sharjah|abu dhabi|turkey|istanbul)\b/u', $t)) $score += 5;
+	if (preg_match('/\bfrom\s+(uk|usa|canada|australia|europe|uae|qatar|kuwait|oman|bahrain|saudi|germany|france|norway|italy|spain)\b/u', $t, $m)) $info[] = 'from ' . strtoupper(strlen($m[1]) <= 3 ? $m[1] : ucfirst($m[1]));
 	$flags = [];
 	$excl = '';
 	foreach (preg_split('/\r\n|\r|\n/', (string) ($set['exclude'] ?? '')) as $x) { $x = trim(mb_strtolower($x)); if ($x !== '' && mb_strpos($t, $x) !== false) { $excl = $x; break; } }
@@ -1071,11 +1075,13 @@ function pqt_crm_intent_classify($text, $has_service = true, $url = '') {
 		' jana hai', ' jaana hai', ' jana chahte', ' karna hai', ' plan kar rah', ' planning to', ' planning for', ' want to go', ' want to perform', ' going for umrah', ' first time',
 		'recommend', 'suggest', 'anyone know', 'anyone has', 'anyone recommend', 'has anyone', 'any reliable', 'any trusted', 'any good', 'koi bata', 'koi achi', 'koi acha', 'kisi ko pata', 'kisi ne', 'koi agent', 'bata sakta', 'bata sakti', 'bata dain', 'bata den', 'batayen', 'guide kar', 'help me', 'please help', 'please suggest', 'advice', 'experience with',
 		'how much', 'kitne ka', 'kitna kharcha', 'kitna cost', 'price kya', 'rate kya', 'kya rate', 'kya price', 'quote', 'quotation', 'budget is', 'budget hai', 'within budget', 'mera budget', 'our budget',
-		'چاہیے', 'بتائیں', 'جانا ہے', 'مجھے', 'ہمیں']);
+		'چاہیے', 'بتائیں', 'جانا ہے', 'مجھے', 'ہمیں', 'کرنا ہے', 'کروانا ہے', 'کتنا', 'کوئی اچھا', 'أبحث', 'ابحث', 'أحتاج', 'احتاج', 'أريد', 'اريد', 'كم تكلفة', 'كم سعر', 'هل يوجد', 'من يعرف', 'أنصحوني', 'انصحوني']);
 	[$s, $s_hit] = $count(['we offer', 'we provide', 'we are offering', 'we arrange', 'our package', 'our packages', 'our services', 'our agency', 'hamara package', 'hamare package', 'hamari agency', 'hum offer', 'hum provide',
 		'book now', 'book your', 'booking open', 'bookings open', 'contact us', 'contact now', 'call now', 'call/whatsapp', 'call / whatsapp', 'whatsapp us', 'whatsapp now', 'dm us', 'dm for', 'inbox for', 'inbox us', 'message us for', 'for booking', 'for details contact', 'for more details', 'for more info', 'visit our', 'link in bio', 'register now',
 		'limited seats', 'seats available', 'seats left', 'hurry', 'special offer', 'jumbo offer', 'mega offer', 'best offer', 'discount offer', 'early bird', 'starting from', 'starting at', 'only pkr', 'only rs', 'per person', 'per head', 'quad sharing', 'triple sharing', 'double sharing', 'quad:', 'triple:', 'double:', 'sharing:',
-		'package includes', 'package include', 'inclusions', 'includes:', 'all inclusive', 'visa + ticket', 'visa+ticket', 'ticket + hotel', 'hotel + transport', 'ziyarat included', 'govt approved', 'government approved', 'licensed', 'iata', 'webinar', 'join us', 'we are hiring', 'pvt ltd', '(pvt)', 'travel & tours', 'travels & tours', 'tours and travels']);
+		'package includes', 'package include', 'inclusions', 'includes:', 'all inclusive', 'visa + ticket', 'visa+ticket', 'ticket + hotel', 'hotel + transport', 'ziyarat included', 'govt approved', 'government approved', 'licensed', 'iata', 'webinar', 'join us', 'we are hiring', 'pvt ltd', '(pvt)', 'travel & tours', 'travels & tours', 'tours and travels',
+		'booking jari', 'booking open hai', 'booking karwain', 'seat confirm karwain', 'seats baqi', 'hamare packages', 'hamari services', 'rabta karein', 'inbox karein', 'whatsapp karein', 'agent hazraat', 'b2b', 'wholesale', 'agent rates', 'commission for agents', 'our valued customers', 'our respected pilgrims', 'secure your seat', 'reserve your seat', 'limited time offer', 'exclusive offer', 'follow our page', 'visit our office',
+		'بکنگ جاری', 'بکنگ کروائیں', 'محدود نشستیں', 'ہمارے عمرہ', 'ہمارے حج', 'خصوصی آفر', 'رابطہ کریں', 'تشریف لائیں', 'احجز الآن', 'احجز الان', 'تواصل معنا', 'اتصل بنا', 'عروض', 'مقاعد محدودة', 'نقدم لكم', 'باقاتنا']);
 	$prices = preg_match_all('/(pkr|rs\.?|\$|£|aed)\s*[\d,.]{3,}|\b\d{2,3},\d{3}\s*\/-|\b\d{3}k\b/u', $t);
 	$phone = preg_match('/(\+?92|0)\s?3\d{2}[\s-]?\d{7}|\+44\s?7\d{3}|\+971\s?5\d/u', $t);
 	$emoji = preg_match_all('/[\x{2705}\x{2708}\x{1F54B}\x{1F4DE}\x{1F4F1}\x{2B50}\x{1F525}\x{2714}\x{1F449}\x{25AA}\x{25B6}]/u', $raw);
@@ -1135,7 +1141,8 @@ function pqt_crm_discoveries($status = '', $limit = 200) {
 function pqt_crm_discovery_views() {
 	$open = "status IN ('discovered','relevant','review','eligible')";
 	return [
-		'todo'     => ['To do', $open, 'Posts nobody has acted on yet. A gold line and "New" mean nobody has opened it.'],
+		'new'      => ['New', "$open AND viewed_at IS NULL", 'Just found and not opened by anyone yet. Newest first. Opening a post moves it to Opened.'],
+		'todo'     => ['Opened', "$open AND viewed_at IS NOT NULL", 'Someone opened these but nobody has commented, made a lead or closed them yet.'],
 		'mine'     => ['Given to me', "assigned_to = %ME% AND status IN ('discovered','relevant','review','eligible','sent','responded')", 'Posts a team member gave to you.'],
 		'sent'     => ['Commented', "status IN ('sent','responded')", 'We commented or messaged. Make it a lead when they answer.'],
 		'leads'    => ['Leads', "status = 'converted'", 'Posts that became leads.'],
@@ -1156,13 +1163,13 @@ function pqt_crm_discovery_query($view, $source = '', $service = '', $page = 1, 
 	if ($only) { $r = $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE id = %d", $only)); return [$r, count($r)]; }
 	$views = pqt_crm_discovery_views();
 	$me = pqt_crm_me();
-	$w = [str_replace('%ME%', (string) ($me ? (int) $me->id : -1), $views[$view][1] ?? $views['todo'][1])];
+	$w = [str_replace('%ME%', (string) ($me ? (int) $me->id : -1), $views[$view][1] ?? $views['new'][1])];
 	$args = [];
 	if ($source !== '') { $w[] = 'source = %s'; $args[] = $source; }
 	if ($service !== '') { $w[] = 'service = %s'; $args[] = $service; }
 	$where = implode(' AND ', $w);
 	$total = (int) $wpdb->get_var($args ? $wpdb->prepare("SELECT COUNT(*) FROM $t WHERE $where", $args) : "SELECT COUNT(*) FROM $t WHERE $where");
-	$q = "SELECT * FROM $t WHERE $where ORDER BY relevance DESC, id DESC LIMIT %d OFFSET %d";
+	$q = "SELECT * FROM $t WHERE $where ORDER BY " . ($view === 'new' ? 'id DESC' : 'relevance DESC, id DESC') . " LIMIT %d OFFSET %d";
 	$rows = $wpdb->get_results($wpdb->prepare($q, array_merge($args, [$per, max(0, ($page - 1) * $per)])));
 	return [$rows, $total];
 }

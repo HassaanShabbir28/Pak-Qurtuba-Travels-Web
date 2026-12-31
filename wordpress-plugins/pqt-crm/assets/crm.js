@@ -121,6 +121,9 @@
         var fd = new FormData(f); fd.set('discovery_id', id);
         fetch(f.action, { method: 'POST', body: fd, credentials: 'same-origin' }).catch(function () {});
         if (li) { li.classList.remove('found__item--new'); var p = $('[data-new-pill]', li); if (p) p.remove(); }
+        // In the New tab an opened post moves to Opened (when its panel is closed).
+        var cur = $('nav.tabs .is-active');
+        if (li && cur && cur.getAttribute('data-vtab') === 'new') { li.setAttribute('data-in-view', '0'); bump('new', -1); bump('todo', 1); }
       }
     } else {
       if (!$('details.sub[open]')) document.body.classList.remove('has-drawer');
