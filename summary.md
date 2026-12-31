@@ -2,7 +2,69 @@
 
 This file records what has been done, the decisions taken and what comes next. It is updated after every task. The project rules are in `claude.md`. This file never changes those rules.
 
-Last updated: 23 December 2026
+Last updated: 31 December 2026
+
+## START HERE (for a new Claude session on any computer)
+
+If you are a new Claude session: read this section, then `claude.md`, then the latest dated entries at the end of this file, then continue. Do not redo finished work.
+
+### Where things are
+| Item | Value |
+|---|---|
+| Repo | github.com/HassaanShabbir28/Pak-Qurtuba-Travels-Web, branch `main` (never force push) |
+| WordPress theme | `wordpress-theme/pakqurtubatravels/` (ACF Pro, CF7, Yoast) |
+| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.6.1, own login at /crm/login/, not WordPress users) |
+| CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v07.php` (run on staging only) |
+| Static approved design | `static-frontend/` (backup, never edit or move) |
+| Live site | https://pakqurtubatravels.com (CRM at /crm/) |
+| Staging | https://staging.pakqurtubatravels.com (password protected, noindex) |
+| Hosting | Hostinger shared, account u982826216, plan ends 2027-12-23 |
+| Docs | `docs/` (CRM-Architecture-Audit.md, Company-Requirements PDF, Leads-Accounts-Setup-Guide PDF). `docs/CRM-User-Guide.pdf` is kept OFF GitHub on purpose (screenshots show staff emails and IPs) |
+
+### Owner's standing rules (from past sessions)
+- Talk to the owner in English or Roman Urdu mixed with English. Never Hindi-style words.
+- Never edit, stage or commit `claude.md`. Update this `summary.md` after every task and push it.
+- Never commit `pqtl-creds.txt` (never read it either), `docs/~$*.docx`, `docs/PQT_CRM_*.docx`, `docs/Phase-2-Plan*.docx`. No passwords, keys or private customer data in the repo.
+- End commits with: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Nothing paid: no card, no subscription, no paid API without the owner's written OK. Protect the company WhatsApp number from bans.
+- Hostinger: ask before any hosting change (files, DB, cron, DNS, SSL, security, payments). Read-only checks are fine.
+- Every change goes to staging first, then to live only after the owner says so. Never use Hostinger's one-click "Publish staging" (it overwrites the live database). Copy only changed files.
+- Keep live and staging in sync once the owner approves a change.
+- CRM UI: never hide tabs or pages; add short descriptions instead. Staff are non-technical.
+- CRM business rules: anyone can hand a lead to anyone with a comment. When a member leaves, their open leads go to an active Admin (not the Supervisor). Admins can create Admins; only the Supervisor edits or deletes Admins.
+- Never delete the owner's staging CRM accounts (ids 1, 36, 37, 38, 39). Delete any test account or test lead you create when done.
+- Outreach: only people who publicly ask for these services; no fake profiles, no bulk messages, no unofficial WhatsApp automation.
+
+### How deploys are done (Hostinger MCP plugin)
+1. Make a tar of the changed files locally.
+2. `hosting_files_start-upload` (path `backups/x.tar`, exact size), then send it with curl PATCH using the returned token (expect HTTP 204).
+3. `hosting_shell_run` in `domains/pakqurtubatravels.com/public_html/staging` (live is `.../public_html`): extract into `wp-content/themes` or `wp-content/plugins`, then `wp litespeed-purge all`.
+4. For live, copy the same files from `staging/wp-content/...` after the owner approves.
+- Shell calls time out at about 13 seconds; use nohup for long jobs. `proc_open` is disabled, so `wp db export` fails: use mysqldump with `wp config get`.
+- Cron (system, every minute): staging worker and live worker run `wp-content/plugins/pqt-crm/bin/worker.php`. wp-cron runs every 5 minutes.
+- Staging has Wordfence with "lock out invalid usernames" on. The staging WordPress admin username is `pakqurtubatravels` (CRM usernames do not work on wp-login). A lockout is cleared by deleting type 7 rows from the `wfblocks7` table.
+
+### Live CRM state (31 Dec 2026)
+- Accounts: Supervisor (owner) and one Admin "PQT Admin". New leads go to Admins in turn; fallback owner is PQT Admin.
+- Automation off, test mode on, no channels connected, thank-you email off. Staff reminders on (2 h, escalate 24 h). Follow-up tasks on (24 h, then 72 h, max 3). Office hours Mon to Sat 10:00 to 21:00.
+- WhatsApp: the website uses the normal company number, no API yet.
+
+### Next (waiting on the owner)
+1. **Ask the owner:** start the 3 CRM items that were missed and need no company access, on staging with mocks and test mode, no paid keys:
+   - automatic scheduled outbound search (search API adapter; real key needs approval);
+   - AI assistant engine (replies, requirement extraction, qualification, handover; real Claude API key is paid);
+   - automatic customer follow-up messages (permission, 24 h window and opt-out checks), plus mock tests and "Run discovery now" / "Test AI response" buttons.
+   A GPT prompt also asked for 17 settings tabs, load tests, latency stats and 7 extra docs: these were flagged to the owner as not needed.
+2. **Waiting for company access:** Google Business Profile Gmail login, Meta (Business Suite, Page, Instagram) login, the WhatsApp Business phone for one setup session, one Meta verification document. The owner logs in himself; Claude never types passwords. Then: Google Business Profile first, then Facebook and Instagram, then WhatsApp API.
+3. Asked on 31 Dec, no answer yet: turn off Wordfence "lock out invalid usernames" on staging?
+4. Later: calculator child and infant prices; delete staging test lead 251 when asked.
+
+### Setting up a new computer
+- Clone the repo, open the folder in VS Code with Claude Code.
+- Connect the Hostinger plugin (MCP) again and sign in; the owner must approve.
+- Git: set a repo-local identity `HassaanShabbir28` with the GitHub no-reply email.
+- For PDFs and screenshots: Node with Playwright (`npm i playwright`, `npx playwright install chromium`).
+- Local WordPress (optional): XAMPP at `E:/xampp/htdocs/pakqurtubatravels`, theme linked by a junction.
 
 ## Quick facts
 
