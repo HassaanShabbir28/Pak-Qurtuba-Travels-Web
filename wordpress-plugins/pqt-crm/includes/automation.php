@@ -100,6 +100,11 @@ function pqt_crm_run_discovery($manual = false) {
 	if (!$manual && empty($set['enabled'])) { $sum['error'] = 'Automatic search is off.'; return $sum; }
 	$prov = $set['provider'] ?? 'mock';
 	$kws = array_values(array_filter(array_map('trim', explode("\n", (string) $set['keywords']))));
+	// Pakistan first: phrases in Urdu or Roman Urdu, or naming Pakistan or its cities, come up twice as often.
+	$pk = '/pakistan|lahore|karachi|islamabad|rawalpindi|multan|faisalabad|peshawar|\b(hai|chahiye|chahye|batao|bata dein|karwana|karwani|lagwana|jana)\b|[\x{0600}-\x{06FF}]/u';
+	$weighted = [];
+	foreach ($kws as $k) { $weighted[] = $k; if (preg_match($pk, mb_strtolower($k)) && !preg_match('/[\x{0621}-\x{064A}]{2,}\s(عن|إلى|في)\b/u', $k)) $weighted[] = $k; }
+	$kws = $weighted;
 	if (!$kws) { $sum['error'] = 'No search phrases.'; return $sum; }
 	$usage = get_option('pqt_crm_search_usage', ['day' => '', 'n' => 0, 'pos' => 0]);
 	if (($usage['day'] ?? '') !== gmdate('Y-m-d')) { $usage['day'] = gmdate('Y-m-d'); $usage['n'] = 0; }
@@ -129,6 +134,26 @@ function pqt_crm_run_discovery($manual = false) {
 			if ($st === 'created') $sum['added']++; elseif ($st === 'duplicate') $sum['duplicate']++;
 		}
 	}
+	// Reddit's own search: free, does not use the Serper quota. One phrase per run, gently (Reddit limits busy callers).
+	if ($prov !== 'mock' && !empty($set['reddit_search'])) {
+		$en = array_values(array_unique(array_filter($kws, fn($k) => !preg_match('/[\x{0600}-\x{06FF}]/u', $k))));
+		if ($en) {
+			$q = $en[(int) ($usage['rpos'] ?? 0) % count($en)];
+			$usage['rpos'] = ((int) ($usage['rpos'] ?? 0) + 1) % count($en);
+			[$res, $err] = pqt_crm_reddit_search($q, (int) $set['freshness_days']);
+			$sum['reddit'] = count($res);
+			if ($err) $sum['error'] = trim($sum['error'] . ' ' . $err);
+			foreach ($res as $r) {
+				$sum['found']++;
+				$a = pqt_crm_discovery_analyse($r['text'], $r['published']);
+				$ad = in_array($a['intent'] ?? '', ['agency_ad', 'competitor', 'spam'], true) && $a['service'] !== '';
+				if (!$ad && ($a['excluded'] || $a['relevance'] < (int) $set['min_relevance'])) { $sum['low']++; continue; }
+				if ($ad) $sum['filtered'] = ($sum['filtered'] ?? 0) + 1;
+				[$id, $st] = pqt_crm_add_discovery(['source' => 'reddit', 'source_url' => $r['url'], 'enquiry' => $r['text'], 'published_at' => $r['published'], 'keyword' => $q . ' (Reddit search)', 'channels' => 'Reply on the post (by a person)'], 'automation');
+				if ($st === 'created') $sum['added']++; elseif ($st === 'duplicate') $sum['duplicate']++;
+			}
+		}
+	}
 	update_option('pqt_crm_search_usage', $usage, false);
 	update_option('pqt_crm_discovery_last', ['at' => time(), 'manual' => (bool) $manual, 'provider' => $prov] + $sum, false);
 	pqt_crm_ilog('search', 'discovery_run', $sum['error'] === '', 0, $sum['error'], $sum['added'] . ' added');
@@ -140,6 +165,22 @@ function pqt_crm_run_discovery($manual = false) {
  * own JSON view (public posts only, one request per new post, cached for a day). Facebook and the
  * others are never fetched: only the search snippet is used there.
  */
+function pqt_crm_reddit_search($q, $days) {
+	$t = $days <= 1 ? 'day' : ($days <= 7 ? 'week' : ($days <= 31 ? 'month' : 'year'));
+	$res = wp_remote_get('https://www.reddit.com/search.json?' . http_build_query(['q' => $q, 'sort' => 'new', 't' => $t, 'limit' => 15, 'type' => 'link', 'raw_json' => 1]), ['timeout' => 10, 'user-agent' => 'web:pqt-crm:1.0 (travel enquiry reader)']);
+	$code = (int) wp_remote_retrieve_response_code($res);
+	pqt_crm_ilog('search', 'reddit_search', $code === 200, $code, is_wp_error($res) ? $res->get_error_message() : ($code === 200 ? '' : 'HTTP ' . $code), '');
+	if ($code !== 200) return [[], 'Reddit did not answer (HTTP ' . $code . ').'];
+	$j = json_decode(wp_remote_retrieve_body($res), true);
+	$out = [];
+	foreach ((array) ($j['data']['children'] ?? []) as $c) {
+		$p = $c['data'] ?? [];
+		if (!empty($p['over_18']) || ($p['removed_by_category'] ?? null) !== null || empty($p['permalink'])) continue;
+		$out[] = ['url' => 'https://www.reddit.com' . $p['permalink'], 'text' => trim((string) ($p['title'] ?? '') . "\n" . mb_substr((string) ($p['selftext'] ?? ''), 0, 2000)), 'published' => !empty($p['created_utc']) ? gmdate('Y-m-d H:i:s', (int) $p['created_utc']) : ''];
+	}
+	return [$out, ''];
+}
+
 function pqt_crm_reddit_post($url) {
 	if (!preg_match('~^https?://(www\.|old\.)?reddit\.com/r/[^/]+/comments/[a-z0-9]+~i', $url, $m)) return null;
 	$key = 'pqt_rd_' . md5($m[0]);

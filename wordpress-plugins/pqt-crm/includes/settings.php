@@ -59,6 +59,7 @@ function pqt_crm_settings_defaults() {
 			'provider'       => 'mock',
 			'sites'          => "facebook.com\ninstagram.com\nx.com\nthreads.net\nreddit.com\nquora.com\nlinkedin.com/posts\ntiktok.com",
 			'competitors'    => '',
+			'reddit_search'  => 0,
 			'per_run'        => 3,
 			'daily_limit'    => 20,
 		],
@@ -296,7 +297,7 @@ function pqt_crm_handle_settings_action() {
 			$new = ['enabled' => $on('enabled'), 'keywords' => $txt('keywords', 12000), 'exclude' => $txt('exclude', 6000), 'areas' => $line('areas', 300),
 				'frequency' => in_array($p['frequency'] ?? '', ['30min', 'hourly', '2hours', 'twicedaily', 'daily'], true) ? $p['frequency'] : 'daily',
 				'freshness_days' => $int('freshness_days', 1, 90), 'min_relevance' => $int('min_relevance', 0, 100), 'review_required' => $on('review_required'),
-				'provider' => isset(pqt_crm_search_providers()[$p['provider'] ?? '']) ? $p['provider'] : 'mock', 'per_run' => $int('per_run', 1, 10), 'sites' => $txt('sites', 1000), 'competitors' => $txt('competitors', 2000), 'daily_limit' => $int('daily_limit', 1, 500)];
+				'provider' => isset(pqt_crm_search_providers()[$p['provider'] ?? '']) ? $p['provider'] : 'mock', 'per_run' => $int('per_run', 1, 10), 'sites' => $txt('sites', 1000), 'competitors' => $txt('competitors', 2000), 'reddit_search' => $on('reddit_search'), 'daily_limit' => $int('daily_limit', 1, 500)];
 			break;
 		case 'channels':
 			$new = ['whatsapp_enabled' => $on('whatsapp_enabled'), 'messenger_enabled' => $on('messenger_enabled'), 'instagram_enabled' => $on('instagram_enabled'),

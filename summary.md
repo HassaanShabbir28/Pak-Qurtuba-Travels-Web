@@ -744,3 +744,9 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Search frequency can now be every 30 minutes, every hour or every 2 hours. Staging is set to every hour, 3 searches per run, at most 72 a day. The free Serper quota of 2,500 searches lasts about a month at this rate.
 - The owner's keyword list (110 search phrases) and exclude list (69 phrases) are saved on staging. Search phrase limits were raised to 12,000 and 6,000 characters.
 - Adverts found by a search are now kept in "Filtered out" instead of being thrown away. Test run: 28 found, 11 added, 4 filtered out as adverts.
+
+## 2026-12-31 — Search pace and Reddit (staging)
+- Serper now runs every 2 hours, 3 searches per run, at most 36 a day. The free one-time quota of 2,500 searches lasts about 2 months at this rate. Serper credits do not reset every month.
+- Pakistan first: search phrases in Urdu or Roman Urdu, or naming Pakistan or its cities, now come up twice as often in the rotation.
+- A direct Reddit search was built (`pqt_crm_reddit_search`), but Reddit returns HTTP 403 to the Hostinger server for anonymous requests, so the setting is off.
+- Reddit posts still arrive through Google (Serper with site:reddit.com). The official route would be a Reddit API app (OAuth), but commercial use needs Reddit's approval. Not done; this needs an owner decision.
