@@ -178,12 +178,15 @@ function pqt_crm_install_lead_tables() {
 		found_by bigint(20) unsigned NOT NULL DEFAULT 0,
 		found_kind varchar(12) NOT NULL DEFAULT 'human',
 		reviewed_by bigint(20) unsigned NOT NULL DEFAULT 0,
+		assigned_to bigint(20) unsigned NOT NULL DEFAULT 0,
+		viewed_at datetime NULL,
 		note varchar(500) NOT NULL DEFAULT '',
 		created_at datetime NOT NULL,
 		updated_at datetime NOT NULL,
 		PRIMARY KEY  (id),
 		UNIQUE KEY url_hash (url_hash),
-		KEY status (status)
+		KEY status (status),
+		KEY assigned_to (assigned_to)
 	) $c;");
 
 	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_contacts') . " (
@@ -1043,6 +1046,51 @@ function pqt_crm_discoveries($status = '', $limit = 200) {
 	$t = pqt_crm_table('crm_discoveries');
 	if ($status !== '') return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE status = %s ORDER BY id DESC LIMIT %d", $status, $limit));
 	return $wpdb->get_results($wpdb->prepare("SELECT * FROM $t WHERE status NOT IN ('irrelevant','duplicate','closed') ORDER BY id DESC LIMIT %d", $limit));
+}
+
+/** Simple views for the Outbound page: label => SQL condition. */
+function pqt_crm_discovery_views() {
+	$open = "status IN ('discovered','relevant','review','eligible')";
+	return [
+		'new'      => ['New', "$open AND viewed_at IS NULL"],
+		'mine'     => ['Given to me', "assigned_to = %ME% AND status NOT IN ('irrelevant','duplicate','closed','converted')"],
+		'viewed'   => ['Seen, not answered', "$open AND viewed_at IS NOT NULL"],
+		'sent'     => ['Answered', "status = 'sent'"],
+		'replied'  => ['They replied', "status = 'responded'"],
+		'leads'    => ['Became leads', "status = 'converted'"],
+		'closed'   => ['Not relevant / closed', "status IN ('irrelevant','duplicate','closed')"],
+	];
+}
+
+/** Where a found post is from, by its link. */
+function pqt_crm_discovery_sources() {
+	return ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook page / post', 'instagram' => 'Instagram', 'x' => 'X (Twitter)', 'threads' => 'Threads', 'tiktok' => 'TikTok', 'linkedin' => 'LinkedIn', 'reddit' => 'Reddit', 'quora' => 'Quora', 'forum' => 'Forum / other site', 'google' => 'Google search result', 'community' => 'Community / partner', 'other' => 'Other public page', 'manual' => 'Added by hand'];
+}
+
+/** One page of found posts. Returns [rows, total]. */
+function pqt_crm_discovery_query($view, $source = '', $service = '', $page = 1, $per = 10) {
+	global $wpdb;
+	$t = pqt_crm_table('crm_discoveries');
+	$views = pqt_crm_discovery_views();
+	$me = pqt_crm_me();
+	$w = [str_replace('%ME%', (string) ($me ? (int) $me->id : -1), $views[$view][1] ?? $views['new'][1])];
+	$args = [];
+	if ($source !== '') { $w[] = 'source = %s'; $args[] = $source; }
+	if ($service !== '') { $w[] = 'service = %s'; $args[] = $service; }
+	$where = implode(' AND ', $w);
+	$total = (int) $wpdb->get_var($args ? $wpdb->prepare("SELECT COUNT(*) FROM $t WHERE $where", $args) : "SELECT COUNT(*) FROM $t WHERE $where");
+	$q = "SELECT * FROM $t WHERE $where ORDER BY relevance DESC, id DESC LIMIT %d OFFSET %d";
+	$rows = $wpdb->get_results($wpdb->prepare($q, array_merge($args, [$per, max(0, ($page - 1) * $per)])));
+	return [$rows, $total];
+}
+
+function pqt_crm_discovery_view_counts() {
+	global $wpdb;
+	$t = pqt_crm_table('crm_discoveries');
+	$me = pqt_crm_me();
+	$out = [];
+	foreach (pqt_crm_discovery_views() as $k => [$l, $cond]) $out[$k] = (int) $wpdb->get_var("SELECT COUNT(*) FROM $t WHERE " . str_replace('%ME%', (string) ($me ? (int) $me->id : -1), $cond));
+	return $out;
 }
 
 function pqt_crm_discovery_counts() {

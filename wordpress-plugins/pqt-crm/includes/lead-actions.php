@@ -256,10 +256,25 @@ function pqt_crm_handle_discovery_action() {
 	if (!$d) return ['error', 'This enquiry no longer exists.'];
 	$me = pqt_crm_me();
 
+	if ($do === 'viewed') {
+		if (!$d->viewed_at) $GLOBALS['wpdb']->update(pqt_crm_table('crm_discoveries'), ['viewed_at' => pqt_crm_now()], ['id' => $d->id]);
+		return ['success', ''];
+	}
+
+	if ($do === 'assign') {
+		$to = absint($p['assigned_to'] ?? 0);
+		$ok = $to === 0 || in_array($to, array_map(fn($a) => (int) $a->id, pqt_crm_lead_assignees()), true);
+		if (!$ok) return ['error', 'That person cannot receive enquiries.'];
+		$GLOBALS['wpdb']->update(pqt_crm_table('crm_discoveries'), ['assigned_to' => $to, 'viewed_at' => $d->viewed_at ?: pqt_crm_now(), 'updated_at' => pqt_crm_now()], ['id' => $d->id]);
+		$acc = $to ? pqt_crm_account($to) : null;
+		pqt_crm_log('discovery_assign', 'Enquiry #' . $d->id . ($acc ? ' given to ' . $acc->display_name : ' unassigned'));
+		return ['success', $acc ? 'Given to ' . $acc->display_name . '. It shows in their "Given to me" tab.' : 'Nobody is handling this post now.'];
+	}
+
 	if ($do === 'status') {
 		$st = sanitize_key($p['status'] ?? '');
 		if (!isset(pqt_crm_discovery_statuses()[$st]) || $st === 'converted') return ['error', 'Unknown status.'];
-		$fields = ['status' => $st, 'reviewed_by' => (int) $me->id, 'updated_at' => pqt_crm_now()];
+		$fields = ['status' => $st, 'reviewed_by' => (int) $me->id, 'viewed_at' => $d->viewed_at ?: pqt_crm_now(), 'updated_at' => pqt_crm_now()];
 		if (isset($p['suggested_reply'])) $fields['suggested_reply'] = mb_substr(sanitize_textarea_field((string) $p['suggested_reply']), 0, 3000);
 		$GLOBALS['wpdb']->update(pqt_crm_table('crm_discoveries'), $fields, ['id' => $d->id]);
 		pqt_crm_log('discovery_status', 'Enquiry #' . $d->id . ': ' . pqt_crm_discovery_statuses()[$st]);
@@ -281,11 +296,11 @@ function pqt_crm_handle_discovery_action() {
 			'discovery_id'     => $d->id,
 			'consent_channels' => array_map('sanitize_key', (array) ($p['consent_channels'] ?? [])),
 			'consent_note'     => sanitize_text_field((string) ($p['consent_note'] ?? '')),
-			'owner_id'         => (int) $me->id,
+			'owner_id'         => (int) ($d->assigned_to ?: $me->id),
 		], 'human');
 		if (!$id) return ['error', $how];
 		$GLOBALS['wpdb']->update(pqt_crm_table('crm_discoveries'), ['status' => 'converted', 'lead_id' => $id, 'reviewed_by' => (int) $me->id, 'updated_at' => pqt_crm_now()], ['id' => $d->id]);
-		return ['success', 'Converted to lead ' . pqt_crm_lead_ref($id) . '. It is assigned to you; hand it over with a comment if someone else should handle it.', $id];
+		return ['success', 'Converted to lead ' . pqt_crm_lead_ref($id) . '. It is assigned to ' . ($d->assigned_to && (int) $d->assigned_to !== (int) $me->id ? 'the person this post was given to' : 'you') . '; hand it over with a comment if someone else should handle it.', $id];
 	}
 	return ['error', 'Unknown action.'];
 }

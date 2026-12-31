@@ -25,9 +25,9 @@ function pqt_crm_search_providers() {
 function pqt_crm_source_from_url($url) {
 	$h = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
 	$p = strtolower((string) wp_parse_url($url, PHP_URL_PATH));
-	if (strpos($h, 'facebook.') !== false) return strpos($p, '/groups/') !== false ? 'facebook_group' : 'facebook';
-	if (strpos($h, 'reddit.') !== false) return 'reddit';
-	if (strpos($h, 'quora.') !== false) return 'quora';
+	if (strpos($h, 'facebook.') !== false) return strpos($p, '/groups/') !== false ? 'facebook_group' : 'facebook_page';
+	foreach (['instagram.' => 'instagram', 'threads.' => 'threads', 'tiktok.' => 'tiktok', 'linkedin.' => 'linkedin', 'reddit.' => 'reddit', 'quora.' => 'quora', 'twitter.' => 'x'] as $k => $v) if (strpos($h, $k) !== false) return $v;
+	if ($h === 'x.com' || substr($h, -6) === '.x.com') return 'x';
 	if ($h === '' || strpos($h, 'example.') !== false) return 'test';
 	return 'forum';
 }

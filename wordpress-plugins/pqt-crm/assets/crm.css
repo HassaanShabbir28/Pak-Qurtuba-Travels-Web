@@ -513,3 +513,8 @@ details.more>summary.card__title{margin-bottom:0}
 .bars__fill{display:block;height:100%;border-radius:99px;background:var(--navy-600);min-width:2px}
 .bars__n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 @media (max-width:560px){.bars li{grid-template-columns:1fr 2.5rem}.bars__track{grid-column:1/-1;grid-row:2}}
+.disc-filter{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.25rem 0 1rem}
+.disc-filter .input{width:auto;min-width:180px}
+.found__item--new{border-left:4px solid var(--gold-500,#c9a227)}
+.form--inline{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;margin-bottom:.8rem}
+.form--inline .field{margin:0}

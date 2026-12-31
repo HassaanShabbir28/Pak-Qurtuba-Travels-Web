@@ -5,27 +5,33 @@
  */
 defined('ABSPATH') || exit;
 $st_list  = pqt_crm_discovery_statuses();
-$status   = sanitize_key($_GET['status'] ?? '');
-if (!isset($st_list[$status])) $status = '';
-$rows     = pqt_crm_discoveries($status);
-$total    = count($rows);
+$views    = pqt_crm_discovery_views();
+$view     = sanitize_key($_GET['view'] ?? 'new');
+if (!isset($views[$view])) $view = 'new';
+$sources  = pqt_crm_discovery_sources();
+$f_src    = sanitize_key($_GET['src'] ?? '');
+if (!isset($sources[$f_src])) $f_src = '';
+$f_svc    = sanitize_key($_GET['svc'] ?? '');
+if (!isset(pqt_crm_services()[$f_svc])) $f_svc = '';
 $per      = 10;
-$pages    = max(1, (int) ceil($total / $per));
-$pg       = max(1, min($pages, (int) ($_GET['pg'] ?? 1)));
-$rows     = array_slice($rows, ($pg - 1) * $per, $per);
+$pg       = max(1, (int) ($_GET['pg'] ?? 1));
+[$rows, $found] = pqt_crm_discovery_query($view, $f_src, $f_svc, $pg, $per);
+$pages    = max(1, (int) ceil($found / $per));
+$vcounts  = pqt_crm_discovery_view_counts();
+$people   = pqt_crm_lead_assignees();
+$status   = '';
 $counts   = pqt_crm_discovery_counts();
 $services = pqt_crm_services();
 $set      = pqt_crm_settings('outbound');
 $csrf     = pqt_crm_csrf_field('discovery');
-$self     = esc_url(pqt_crm_url('discovery') . ($status ? '?status=' . $status : ''));
+$self     = esc_url(add_query_arg(array_filter(['view' => $view, 'src' => $f_src, 'svc' => $f_svc, 'pg' => $pg > 1 ? $pg : '']), pqt_crm_url('discovery')));
 $total    = array_sum($counts);
-$sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook page / post', 'instagram' => 'Instagram post', 'reddit' => 'Reddit', 'forum' => 'Forum / Q&A site', 'google' => 'Google search result', 'community' => 'Community / partner', 'other' => 'Other public page'];
 ?>
-<section class="card card--soft reveal">
-  <div class="card__head">
+<details class="card card--soft reveal more">
+  <summary class="card__head">
     <h2 class="card__title"><svg class="i"><use href="#i-search"/></svg> How outbound discovery works</h2>
     <span class="pill pill--<?php echo !empty($set['enabled']) ? 'on' : 'off'; ?>">Automatic search: <?php echo !empty($set['enabled']) ? 'on' : 'off'; ?></span>
-  </div>
+  </summary>
   <ol class="steps steps--row">
     <li><strong>Find</strong> people who publicly ask for Umrah, Hajj, tickets or visas.</li>
     <li><strong>Review</strong> whether it is a real, fresh enquiry we can help with.</li>
@@ -33,7 +39,8 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
     <li><strong>Convert</strong> to a lead when the person shares contact details or replies.</li>
   </ol>
   <p class="hint">Use the ready-made searches below to find posts, then add them here. The CRM reads each post and suggests the service, a relevance score and a reply. Posts in Facebook groups are always answered by a person from the company page. No fake profiles and no bulk messages.</p>
-</section>
+  <p class="hint">You do not need to run anything: automatic search adds new posts by itself (<?php echo esc_html(['hourly' => 'every hour', 'twicedaily' => 'twice a day', 'daily' => 'once a day'][$set['frequency']] ?? 'on a schedule'); ?>). New posts appear in the New tab. Open one to mark it seen, give it to a team member, or reply.</p>
+</details>
 
 <section class="stats stats--strip reveal" aria-label="Discovery numbers">
   <div class="stat"><span class="stat__num"><?php echo (int) $total; ?></span><span class="stat__label">Found in total</span></div>
@@ -57,20 +64,28 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
 
 <section class="card reveal">
   <div class="card__head">
-    <nav class="tabs" aria-label="Status">
-      <a class="tabs__tab<?php echo $status === '' ? ' is-active' : ''; ?>" href="<?php echo esc_url(pqt_crm_url('discovery')); ?>">Open</a>
-      <?php foreach ($st_list as $k => $l) if ($counts[$k]) : ?><a class="tabs__tab<?php echo $status === $k ? ' is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg('status', $k, pqt_crm_url('discovery'))); ?>"><?php echo esc_html($l); ?> <span class="count"><?php echo (int) $counts[$k]; ?></span></a><?php endif; ?>
+    <nav class="tabs" aria-label="Show">
+      <?php foreach ($views as $k => [$l]) : ?><a class="tabs__tab<?php echo $view === $k ? ' is-active' : ''; ?>" href="<?php echo esc_url(add_query_arg(array_filter(['view' => $k, 'src' => $f_src, 'svc' => $f_svc]), pqt_crm_url('discovery'))); ?>"><?php echo esc_html($l); ?> <span class="count"><?php echo (int) $vcounts[$k]; ?></span></a><?php endforeach; ?>
     </nav>
     <a class="btn btn--primary btn--sm" href="#add-found"><svg class="i"><use href="#i-plus"/></svg> Add a found enquiry</a>
   </div>
+  <form method="get" action="<?php echo esc_url(pqt_crm_url('discovery')); ?>" class="disc-filter">
+    <input type="hidden" name="view" value="<?php echo esc_attr($view); ?>">
+    <select class="input input--sm" name="src" aria-label="Where" onchange="this.form.submit()"><option value="">All places</option><?php foreach ($sources as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($f_src, $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select>
+    <select class="input input--sm" name="svc" aria-label="Service" onchange="this.form.submit()"><option value="">All services</option><?php foreach (pqt_crm_services() as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($f_svc, $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select>
+    <noscript><button class="btn btn--ghost btn--sm" type="submit">Filter</button></noscript>
+    <?php if ($f_src || $f_svc) : ?><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('view', $view, pqt_crm_url('discovery'))); ?>">Clear</a><?php endif; ?>
+  </form>
   <?php if ($rows) : ?>
   <ul class="found">
-    <?php foreach ($rows as $d) : $by = $d->found_by ? pqt_crm_account($d->found_by) : null; ?>
-      <li class="found__item">
+    <?php foreach ($rows as $d) : $by = $d->found_by ? pqt_crm_account($d->found_by) : null; $asg = $d->assigned_to ? pqt_crm_account($d->assigned_to) : null; ?>
+      <li class="found__item<?php echo $d->viewed_at ? '' : ' found__item--new'; ?>">
         <div class="found__head">
           <span class="tag"><?php echo esc_html($sources[$d->source] ?? $d->source); ?></span>
           <?php if ($d->service) : ?><span class="tag"><?php echo esc_html($services[$d->service]); ?></span><?php endif; ?>
           <span class="pill pill--<?php echo in_array($d->status, ['converted', 'responded'], true) ? 'on' : (in_array($d->status, ['irrelevant', 'duplicate', 'closed'], true) ? 'off' : 'warn'); ?>"><?php echo esc_html($st_list[$d->status]); ?></span>
+          <?php if (!$d->viewed_at) : ?><span class="pill pill--on">New</span><?php endif; ?>
+          <?php if ($asg) : ?><span class="tag">With <?php echo esc_html($asg->display_name); ?></span><?php endif; ?>
           <?php if ($d->relevance) : ?><span class="muted small">Relevance <?php echo (int) $d->relevance; ?>%</span><?php endif; ?>
           <time class="muted small"><?php echo esc_html(($d->found_kind === 'human' ? 'Added by ' . ($by ? $by->display_name : 'team') : 'Found automatically') . ' · ' . pqt_crm_when($d->created_at)); ?></time>
         </div>
@@ -85,8 +100,13 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
         <?php if ($d->lead_id) : ?>
           <p><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('id', $d->lead_id, pqt_crm_url('lead'))); ?>">Open lead <?php echo esc_html(pqt_crm_lead_ref($d->lead_id)); ?></a></p>
         <?php else : ?>
-        <details class="sub">
+        <details class="sub" data-viewed="<?php echo $d->viewed_at ? '' : (int) $d->id; ?>">
           <summary>Review, reply and convert</summary>
+          <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form form--inline">
+            <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="assign"><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>">
+            <label class="field"><span class="field__label">Who handles this post</span><select class="input input--sm" name="assigned_to"><option value="0">Nobody yet</option><?php foreach ($people as $pp) : ?><option value="<?php echo (int) $pp->id; ?>"<?php selected((int) $d->assigned_to, (int) $pp->id); ?>><?php echo esc_html($pp->display_name); ?></option><?php endforeach; ?></select></label>
+            <button class="btn btn--ghost btn--sm" type="submit">Give to them</button>
+          </form>
           <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form">
             <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="status"><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>">
             <label class="field"><span class="field__label">Suggested reply (as Pak Qurtuba Travels)</span><textarea class="input" name="suggested_reply" rows="3" maxlength="3000" data-copy-src><?php echo esc_textarea($d->suggested_reply ?: "Assalamualaikum! Pak Qurtuba Travels arranges " . ($d->service ? $services[$d->service] : 'Umrah and Hajj') . " packages from Pakistan with different hotel options to suit your budget. You are welcome to message us on WhatsApp at +92 311 1276454 or visit pakqurtubatravels.com for details."); ?></textarea></label>
@@ -124,15 +144,16 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
       </li>
     <?php endforeach; ?>
   </ul>
+  <form id="disc-viewed" method="post" action="<?php echo $self; // phpcs:ignore ?>" hidden><?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="viewed"><input type="hidden" name="discovery_id" value=""></form>
   <?php if ($pages > 1) : ?>
   <nav class="pager" aria-label="Pages">
-    <span class="muted small"><?php echo (int) (($pg - 1) * $per + 1); ?>–<?php echo (int) min($total, $pg * $per); ?> of <?php echo (int) $total; ?></span>
+    <span class="muted small"><?php echo (int) (($pg - 1) * $per + 1); ?>–<?php echo (int) min($found, $pg * $per); ?> of <?php echo (int) $found; ?></span>
     <?php if ($pg > 1) : ?><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('pg', $pg - 1)); ?>" rel="prev">Previous</a><?php endif; ?>
     <?php if ($pg < $pages) : ?><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('pg', $pg + 1)); ?>" rel="next">Next</a><?php endif; ?>
   </nav>
   <?php endif; ?>
   <?php else : ?>
-    <div class="state"><svg class="i state__icon"><use href="#i-search"/></svg><p>Nothing here yet. When you see someone asking online for Umrah, Hajj or tickets, add it below so it is tracked and answered.</p></div>
+    <div class="state"><svg class="i state__icon"><use href="#i-search"/></svg><p><?php echo ($f_src || $f_svc) ? 'No post matches these filters.' : ($view === 'new' ? 'No new posts. Automatic search adds them by itself; you can also add one by hand below.' : 'Nothing in this tab yet.'); ?></p></div>
   <?php endif; ?>
 </section>
 

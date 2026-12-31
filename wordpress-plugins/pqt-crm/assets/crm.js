@@ -94,6 +94,17 @@
     });
   });
 
+  /* ---------- outbound: opening a new post marks it seen (no page reload) ---------- */
+  $$('details[data-viewed]').forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      var id = d.getAttribute('data-viewed'), f = $('#disc-viewed'); if (!d.open || !id || !f) return;
+      d.setAttribute('data-viewed', '');
+      var fd = new FormData(f); fd.set('discovery_id', id);
+      fetch(f.action, { method: 'POST', body: fd, credentials: 'same-origin' }).catch(function () {});
+      var li = d.closest('.found__item'); if (li) li.classList.remove('found__item--new');
+    });
+  });
+
   /* ---------- table search ---------- */
   $$('[data-filter]').forEach(function (input) {
     var table = $(input.getAttribute('data-filter')); if (!table) return;

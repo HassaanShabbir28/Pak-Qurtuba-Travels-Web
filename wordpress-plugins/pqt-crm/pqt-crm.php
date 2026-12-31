@@ -20,7 +20,7 @@
 
 defined('ABSPATH') || exit;
 
-define('PQT_CRM_VERSION', '0.6.1');
+define('PQT_CRM_VERSION', '0.6.2');
 define('PQT_CRM_DIR', plugin_dir_path(__FILE__));
 define('PQT_CRM_URL', plugin_dir_url(__FILE__));
 define('PQT_CRM_SLUG', 'crm'); // dashboards are served at /crm/
