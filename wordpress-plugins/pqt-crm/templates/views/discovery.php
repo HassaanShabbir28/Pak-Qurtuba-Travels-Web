@@ -90,8 +90,15 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
           <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form">
             <?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="do" value="status"><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>">
             <label class="field"><span class="field__label">Suggested reply (as Pak Qurtuba Travels)</span><textarea class="input" name="suggested_reply" rows="3" maxlength="3000" data-copy-src><?php echo esc_textarea($d->suggested_reply ?: "Assalamualaikum! Pak Qurtuba Travels arranges " . ($d->service ? $services[$d->service] : 'Umrah and Hajj') . " packages from Pakistan with different hotel options to suit your budget. You are welcome to message us on WhatsApp at +92 311 1276454 or visit pakqurtubatravels.com for details."); ?></textarea></label>
-            <p class="hint">Post this from the company's own page or account, where the platform allows it. Then mark it as Communication sent.</p>
+            <?php
+            $real = $d->source_url !== '' && strpos($d->source_url, '.example.com/') === false;
+            $wa = '';
+            if (preg_match('/(?:\+?92|0)\s?3\d{2}[\s-]?\d{7}/', $d->enquiry, $pm)) { $n = preg_replace('/\D/', '', $pm[0]); $wa = '92' . substr($n, -10); }
+            ?>
+            <p class="hint">Quick reply: the button copies the reply and opens the post. On the post, click the comment box, press Ctrl+V and post it from the company page. Then mark it as Communication sent.<?php echo $wa ? ' The WhatsApp button opens a chat with the number they shared, with the reply already typed: you press Send yourself.' : ''; ?></p>
             <div class="btn-row">
+              <?php if ($real) : ?><button class="btn btn--primary btn--sm" type="button" data-copy-open="<?php echo esc_url($d->source_url); ?>">Copy reply &amp; open post</button><?php endif; ?>
+              <?php if ($wa) : ?><button class="btn btn--primary btn--sm" type="button" data-wa="<?php echo esc_attr($wa); ?>">WhatsApp them</button><?php endif; ?>
               <button class="btn btn--ghost btn--sm" type="button" data-copy>Copy reply</button>
               <button class="btn btn--ghost btn--sm" type="submit" name="status" value="sent">Communication sent</button>
               <button class="btn btn--ghost btn--sm" type="submit" name="status" value="responded">They replied</button>

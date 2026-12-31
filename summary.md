@@ -716,3 +716,4 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Stronger advert filter (agency offers, price lists, phone numbers without a question). First real runs on staging: 24 relevant public posts kept, ads removed. Demo posts deleted.
 - Google Programmable Search engine cx kept but unused; Google Cloud "My First Project" has Custom Search API enabled, no billing.
 - Outbound discovery page now shows 10 posts per page with Previous/Next.
+- Outbound quick reply: "Copy reply & open post" (copies reply, opens the post; staff pastes with Ctrl+V) and "WhatsApp them" when the post has a Pakistani mobile number (opens wa.me with the reply typed; staff presses Send). Human always sends.

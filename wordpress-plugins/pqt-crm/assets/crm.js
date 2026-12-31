@@ -82,6 +82,18 @@
     });
   });
 
+  /* ---------- outbound quick reply: copy + open post, or WhatsApp with the reply typed ---------- */
+  $$('[data-copy-open],[data-wa]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var src = $('[data-copy-src]', b.closest('form')); if (!src) return;
+      var url = b.getAttribute('data-copy-open');
+      if (!url) url = 'https://wa.me/' + b.getAttribute('data-wa') + '?text=' + encodeURIComponent(src.value);
+      if (navigator.clipboard) navigator.clipboard.writeText(src.value).catch(function () {});
+      var w = window.open(url, '_blank', 'noopener');
+      var t = b.textContent; b.textContent = b.hasAttribute('data-wa') ? 'Opened: press Send' : 'Copied: paste with Ctrl+V'; setTimeout(function () { b.textContent = t; }, 4000);
+    });
+  });
+
   /* ---------- table search ---------- */
   $$('[data-filter]').forEach(function (input) {
     var table = $(input.getAttribute('data-filter')); if (!table) return;
