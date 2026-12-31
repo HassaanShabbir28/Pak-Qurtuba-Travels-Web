@@ -8,6 +8,11 @@ $st_list  = pqt_crm_discovery_statuses();
 $status   = sanitize_key($_GET['status'] ?? '');
 if (!isset($st_list[$status])) $status = '';
 $rows     = pqt_crm_discoveries($status);
+$total    = count($rows);
+$per      = 10;
+$pages    = max(1, (int) ceil($total / $per));
+$pg       = max(1, min($pages, (int) ($_GET['pg'] ?? 1)));
+$rows     = array_slice($rows, ($pg - 1) * $per, $per);
 $counts   = pqt_crm_discovery_counts();
 $services = pqt_crm_services();
 $set      = pqt_crm_settings('outbound');
@@ -112,6 +117,13 @@ $sources  = ['facebook_group' => 'Facebook group', 'facebook_page' => 'Facebook 
       </li>
     <?php endforeach; ?>
   </ul>
+  <?php if ($pages > 1) : ?>
+  <nav class="pager" aria-label="Pages">
+    <span class="muted small"><?php echo (int) (($pg - 1) * $per + 1); ?>–<?php echo (int) min($total, $pg * $per); ?> of <?php echo (int) $total; ?></span>
+    <?php if ($pg > 1) : ?><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('pg', $pg - 1)); ?>" rel="prev">Previous</a><?php endif; ?>
+    <?php if ($pg < $pages) : ?><a class="btn btn--ghost btn--sm" href="<?php echo esc_url(add_query_arg('pg', $pg + 1)); ?>" rel="next">Next</a><?php endif; ?>
+  </nav>
+  <?php endif; ?>
   <?php else : ?>
     <div class="state"><svg class="i state__icon"><use href="#i-search"/></svg><p>Nothing here yet. When you see someone asking online for Umrah, Hajj or tickets, add it below so it is tracked and answered.</p></div>
   <?php endif; ?>

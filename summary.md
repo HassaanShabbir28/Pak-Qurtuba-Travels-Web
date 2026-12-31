@@ -715,3 +715,4 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - New Outbound setting "Search only these websites": facebook.com, instagram.com, x.com, threads.net, reddit.com, quora.com, linkedin.com/posts, tiktok.com.
 - Stronger advert filter (agency offers, price lists, phone numbers without a question). First real runs on staging: 24 relevant public posts kept, ads removed. Demo posts deleted.
 - Google Programmable Search engine cx kept but unused; Google Cloud "My First Project" has Custom Search API enabled, no billing.
+- Outbound discovery page now shows 10 posts per page with Previous/Next.
