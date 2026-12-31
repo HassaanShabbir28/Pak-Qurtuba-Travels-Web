@@ -31,7 +31,7 @@ function pqt_crm_load() {
 	static $loaded = null;
 	if ($loaded !== null) return $loaded;
 	$loaded = false;
-	foreach (['helpers', 'accounts', 'roles', 'mfa', 'session', 'tokens', 'activity', 'team', 'self', 'settings', 'queue', 'channels', 'leads', 'lead-actions', 'intake', 'webhooks', 'router', 'cli'] as $m) {
+	foreach (['helpers', 'accounts', 'roles', 'mfa', 'session', 'tokens', 'activity', 'team', 'self', 'settings', 'queue', 'channels', 'leads', 'lead-actions', 'intake', 'webhooks', 'automation', 'router', 'cli'] as $m) {
 		require_once PQT_CRM_DIR . 'includes/' . $m . '.php';
 	}
 	return $loaded = true;

@@ -56,6 +56,9 @@ function pqt_crm_settings_defaults() {
 			'freshness_days' => 14,
 			'min_relevance'  => 60,
 			'review_required'=> 1,
+			'provider'       => 'mock',
+			'per_run'        => 3,
+			'daily_limit'    => 20,
 		],
 		'channels' => [
 			'whatsapp_enabled'  => 0,
@@ -74,6 +77,8 @@ function pqt_crm_settings_defaults() {
 			'questions'    => "Which service do you need: Hajj, Umrah or something else?\nWhen are you planning to travel?\nHow many adults, children and infants?\nWhich city will you depart from?\nWhich hotel category do you prefer?\nWhat is your approximate budget?\nWould you like to speak with a travel consultant?",
 			'handover'     => ['call_request', 'booking', 'discount', 'missing_price', 'complex', 'complaint', 'ready'],
 			'disclaimer'   => 'Prices and availability are confirmed by our team before booking.',
+			'model'        => 'claude-haiku-5-5',
+			'daily_limit'  => 200,
 		],
 		'followups' => [
 			'enabled'       => 0,
@@ -81,6 +86,9 @@ function pqt_crm_settings_defaults() {
 			'then_every_h'  => 72,
 			'max'           => 3,
 			'quiet_hours'   => 1,
+			'customer_enabled' => 0,
+			'customer_text'    => 'Assalamualaikum {name}! This is Pak Qurtuba Travels following up on your enquiry. Do you still need help with it? Reply here and our team will assist you. Reply STOP to stop these messages.',
+			'wa_template'      => '',
 		],
 		'assignment' => [
 			'strategy'      => 'manual',
@@ -127,6 +135,9 @@ function pqt_crm_secret_fields() {
 		]],
 		'google' => ['Google Ads lead forms', [
 			'google_lead_key' => ['Lead form webhook key', 'The key you enter in Google Ads > lead form > webhook.'],
+		]],
+		'search' => ['Outbound search', [
+			'brave_key'       => ['Brave Search API key', 'For automatic outbound search through Brave (has a free monthly quota).'],
 			'google_cse_key'  => ['Search API key', 'For outbound discovery through Google Programmable Search (free daily quota).'],
 			'google_cse_cx'   => ['Search engine ID', 'The cx value of the Programmable Search engine.'],
 		]],
@@ -222,6 +233,25 @@ function pqt_crm_handle_settings_action() {
 		return $ok ? ['success', 'The job will run again within a minute.'] : ['error', 'That job is not waiting for a retry.'];
 	}
 
+	// Outbound: run one search now (works even when the schedule is off).
+	if (isset($p['run_discovery'])) {
+		$r = pqt_crm_run_discovery(true);
+		pqt_crm_log('discovery_run', 'Ran outbound search by hand: ' . $r['added'] . ' added');
+		$msg = 'Searched ' . $r['searched'] . ' phrase(s): ' . $r['found'] . ' results, ' . $r['added'] . ' new for review, ' . $r['duplicate'] . ' already seen, ' . $r['low'] . ' not relevant.';
+		return [$r['error'] && !$r['searched'] ? 'error' : 'success', $msg . ($r['error'] ? ' Note: ' . $r['error'] : '')];
+	}
+
+	// AI: try a customer message without sending anything.
+	if (isset($p['ai_test'])) {
+		$q = $txt('ai_test', 1000);
+		if ($q === '') return ['error', 'Type a customer message to test.'];
+		$o = pqt_crm_ai_process(0, true, $q);
+		if (!empty($o['error'])) return ['error', $o['error']];
+		$req = [];
+		foreach ((array) $o['requirements'] as $k => $v) if ($v) $req[] = $k . ': ' . (is_scalar($v) ? $v : '');
+		return ['success', 'AI reply (' . $o['engine'] . ', ' . $o['language'] . '): "' . $o['reply'] . '" | Found: ' . ($req ? implode(', ', $req) : 'nothing') . ' | Status: ' . pqt_crm_label(pqt_crm_qualifications(), $o['qualification']) . ($o['handover'] ? ' | Hands over to a person: ' . ($o['handover_reason'] ?: 'yes') : '') . ($o['rejected'] ? ' | Safety check replaced the reply: ' . $o['rejected'] : '') . ' | Nothing was sent.'];
+	}
+
 	// The emergency stop has its own button and works from any tab.
 	if (isset($p['emergency'])) {
 		$g = pqt_crm_settings('general');
@@ -262,7 +292,8 @@ function pqt_crm_handle_settings_action() {
 		case 'outbound':
 			$new = ['enabled' => $on('enabled'), 'keywords' => $txt('keywords', 5000), 'exclude' => $txt('exclude', 2000), 'areas' => $line('areas', 300),
 				'frequency' => in_array($p['frequency'] ?? '', ['hourly', 'twicedaily', 'daily'], true) ? $p['frequency'] : 'daily',
-				'freshness_days' => $int('freshness_days', 1, 90), 'min_relevance' => $int('min_relevance', 0, 100), 'review_required' => $on('review_required')];
+				'freshness_days' => $int('freshness_days', 1, 90), 'min_relevance' => $int('min_relevance', 0, 100), 'review_required' => $on('review_required'),
+				'provider' => isset(pqt_crm_search_providers()[$p['provider'] ?? '']) ? $p['provider'] : 'mock', 'per_run' => $int('per_run', 1, 10), 'daily_limit' => $int('daily_limit', 1, 500)];
 			break;
 		case 'channels':
 			$new = ['whatsapp_enabled' => $on('whatsapp_enabled'), 'messenger_enabled' => $on('messenger_enabled'), 'instagram_enabled' => $on('instagram_enabled'),
@@ -273,10 +304,11 @@ function pqt_crm_handle_settings_action() {
 			$new = ['enabled' => $on('enabled'), 'provider' => in_array($p['provider'] ?? '', ['', 'anthropic', 'openai', 'google'], true) ? $p['provider'] : '',
 				'tone' => $txt('tone', 600), 'languages' => array_values(array_intersect((array) ($p['languages'] ?? []), ['en', 'ur', 'roman_ur'])),
 				'questions' => $txt('questions', 3000), 'handover' => array_values(array_intersect((array) ($p['handover'] ?? []), array_keys(pqt_crm_handover_reasons()))),
-				'disclaimer' => $txt('disclaimer', 400)];
+				'disclaimer' => $txt('disclaimer', 400), 'model' => preg_replace('/[^a-z0-9.\-]/', '', (string) ($p['model'] ?? '')) ?: 'claude-haiku-5-5', 'daily_limit' => $int('daily_limit', 1, 5000)];
 			break;
 		case 'followups':
-			$new = ['enabled' => $on('enabled'), 'first_after_h' => $int('first_after_h', 1, 720), 'then_every_h' => $int('then_every_h', 12, 720), 'max' => $int('max', 0, 5), 'quiet_hours' => $on('quiet_hours')];
+			$new = ['enabled' => $on('enabled'), 'first_after_h' => $int('first_after_h', 1, 720), 'then_every_h' => $int('then_every_h', 12, 720), 'max' => $int('max', 0, 5), 'quiet_hours' => $on('quiet_hours'),
+				'customer_enabled' => $on('customer_enabled'), 'customer_text' => $txt('customer_text', 700), 'wa_template' => $line('wa_template', 80)];
 			break;
 		case 'assignment':
 			$ids = array_map('intval', (array) ($p['pool'] ?? []));

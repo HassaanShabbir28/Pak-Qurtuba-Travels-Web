@@ -121,6 +121,11 @@ $sw = function ($name, $label, $help, $on) {
           <label class="field"><span class="field__label">Minimum relevance (%)</span><input class="input" type="number" name="min_relevance" min="0" max="100" value="<?php echo (int) $s['min_relevance']; ?>"></label>
         </div>
         <?php $sw('review_required', 'A person reviews every found enquiry', 'Recommended. Nothing found automatically is answered before a team member checks it.', (bool) $s['review_required']); ?>
+        <div class="form-grid">
+          <label class="field"><span class="field__label">Search service</span><select class="input" name="provider"><?php foreach (pqt_crm_search_providers() as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($s['provider'] ?? 'mock', $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select><span class="hint">Keys go in Connections. Test data shows sample posts so you can see how it works.</span></label>
+          <label class="field"><span class="field__label">Phrases searched per run</span><input class="input" type="number" name="per_run" min="1" max="10" value="<?php echo (int) ($s['per_run'] ?? 3); ?>"><span class="hint">Phrases are taken in turn, a few each run.</span></label>
+          <label class="field"><span class="field__label">Most searches per day</span><input class="input" type="number" name="daily_limit" min="1" max="500" value="<?php echo (int) ($s['daily_limit'] ?? 20); ?>"><span class="hint">Keeps use inside the free quota.</span></label>
+        </div>
 
       <?php elseif ($tab === 'channels') : ?>
         <?php $sw('whatsapp_enabled', 'WhatsApp', 'Official WhatsApp Business Platform on the company number. Never WhatsApp Web bots.', (bool) $s['whatsapp_enabled']); ?>
@@ -160,21 +165,28 @@ $sw = function ($name, $label, $help, $on) {
 
       <?php elseif ($tab === 'ai') : ?>
         <?php $sw('enabled', 'AI assistant on', 'Understands customer messages, answers from approved company data and asks qualification questions. Needs an AI key; costs are billed by the provider.', (bool) $s['enabled']); ?>
-        <label class="field"><span class="field__label">AI provider</span><select class="input" name="provider"><?php foreach (['' => 'Not chosen yet', 'anthropic' => 'Anthropic (Claude)', 'openai' => 'OpenAI', 'google' => 'Google (Gemini)'] as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($s['provider'], $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
+        <label class="field"><span class="field__label">AI provider</span><select class="input" name="provider"><?php foreach (['' => 'Free built-in answers (no key, no cost)', 'anthropic' => 'Anthropic (Claude, needs a key)', 'openai' => 'OpenAI (not built yet)', 'google' => 'Google Gemini (not built yet)'] as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($s['provider'], $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
         <label class="field"><span class="field__label">How it should talk</span><textarea class="input" name="tone" rows="2" maxlength="600"><?php echo esc_textarea($s['tone']); ?></textarea></label>
         <fieldset class="field"><legend class="field__label">Languages</legend><div class="checks"><?php foreach (['en' => 'English', 'ur' => 'Urdu', 'roman_ur' => 'Roman Urdu'] as $k => $l) : ?><label class="check"><input type="checkbox" name="languages[]" value="<?php echo esc_attr($k); ?>"<?php checked(in_array($k, (array) $s['languages'], true)); ?>> <?php echo esc_html($l); ?></label><?php endforeach; ?></div></fieldset>
         <label class="field"><span class="field__label">Qualification questions (one per line, asked one or two at a time)</span><textarea class="input" name="questions" rows="7" maxlength="3000"><?php echo esc_textarea($s['questions']); ?></textarea></label>
         <fieldset class="field"><legend class="field__label">Hand over to a person when</legend><div class="checks checks--col"><?php foreach (pqt_crm_handover_reasons() as $k => $l) : ?><label class="check"><input type="checkbox" name="handover[]" value="<?php echo esc_attr($k); ?>"<?php checked(in_array($k, (array) $s['handover'], true)); ?>> <?php echo esc_html($l); ?></label><?php endforeach; ?></div></fieldset>
+        <div class="form-grid">
+          <label class="field"><span class="field__label">AI model</span><input class="input" name="model" maxlength="60" value="<?php echo esc_attr($s['model'] ?? 'claude-haiku-5-5'); ?>"><span class="hint">Only used with a key. Haiku is the cheapest.</span></label>
+          <label class="field"><span class="field__label">Most AI replies per day</span><input class="input" type="number" name="daily_limit" min="1" max="5000" value="<?php echo (int) ($s['daily_limit'] ?? 200); ?>"><span class="hint">After this the free built-in answers are used, so costs stay capped.</span></label>
+        </div>
         <label class="field"><span class="field__label">Note added to prices</span><input class="input" name="disclaimer" maxlength="400" value="<?php echo esc_attr($s['disclaimer']); ?>"></label>
         <p class="hint">Company knowledge (packages, prices, hotels, inclusions, FAQs) is read live from the website's package data, so the assistant always uses the latest approved prices. It never invents prices, dates or discounts and never claims to be a person.</p>
 
       <?php elseif ($tab === 'followups') : ?>
-        <?php $sw('enabled', 'Automatic follow-ups on', 'When a customer has not been contacted for a while, the lead\'s owner gets a follow-up task in My tasks. Nothing is sent to the customer by itself.', (bool) $s['enabled']); ?>
+        <?php $sw('enabled', 'Automatic follow-ups on', 'When a customer has not been contacted for a while, the lead\'s owner gets a follow-up task in My tasks. ', (bool) $s['enabled']); ?>
         <div class="form-grid">
           <label class="field"><span class="field__label">First follow-up after (hours without reply)</span><input class="input" type="number" name="first_after_h" min="1" max="720" value="<?php echo (int) $s['first_after_h']; ?>"></label>
           <label class="field"><span class="field__label">Then every (hours)</span><input class="input" type="number" name="then_every_h" min="12" max="720" value="<?php echo (int) $s['then_every_h']; ?>"></label>
           <label class="field"><span class="field__label">At most (follow-ups per lead)</span><input class="input" type="number" name="max" min="0" max="5" value="<?php echo (int) $s['max']; ?>"></label>
         </div>
+        <?php $sw('customer_enabled', 'Also send the customer a follow-up message', 'Sent on the customer\'s last chat channel (WhatsApp, Messenger, Instagram or email) only when allowed: not opted out, consent given, chat window open, automation on. In test mode messages are only simulated.', (bool) ($s['customer_enabled'] ?? 0)); ?>
+        <label class="field"><span class="field__label">Follow-up message text</span><textarea class="input" name="customer_text" rows="3" maxlength="700"><?php echo esc_textarea($s['customer_text'] ?? ''); ?></textarea><span class="hint">{name} becomes the customer's first name. Keep the STOP line.</span></label>
+        <label class="field"><span class="field__label">WhatsApp template name (optional)</span><input class="input" name="wa_template" maxlength="80" value="<?php echo esc_attr($s['wa_template'] ?? ''); ?>"><span class="hint">Needed by WhatsApp when the 24 hour chat window is closed. Created and approved in Meta WhatsApp Manager.</span></label>
         <?php $sw('quiet_hours', 'Only during business hours', 'Tasks are only added Monday to Saturday, 10:00 to 21:00.', (bool) $s['quiet_hours']); ?>
         <p class="hint">Only for leads someone is working on (Contacted to Booking pending) that have no open task. Follow-ups always stop when the customer opts out, says they are not interested, books, when a team member takes over, when the limit is reached, or when the channel no longer allows a message.</p>
 
@@ -206,6 +218,17 @@ $sw = function ($name, $label, $help, $on) {
 
       <?php if (empty($skip_save)) : ?><div class="form-actions"><button class="btn btn--primary" type="submit">Save <?php echo esc_html(strtolower($tabs[$tab][0])); ?></button></div>
     </form><?php endif; ?>
+    <?php if ($tab === 'outbound') : $dl = get_option('pqt_crm_discovery_last'); ?>
+      <h3 class="form-sec">Run a search now</h3>
+      <p class="hint">Last run: <?php echo $dl ? esc_html(pqt_crm_when(gmdate('Y-m-d H:i:s', (int) $dl['at'])) . ' · ' . (int) $dl['added'] . ' new · ' . ($dl['error'] ?: 'no errors')) : 'never'; ?>. New finds appear on Outbound discovery for review.</p>
+      <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form"><?php echo $csrf . $hid; // phpcs:ignore ?><button class="btn btn--ghost" type="submit" name="run_discovery" value="1">Run discovery now</button></form>
+    <?php elseif ($tab === 'ai') : ?>
+      <h3 class="form-sec">Test AI response</h3>
+      <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form"><?php echo $csrf . $hid; // phpcs:ignore ?>
+        <label class="field"><span class="field__label">Customer message</span><textarea class="input" name="ai_test" rows="2" maxlength="1000" placeholder="March mein 4 log Lahore se Umrah jana hai, price kya hai?"></textarea><span class="hint">Shows what the assistant would reply. Nothing is sent and no lead is changed.</span></label>
+        <div class="form-actions"><button class="btn btn--ghost" type="submit">Test AI response</button></div>
+      </form>
+    <?php endif; ?>
     <?php endif; ?>
   </section>
 </div>

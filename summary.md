@@ -52,11 +52,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 - WhatsApp: the website uses the normal company number, no API yet.
 
 ### Next (waiting on the owner)
-1. **Ask the owner:** start the 3 CRM items that were missed and need no company access, on staging with mocks and test mode, no paid keys:
-   - automatic scheduled outbound search (search API adapter; real key needs approval);
-   - AI assistant engine (replies, requirement extraction, qualification, handover; real Claude API key is paid);
-   - automatic customer follow-up messages (permission, 24 h window and opt-out checks), plus mock tests and "Run discovery now" / "Test AI response" buttons.
-   A GPT prompt also asked for 17 settings tabs, load tests, latency stats and 7 extra docs: these were flagged to the owner as not needed.
+1. **Ask the owner:** approve copying the 3 new automation items (built and tested on staging 31 Dec, see log) to live. All stay switched off on live until the owner turns them on.
 2. **Waiting for company access:** Google Business Profile Gmail login, Meta (Business Suite, Page, Instagram) login, the WhatsApp Business phone for one setup session, one Meta verification document. The owner logs in himself; Claude never types passwords. Then: Google Business Profile first, then Facebook and Instagram, then WhatsApp API.
 3. Asked on 31 Dec, no answer yet: turn off Wordfence "lock out invalid usernames" on staging?
 4. Later: calculator child and infant prices; delete staging test lead 251 when asked.
@@ -704,3 +700,10 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 
 ## 2026-12-31: Folder organised
 - Nothing deleted. Moved: audit to `docs/architecture/`, PDF guides to `docs/guides/`, package-calculator.md and the .docx files to `docs/requirements/`, the credentials file to `private/` (added to .gitignore with the off-GitHub guide). README link updated. `claude.md`, `summary.md` and the Vercel files stay at the root because tools need them there.
+
+## 2026-12-31: 3 automation items built on staging (not on live yet)
+- New `pqt-crm/includes/automation.php` (loaded after webhooks), mock fixtures in `pqt-crm/data/mock-search.json`.
+- **Automatic outbound search:** providers Test data (mock, test mode only), Brave Search, Google Programmable Search. Takes a few phrases in turn per run, daily limit, scores with the existing analyser, stores relevant finds for review (never auto-answered). Scheduled through the queue by Settings > Outbound frequency. "Run discovery now" button on Settings > Outbound. New Connections group "Outbound search" (Brave key + the Google search key/engine id moved there).
+- **AI assistant:** free built-in engine (English, Urdu, Roman Urdu; fills empty lead fields, sets qualification, one question at a time, live calculator prices) or Anthropic Claude with a key (model setting, default claude-haiku-5-5, daily cap, falls back to built-in). Safety check: no booking confirmation, no price not in approved data. Handover replies first, then pauses AI and adds a call task. Runs on every customer message when AI is on. "Test AI response" box on Settings > AI (sends nothing).
+- **Customer follow-up messages:** optional switch in Settings > Follow-ups with message text ({name}, STOP line) and optional WhatsApp template; sent through the normal send rules (opt-out, consent, 24 h window, emergency stop, test mode simulates).
+- Tested on staging: mock search added 5 finds, second run 0 (duplicates), job post and old post filtered; AI tests in all 3 languages; handover pauses AI; paused chat, opt-out and emergency stop all block sends. Test lead removed, settings restored. The 5 "[Mock test data]" finds stay on staging Outbound for the owner to see; delete at final cleanup.

@@ -223,6 +223,7 @@ function pqt_crm_schedule_periodic() {
 	pqt_crm_queue('health', [], 'health-' . gmdate('Y-m-d-H'), 0, 9);
 	pqt_crm_queue('remind', [], 'remind-' . gmdate('Y-m-d-H') . '-' . intdiv((int) gmdate('i'), 15), 0, 6);
 	pqt_crm_queue('followup', [], 'followup-' . gmdate('Y-m-d-H'), 0, 6);
+	do_action('pqt_crm_schedule_periodic');
 }
 
 /* ---------- follow-ups ---------- */
@@ -231,7 +232,8 @@ function pqt_crm_schedule_periodic() {
  * Every hour: a lead that is being worked on, with no open task and no contact for a while, gets a
  * follow-up task for its owner (Settings › Follow-ups). First after "first_after_h" hours, then every
  * "then_every_h" hours, at most "max" times. Never for opted-out, lost, closed or booked leads.
- * This only creates tasks for staff; it does not message customers.
+ * Creates tasks for staff. If "customer_enabled" is on it also queues a follow-up message to the
+ * customer through pqt_crm_send(), which checks opt-out, consent, the 24 h window and test mode.
  */
 function pqt_crm_followups_due($limit = 100) {
 	$set = pqt_crm_settings('followups');
@@ -275,6 +277,7 @@ add_filter('pqt_crm_job_followup', function () {
 		pqt_crm_add_task($r->id, $r->owner_id, 'follow_up', pqt_crm_now(),
 			"Follow-up $k of " . (int) $set['max'] . ": no contact since $since. Call or message the customer. If they are not interested, mark the lead Lost.", 'automation');
 		pqt_crm_lead_event($r->id, 'system', "Follow-up $k of " . (int) $set['max'] . ' added for ' . $acc->display_name . ' (no contact since ' . $since . ').', [], 'automation');
+		if (!empty($set['customer_enabled']) && function_exists('pqt_crm_followup_message')) pqt_crm_followup_message($r->id, $k);
 	}
 	return true;
 }, 10, 3);
