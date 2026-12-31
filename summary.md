@@ -750,3 +750,26 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Pakistan first: search phrases in Urdu or Roman Urdu, or naming Pakistan or its cities, now come up twice as often in the rotation.
 - A direct Reddit search was built (`pqt_crm_reddit_search`), but Reddit returns HTTP 403 to the Hostinger server for anonymous requests, so the setting is off.
 - Reddit posts still arrive through Google (Serper with site:reddit.com). The official route would be a Reddit API app (OAuth), but commercial use needs Reddit's approval. Not done; this needs an owner decision.
+
+## 2026-12-31 — SQA done, CRM 0.6.4 LIVE (owner approved)
+- **SQA on staging, as Admin Copy in the browser:**
+  - Outbound: giving a post to someone and Make lead both worked; the lead went to the person the post was given to.
+  - Lead page, all passed: details, qualification, note, task, message, consent, stage, handover, AI pause, opt-out.
+  - Leads list: all 8 tabs open.
+  - Inbox, reports, activity, team and overview pages load.
+- **Role tests:** all 5 roles were checked with temporary sessions, which were removed afterwards. A Team Member cannot post a note on someone else's lead: the attempt was blocked and no event was saved.
+- **Bug fixed:** opting out a customer who has booked used to change the stage to "Opted out". Now the booking stays and only messages stop.
+- **Old posts:**
+  - Google now only gives results from the past week (it was the past month).
+  - A post that only names past years (e.g. "Hajj 2024") counts as old and is skipped.
+  - A post with no date shows "Post date unknown".
+- **More advert signals:** deal, winning, giveaway, "fast approaching", ALL CAPS headlines, "2.7M" price headlines, and agent-rate posts.
+- **Live deploy:**
+  - Backups first: ~/backups/live-db-20261231.sql (full database) and ~/backups/live-pqt-crm-0.6.1-20261231.tar (old plugin).
+  - Plugin 0.6.4 copied to live and the database upgraded.
+  - Outbound settings, the 110 keywords and 69 excludes, and the Serper key were moved to live server-side. The key was never shown.
+  - 47 posts were copied from staging (33 New, 14 Filtered out).
+  - Live search: every 2 hours, 3 searches per run, at most 36 a day. The live worker runs every minute. The first live run added 3 posts and filtered out 3 adverts.
+  - **Staging search is OFF**, so the free Serper searches are only used by live.
+  - Live test mode stays ON, so no automatic customer messages are sent. Messaging needs the company accounts (Meta, WhatsApp) first.
+- **Rollback:** restore the plugin tar into wp-content/plugins/pqt-crm and import the SQL backup.

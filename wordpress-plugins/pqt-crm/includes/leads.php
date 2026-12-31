@@ -1023,7 +1023,15 @@ function pqt_crm_discovery_analyse($text, $published = '') {
 	elseif ($ci['intent'] === 'ambiguous') { $flags[] = $ci['reason']; $score -= 10; }
 	else $score += 10;
 	if ($excl !== '') { $flags[] = 'Has an excluded word: "' . $excl . '".'; $score -= 50; }
-	if ($published && ($ts = strtotime($published)) && $ts < time() - max(1, (int) ($set['freshness_days'] ?? 14)) * DAY_IN_SECONDS) { $flags[] = 'Older than ' . (int) $set['freshness_days'] . ' days, may be stale.'; $score -= 20; }
+	$old = false;
+	if ($published && ($ts = strtotime($published)) && $ts < time() - max(1, (int) ($set['freshness_days'] ?? 14)) * DAY_IN_SECONDS) { $flags[] = 'Older than ' . (int) $set['freshness_days'] . ' days.'; $score -= 40; $old = true; }
+	// No date from Google: a post that only names past years ("Hajj 2024", "Ramadan 2025") is an old post.
+	$yr = (int) gmdate('Y');
+	if (!$old && preg_match_all('/\b(20[12]\d)\b/', $t, $ym)) {
+		$ys = array_map('intval', $ym[1]);
+		if (max($ys) < $yr) { $flags[] = 'Talks about ' . max($ys) . ', so it is an old post.'; $score -= 40; $old = true; }
+	}
+	if (!$published && !$old) $flags[] = 'Post date unknown: check it on the post.';
 	$score = max(0, min(100, $score));
 	$names = pqt_crm_services();
 	$what = $service ? $names[$service] : 'Umrah and Hajj';
@@ -1070,7 +1078,7 @@ function pqt_crm_intent_classify($text, $has_service = true, $url = '') {
 	[$sp, $sp_hit] = $count(['crypto', 'bitcoin', 'forex', 'earn money', 'work from home', 'loan offer', 'casino', 'betting', 'onlyfans', 'free followers', 'giveaway winner']);
 	if ($sp) return ['intent' => 'spam', 'reason' => 'Spam words: ' . implode(', ', $sp_hit) . '.', 'signals' => 'spam: ' . implode(', ', $sp_hit)];
 
-	[$b, $b_hit] = $count([' i need', ' i am looking', " i'm looking", ' im looking', ' we need', ' we are looking', " we're looking", ' looking for a ', ' looking for an ', ' looking for good', ' looking for reliable', ' looking for trusted',
+	[$b, $b_hit] = $count([' i need', ' needed ', ' needed for', ' i want ', 'want to know', ' need help', ' i am looking', " i'm looking", ' im looking', ' we need', ' we are looking', " we're looking", ' looking for a ', ' looking for an ', ' looking for good', ' looking for reliable', ' looking for trusted',
 		' mujhe ', ' mujhay ', ' humein ', ' hamein ', ' hum ne ', ' humne ', ' mera ', ' meri ', ' mere ', ' my family', ' my parents', ' my mother', ' my father', ' my wife', ' my husband', ' for my ', ' ammi ', ' abbu ', ' walida', ' walid ',
 		' jana hai', ' jaana hai', ' jana chahte', ' karna hai', ' plan kar rah', ' planning to', ' planning for', ' want to go', ' want to perform', ' going for umrah', ' first time',
 		'recommend', 'suggest', 'anyone know', 'anyone has', 'anyone recommend', 'has anyone', 'any reliable', 'any trusted', 'any good', 'koi bata', 'koi achi', 'koi acha', 'kisi ko pata', 'kisi ne', 'koi agent', 'bata sakta', 'bata sakti', 'bata dain', 'bata den', 'batayen', 'guide kar', 'help me', 'please help', 'please suggest', 'advice', 'experience with',
@@ -1081,6 +1089,7 @@ function pqt_crm_intent_classify($text, $has_service = true, $url = '') {
 		'limited seats', 'seats available', 'seats left', 'hurry', 'special offer', 'jumbo offer', 'mega offer', 'best offer', 'discount offer', 'early bird', 'starting from', 'starting at', 'only pkr', 'only rs', 'per person', 'per head', 'quad sharing', 'triple sharing', 'double sharing', 'quad:', 'triple:', 'double:', 'sharing:',
 		'package includes', 'package include', 'inclusions', 'includes:', 'all inclusive', 'visa + ticket', 'visa+ticket', 'ticket + hotel', 'hotel + transport', 'ziyarat included', 'govt approved', 'government approved', 'licensed', 'iata', 'webinar', 'join us', 'we are hiring', 'pvt ltd', '(pvt)', 'travel & tours', 'travels & tours', 'tours and travels',
 		'booking jari', 'booking open hai', 'booking karwain', 'seat confirm karwain', 'seats baqi', 'hamare packages', 'hamari services', 'rabta karein', 'inbox karein', 'whatsapp karein', 'agent hazraat', 'b2b', 'wholesale', 'agent rates', 'commission for agents', 'our valued customers', 'our respected pilgrims', 'secure your seat', 'reserve your seat', 'limited time offer', 'exclusive offer', 'follow our page', 'visit our office',
+		' deal ', ' deals', 'chance of winning', 'win a free', 'winning a free', 'giveaway', "don't sleep on", 'dont sleep on', 'fast approaching', 'your way', 'personalised', 'personalized package', 'customised umrah packages', 'customized umrah packages', 'includes:', 'tour operator', 'we are doing something', 'travel agents, looking', 'competitive rates', 'competitive umrah rates', 'rates for agents', 'trip!', 'journey begins', 'the gift of umrah', 'best offer', 'starting from',
 		'بکنگ جاری', 'بکنگ کروائیں', 'محدود نشستیں', 'ہمارے عمرہ', 'ہمارے حج', 'خصوصی آفر', 'رابطہ کریں', 'تشریف لائیں', 'احجز الآن', 'احجز الان', 'تواصل معنا', 'اتصل بنا', 'عروض', 'مقاعد محدودة', 'نقدم لكم', 'باقاتنا']);
 	$prices = preg_match_all('/(pkr|rs\.?|\$|£|aed)\s*[\d,.]{3,}|\b\d{2,3},\d{3}\s*\/-|\b\d{3}k\b/u', $t);
 	$phone = preg_match('/(\+?92|0)\s?3\d{2}[\s-]?\d{7}|\+44\s?7\d{3}|\+971\s?5\d/u', $t);
@@ -1090,6 +1099,9 @@ function pqt_crm_intent_classify($text, $has_service = true, $url = '') {
 	if ($phone && $b === 0) { $s += 1; $s_hit[] = 'phone number, no question'; }
 	if ($emoji >= 3) { $s += 1; $s_hit[] = 'many sales emojis'; }
 	if ($tags >= 3) { $s += 1; $s_hit[] = 'many hashtags'; }
+	$letters = preg_replace('/[^a-zA-Z]/', '', $raw);
+	if (strlen($letters) > 25 && preg_match_all('/[A-Z]/', $letters) / strlen($letters) > 0.5) { $s += 1; $s_hit[] = 'shouting capitals'; }
+	if (preg_match('/\b\d+(\.\d+)?\s?(m|million|lakh|lac)\b/u', $t) && $b === 0) { $s += 1; $s_hit[] = 'price headline'; }
 	$question = mb_strpos($t, '?') !== false;
 	// "Looking for an Umrah package? We offer..." is an advert that opens with a question.
 	if ($question && $s >= 2 && preg_match('/^\s*(looking for|planning|want to|need)[^?]{0,80}\?/u', $t)) { $s += 1; $s_hit[] = 'question used as an advert opener'; }

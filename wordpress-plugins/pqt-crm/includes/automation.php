@@ -51,7 +51,7 @@ function pqt_crm_search($provider, $q, $days) {
 		if ($key === '') return [[], 'No Serper key saved.'];
 		$sites = array_filter(array_map('trim', explode("\n", (string) (pqt_crm_settings('outbound')['sites'] ?? ''))));
 		$qq = $q . ($sites ? ' (' . implode(' OR ', array_map(fn($s) => 'site:' . $s, $sites)) . ')' : '');
-		$tbs = $days <= 1 ? 'qdr:d' : ($days <= 7 ? 'qdr:w' : ($days <= 31 ? 'qdr:m' : 'qdr:y'));
+		$tbs = $days <= 1 ? 'qdr:d' : ($days <= 14 ? 'qdr:w' : ($days <= 31 ? 'qdr:m' : 'qdr:y')); // Google's date is when the page changed, so keep it tight
 		$res = wp_remote_post('https://google.serper.dev/search', ['timeout' => 12, 'headers' => ['X-API-KEY' => $key, 'Content-Type' => 'application/json'], 'body' => wp_json_encode(['q' => $qq, 'num' => 10, 'tbs' => $tbs])]);
 		$code = (int) wp_remote_retrieve_response_code($res);
 		pqt_crm_ilog('search', 'serper_search', $code === 200, $code, is_wp_error($res) ? $res->get_error_message() : ($code === 200 ? '' : 'HTTP ' . $code), '');

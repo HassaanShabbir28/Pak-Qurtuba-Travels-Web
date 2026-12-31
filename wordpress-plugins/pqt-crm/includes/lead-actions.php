@@ -196,7 +196,9 @@ function pqt_crm_handle_lead_action() {
 }
 
 function pqt_crm_lead_opt_out($lead, $reason) {
-	pqt_crm_touch_lead($lead->id, ['opted_out' => 1, 'opted_out_at' => pqt_crm_now(), 'stage' => 'opted_out', 'qualification' => 'opted_out', 'consent_channels' => '']);
+	// A customer who already booked keeps the booking (reports count it); they only stop getting messages.
+	$keep = in_array($lead->stage, ['booked'], true);
+	pqt_crm_touch_lead($lead->id, ['opted_out' => 1, 'opted_out_at' => pqt_crm_now(), 'stage' => $keep ? $lead->stage : 'opted_out', 'qualification' => $keep ? $lead->qualification : 'opted_out', 'consent_channels' => '']);
 	pqt_crm_suppress($lead, $reason);
 	pqt_crm_close_tasks($lead->id);
 	pqt_crm_lead_event($lead->id, 'opt_out', 'Opted out: ' . $reason . '. No automatic message will be sent to this phone or email again.');
