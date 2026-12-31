@@ -780,3 +780,9 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 
 - Theme check: live already has the Ramadan 2027 packages and calculator (live acf-json is newer than staging), so nothing to deploy.
 - Staging dummy cleanup (owner asked), after a backup at ~/backups/staging-db-before-cleanup-20261231.sql: deleted all 5 test leads (251, 256, 258, 259, 261) with their 12 events, 2 tasks and 2 contacts, plus all 48 staging outbound posts (copies are on live). The owner accounts 1, 36, 37, 38 and 39 were kept.
+
+- Owner asked what will be automatic once the Meta, WhatsApp and Google accounts come:
+  - Automatic: replies to comments on our own page and Instagram posts (plus private replies); AI replies on Messenger, Instagram DM and WhatsApp; Lead Ads into the CRM with a WhatsApp first message when the customer consents; qualification, assignment, follow-ups and human handover.
+  - Still manual: comments in other people's Facebook groups. Meta closed the Groups API in 2024, so a person comments there.
+  - Ads: Claude can prepare the full campaign set-up, but the owner approves the budget and launches it.
+  - Meta verification and app review take days to weeks. WhatsApp first-contact template messages cost a small amount per message and need approval.
