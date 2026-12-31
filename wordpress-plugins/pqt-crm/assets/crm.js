@@ -180,7 +180,7 @@
     var empty = table.parentNode.querySelector('[data-empty]');
     input.addEventListener('input', function () {
       var q = input.value.trim().toLowerCase(), shown = 0;
-      $$('[data-row]', table).forEach(function (r) { var hit = r.textContent.toLowerCase().indexOf(q) !== -1; r.hidden = !hit; if (hit) shown++; });
+      $$('[data-row]', table).forEach(function (r, i) { var hit = r.textContent.toLowerCase().indexOf(q) !== -1 && (q !== '' || i < 10 || !table.id || table.id !== 'kw-table'); r.hidden = !hit; if (hit) shown++; });
       if (empty) empty.hidden = shown !== 0;
     });
   });

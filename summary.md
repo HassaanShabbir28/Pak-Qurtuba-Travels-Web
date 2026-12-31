@@ -775,3 +775,5 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - **Rollback:** restore the plugin tar into wp-content/plugins/pqt-crm and import the SQL backup.
 
 - Discovery number boxes now match the tabs: Found in total, New, Opened, Commented, Became leads, Ads filtered out (hover shows what each means). Owner asked why 64 total vs 47 to review: the difference was 17 filtered-out adverts.
+
+- Manual search buttons fixed: Google past week, Facebook groups (via Google), Facebook search (/search/top, needs Facebook login), Reddit via Google (site:reddit.com). Keyword table shows the first 10 with a search box for all 110. Schedule text now shows "every 2 hours".

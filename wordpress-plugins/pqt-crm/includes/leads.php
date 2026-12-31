@@ -1133,10 +1133,12 @@ function pqt_crm_discovery_searches() {
 		if ($k === '') continue;
 		$q = rawurlencode($k);
 		$out[] = ['keyword' => $k, 'links' => [
-			'Google, past month' => 'https://www.google.com/search?q=' . $q . '&tbs=qdr:m',
-			'Facebook posts'     => 'https://www.facebook.com/search/posts?q=' . $q,
-			'Facebook groups'    => 'https://www.google.com/search?q=' . rawurlencode('site:facebook.com/groups ' . $k) . '&tbs=qdr:m',
-			'Reddit'             => 'https://www.reddit.com/search/?q=' . $q . '&sort=new',
+			'Google, past week' => 'https://www.google.com/search?q=' . $q . '&tbs=qdr:w',
+			'Facebook groups'   => 'https://www.google.com/search?q=' . rawurlencode('site:facebook.com/groups ' . $k) . '&tbs=qdr:w',
+			// Facebook's own search: works only when logged in to Facebook in this browser.
+			'Facebook search'   => 'https://www.facebook.com/search/top/?q=' . $q,
+			// Reddit through Google: Reddit's own search often shows nothing for a long phrase.
+			'Reddit'            => 'https://www.google.com/search?q=' . rawurlencode('site:reddit.com ' . $k) . '&tbs=qdr:m',
 		]];
 	}
 	return $out;

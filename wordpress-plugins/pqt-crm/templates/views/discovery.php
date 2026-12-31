@@ -40,7 +40,7 @@ $total    = array_sum($counts);
     <li><strong>Convert</strong> to a lead when the person shares contact details or replies.</li>
   </ol>
   <p class="hint">Use the ready-made searches below to find posts, then add them here. The CRM reads each post and suggests the service, a relevance score and a reply. Posts in Facebook groups are always answered by a person from the company page. No fake profiles and no bulk messages.</p>
-  <p class="hint">You do not need to run anything: automatic search adds new posts by itself (<?php echo esc_html(['hourly' => 'every hour', 'twicedaily' => 'twice a day', 'daily' => 'once a day'][$set['frequency']] ?? 'on a schedule'); ?>). New posts appear in the New tab. Open one to mark it seen, give it to a team member, or reply.</p>
+  <p class="hint">You do not need to run anything: automatic search adds new posts by itself (<?php echo esc_html(['30min' => 'every 30 minutes', 'hourly' => 'every hour', '2hours' => 'every 2 hours', 'twicedaily' => 'twice a day', 'daily' => 'once a day'][$set['frequency']] ?? 'on a schedule'); ?>). New posts appear in the New tab. Open one to mark it seen, give it to a team member, or reply.</p>
 </details>
 
 <section class="stats stats--strip reveal" aria-label="Discovery numbers">
@@ -54,10 +54,12 @@ $total    = array_sum($counts);
 
 <details class="card reveal more" id="search-now">
   <summary class="card__title"><svg class="i"><use href="#i-search"/></svg> Search for new enquiries</summary>
-  <p class="hint">Optional: automatic search already does this for you. Use these buttons only to look by hand. Each one opens a search in a new tab (Google past month, Facebook posts, Facebook groups, Reddit). Facebook posts needs you to be logged in to Facebook. Open the posts where someone is asking for a service, then paste them in "Add a found enquiry". Keywords are changed in Settings › Outbound discovery.</p>
-  <div class="table-wrap"><table class="table">
+  <p class="hint">Optional: automatic search already does this for you. Use these buttons only to look by hand. Each one opens a search in a new tab. "Facebook search" works only if you are logged in to Facebook in this browser; the other buttons use Google. Open the posts where someone is asking for a service, then paste them in "Add a found enquiry". Keywords are changed in Settings › Outbound discovery.</p>
+  <?php $srs = pqt_crm_discovery_searches(); ?>
+  <input class="input" type="search" data-filter="#kw-table" placeholder="Find a keyword (<?php echo count($srs); ?> in total, first 10 shown)" aria-label="Find a keyword">
+  <div class="table-wrap"><table class="table" id="kw-table">
     <thead><tr><th>Keyword</th><th>Search on</th></tr></thead>
-    <tbody><?php foreach (pqt_crm_discovery_searches() as $sr) : ?><tr>
+    <tbody><?php foreach ($srs as $i => $sr) : ?><tr data-row<?php echo $i >= 10 ? ' hidden' : ''; ?>>
       <td><?php echo esc_html($sr['keyword']); ?></td>
       <td><div class="btn-row"><?php foreach ($sr['links'] as $l => $u) : ?><a class="btn btn--ghost btn--sm" href="<?php echo esc_url($u); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($l); ?></a><?php endforeach; ?></div></td>
     </tr><?php endforeach; ?></tbody>
