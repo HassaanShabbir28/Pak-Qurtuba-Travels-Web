@@ -19,12 +19,14 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 | Live site | https://pakqurtubatravels.com (CRM at /crm/) |
 | Staging | https://staging.pakqurtubatravels.com (password protected, noindex) |
 | Hosting | Hostinger shared, account u982826216, plan ends 2027-12-23 |
-| Docs | `docs/` (CRM-Architecture-Audit.md, Company-Requirements PDF, Leads-Accounts-Setup-Guide PDF). `docs/CRM-User-Guide.pdf` is kept OFF GitHub on purpose (screenshots show staff emails and IPs) |
+| Docs | `docs/architecture/` (CRM-Architecture-Audit.md), `docs/guides/` (PDF guides), `docs/requirements/` (package-calculator.md, Phase-2 plan, CRM fix prompt). `docs/guides/CRM-User-Guide.pdf` is kept OFF GitHub on purpose (screenshots show staff emails and IPs) |
+| Private (not on GitHub) | `private/pqtl-creds.txt` (never read or commit). Copy `private/` and the off-GitHub docs by hand to a new computer |
+| Poster sources | `assets/ramadan-2027/`, `assets/umrah-2026/` (used by `wordpress-theme/tools/*-media.mjs`) |
 
 ### Owner's standing rules (from past sessions)
 - Talk to the owner in English or Roman Urdu mixed with English. Never Hindi-style words.
 - Never edit, stage or commit `claude.md`. Update this `summary.md` after every task and push it.
-- Never commit `pqtl-creds.txt` (never read it either), `docs/~$*.docx`, `docs/PQT_CRM_*.docx`, `docs/Phase-2-Plan*.docx`. No passwords, keys or private customer data in the repo.
+- Never commit `private/pqtl-creds.txt` (never read it either), `docs/requirements/~$*.docx`, `docs/requirements/PQT_CRM_*.docx`, or the owner's edits to `docs/requirements/Phase-2-Plan*.docx`. `.gitignore` covers `private/`. No passwords, keys or private customer data in the repo.
 - End commits with: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Nothing paid: no card, no subscription, no paid API without the owner's written OK. Protect the company WhatsApp number from bans.
 - Hostinger: ask before any hosting change (files, DB, cron, DNS, SSL, security, payments). Read-only checks are fine.
@@ -60,6 +62,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 4. Later: calculator child and infant prices; delete staging test lead 251 when asked.
 
 ### Setting up a new computer
+- Root files must stay at the root: `claude.md` (rules, read by Claude Code), `summary.md`, `vercel.json`, `vercel-build.sh`, `.gitignore`, `.gitattributes`.
 - Clone the repo, open the folder in VS Code with Claude Code.
 - Connect the Hostinger plugin (MCP) again and sign in; the owner must approve.
 - Git: set a repo-local identity `HassaanShabbir28` with the GitHub no-reply email.
@@ -698,3 +701,6 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 
 ## 2026-12-29: GPT audit prompt reviewed
 - Reviewed the GPT implementation prompt against the code. Already built: queue, worker, cron, channel adapters, webhooks, MFA, ownership transfer, attribution. Waiting on access: Meta channels, Lead Ads, Google Ads, Google Business Profile API. Missed and buildable now: automatic scheduled outbound search, AI assistant engine, automatic customer follow-up messages (with mock tests). Waiting for the owner to approve starting them.
+
+## 2026-12-31: Folder organised
+- Nothing deleted. Moved: audit to `docs/architecture/`, PDF guides to `docs/guides/`, package-calculator.md and the .docx files to `docs/requirements/`, the credentials file to `private/` (added to .gitignore with the off-GitHub guide). README link updated. `claude.md`, `summary.md` and the Vercel files stay at the root because tools need them there.

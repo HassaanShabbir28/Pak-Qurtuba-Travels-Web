@@ -22,3 +22,9 @@ desktop.ini
 # Vercel build output
 public/
 
+
+# Private files kept only on this computer (credentials, guides with staff details)
+private/
+docs/guides/CRM-User-Guide.pdf
+docs/requirements/PQT_CRM_*.docx
+docs/requirements/~$*

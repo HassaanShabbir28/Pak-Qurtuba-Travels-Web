@@ -2,7 +2,7 @@
 
 The staff CRM at `/crm/`. It has its own sign-in, separate from WordPress users.
 It covers leads, the pipeline, handover with a comment, tasks, inbox, outbound discovery and automation settings.
-Design decisions are in `docs/CRM-Architecture-Audit.md`.
+Design decisions are in `docs/architecture/CRM-Architecture-Audit.md`.
 
 ## Layout
 
