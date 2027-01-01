@@ -816,3 +816,13 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - The live popup opens about a second before its poster image arrives. Preloading the poster would fix it. Not done.
 - The Umrah 2026 packages hide by themselves after 22 January 2027, but check that their popup poster is removed then too.
 - Platinum Sharing 340,000: the 28 December entry says the owner confirmed it, so the open question in START HERE looks out of date.
+
+## 2027-01-01: Hostinger plugin installed, CRM code review (no code or site changes)
+- Hostinger plugin `hostinger@hostinger` 1.4.25 installed for Claude Code (user scope, auto-update on). Still to do by the owner: reload plugins and approve the sign-in.
+- Playwright can use the owner's own Chrome through its remote debugging setting. Hostinger is signed in there; the live and staging CRMs were not. Switch the setting off when the work is finished.
+- Read line by line: all CRM `includes/` files and the theme's calculator, forms, seo, setup and leads files. Not read yet: CRM templates, CRM JS and CSS, tests, the other theme files.
+- Found by reading the code, not yet reproduced or fixed (waiting for the owner's OK):
+  1. Closing a task from the lead page does not check that the task belongs to that lead. Fix first.
+  2. The last AI reply before a handover is queued, then the chat is paused, so the send check will block it. AI is off now.
+  3. Follow-up and thank-you messages say "Reply STOP", but nothing reads STOP automatically. Staff must opt the customer out by hand. Must be fixed before messaging is switched on.
+  4. WhatsApp: with permission but outside the 24-hour window, normal text is allowed through; Meta only accepts an approved template there. WhatsApp is off now.
