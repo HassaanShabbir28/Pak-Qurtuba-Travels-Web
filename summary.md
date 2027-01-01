@@ -2,7 +2,7 @@
 
 This file records what has been done, the decisions taken and what comes next. It is updated after every task. The project rules are in `claude.md`. This file never changes those rules.
 
-Last updated: 31 December 2026
+Last updated: 1 January 2027
 
 ## START HERE (for a new Claude session on any computer)
 
@@ -17,7 +17,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 | CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v07.php` (run on staging only) |
 | Static approved design | `static-frontend/` (backup, never edit or move) |
 | Live site | https://pakqurtubatravels.com (CRM at /crm/) |
-| Staging | https://staging.pakqurtubatravels.com (password protected, noindex) |
+| Staging | https://staging.pakqurtubatravels.com (noindex; NOT password protected, checked 1 Jan 2027) |
 | Hosting | Hostinger shared, account u982826216, plan ends 2027-12-23 |
 | Docs | `docs/architecture/` (CRM-Architecture-Audit.md), `docs/guides/` (PDF guides), `docs/requirements/` (package-calculator.md, Phase-2 plan, CRM fix prompt). `docs/guides/CRM-User-Guide.pdf` is kept OFF GitHub on purpose (screenshots show staff emails and IPs) |
 | Private (not on GitHub) | `private/pqtl-creds.txt` (never read or commit). Copy `private/` and the off-GitHub docs by hand to a new computer |
@@ -806,3 +806,13 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
   - Still manual: comments in other people's Facebook groups. Meta closed the Groups API in 2024, so a person comments there.
   - Ads: Claude can prepare the full campaign set-up, but the owner approves the budget and launches it.
   - Meta verification and app review take days to weeks. WhatsApp first-contact template messages cost a small amount per message and need approval.
+
+## 2027-01-01: New computer set up, live and staging checked (nothing changed on either site)
+- Installed Git and Node.js LTS on the new computer. The repo is in sync with GitHub.
+- Checked 21 pages on live and staging in headless Edge at 1366 and 390 px: no JS errors, no broken images, no sideways scroll, one H1 each. Website titles and descriptions are inside the SEO limits.
+- The CRM and theme CSS/JS on both sites match this repo. PHP files and the signed-in CRM screens were not checked (no Hostinger or Chrome connection in this session).
+- **Staging opens without a password.** It is noindex, but the SEO rules ask for a password. Waiting for the owner's decision.
+- Staging's homepage can show Hostinger's "Checking your browser" page (403) to automated browsers first, then it loads.
+- The live popup opens about a second before its poster image arrives. Preloading the poster would fix it. Not done.
+- The Umrah 2026 packages hide by themselves after 22 January 2027, but check that their popup poster is removed then too.
+- Platinum Sharing 340,000: the 28 December entry says the owner confirmed it, so the open question in START HERE looks out of date.
