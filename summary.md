@@ -945,3 +945,6 @@ The owner changed the plan: no trial on the private test number, go straight to 
 - **Privacy policy:** new part "WhatsApp messages and our automatic assistant" (Meta, YCloud, automatic replies, STOP) on STAGING only, waiting for the owner's OK for live. The earlier text is kept in post meta `_claude_backup_policy` on staging.
 - The live key is the one sent in chat: replace it with a new one after the trial.
 - **Next:** the owner connects the official number in YCloud with "Connect with Facebook" and shares the chat history. Then check the connection and that old contacts were remembered, switch on automation and the AI, switch off test mode, and test from the trial number. Empty Trial numbers only when the owner says so.
+
+### Update, same day: privacy policy live
+The owner approved it: the "WhatsApp messages and our automatic assistant" part is on the live privacy policy (earlier text in post meta `_claude_backup_policy`), dated 2 January 2027. YCloud's docs: history sharing covers **only the last six months**, so older customers look new and the AI would answer them once Trial numbers is emptied. Connect with Facebook needs a Facebook login with control of the company portfolio, the registration documents and the website. **Next: the owner connects the official number.**
