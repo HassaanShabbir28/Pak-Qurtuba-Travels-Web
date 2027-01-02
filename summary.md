@@ -948,3 +948,4 @@ The owner changed the plan: no trial on the private test number, go straight to 
 
 ### Update, same day: privacy policy live
 The owner approved it: the "WhatsApp messages and our automatic assistant" part is on the live privacy policy (earlier text in post meta `_claude_backup_policy`), dated 2 January 2027. YCloud's docs: history sharing covers **only the last six months**, so older customers look new and the AI would answer them once Trial numbers is emptied. Connect with Facebook needs a Facebook login with control of the company portfolio, the registration documents and the website. **Next: the owner connects the official number.**
+- The owner's Facebook login shows two Meta businesses: "Pak Qurtuba Travels" (1 ad account, 2 Pages, 3 people) and "Pak Qurtuba Travels2" (1 ad account, 1 Page, 1 person). Suggested the first. To check in both before connecting: full control, verification, and whether the official number is already under WhatsApp accounts.
