@@ -258,7 +258,7 @@
   }
   function status(msg) { var s = $('[data-status]'); s.textContent = msg; setTimeout(function () { s.textContent = ''; }, 4000); }
   // Optional number before WhatsApp or booking: a dialog asks once; Skip goes straight on.
-  var leadDlg = document.getElementById('pqc-lead'), asked = false;
+  var leadDlg = document.getElementById('pqc-lead'), asked = false, sent = false;
   function sendLead(e, ph, book) {
     var f = leadDlg.querySelector('form'), p = pkg();
     var sum = function (k) { return state.groups.reduce(function (s, g) { return s + (g[k] || 0); }, 0); };
@@ -268,9 +268,14 @@
     fd.set('package', p ? (p.title || state.pkg) : ''); fd.set('estimate', crmText(e));
     fd.set('adults', sum('adult')); fd.set('children', sum('child_bed') + sum('child_nobed')); fd.set('infants', sum('infant'));
     fd.set('page', location.href); fd.set('booking', book ? '1' : '');
+    var failed = function () { // the popup must not say we have details that did not arrive
+      sent = false;
+      var x = document.querySelector('#wa-pop .wa-pop__text'); if (x) x.textContent = 'Press the button to send it to our team on WhatsApp.';
+    };
+    sent = true;
     fetch(leadDlg.dataset.url, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) {
-      if (r.ok) status(book ? 'Thank you. Your request is with our team. A consultant will call you to confirm.' : 'Thank you. Our team has your estimate and will contact you.');
-    }).catch(function () {});
+      if (!r.ok) failed(); else status(book ? 'Thank you. Your request is with our team. A consultant will call you to confirm.' : 'Thank you. Our team has your estimate and will contact you.');
+    }).catch(failed);
   }
   // book = true: a booking request, the number is needed and there is no Skip.
   function withLead(e, go, book) {
@@ -354,11 +359,11 @@
         else status('Copy is not supported in this browser.');
         withLead(e, function () {});
         break;
-      case 'whatsapp': withLead(e, function () { (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener')); }); break;
+      case 'whatsapp': withLead(e, function () { (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e), '', sent) : window.open(waUrl(e), '_blank', 'noopener')); }); break;
       case 'book':
         // With the CRM: the request goes to the team. Without it: the booking page, else WhatsApp.
         if (leadDlg && leadDlg.showModal && window.fetch) withLead(e, function () {}, true);
-        else if (D.bookingUrl) location.href = D.bookingUrl; else if (D.whatsapp) (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e)) : window.open(waUrl(e), '_blank', 'noopener'));
+        else if (D.bookingUrl) location.href = D.bookingUrl; else if (D.whatsapp) (window.PQ && PQ.waPopup ? PQ.waPopup(waUrl(e), '', sent) : window.open(waUrl(e), '_blank', 'noopener'));
         break;
       case 'reset':
         state.mode = 'same';

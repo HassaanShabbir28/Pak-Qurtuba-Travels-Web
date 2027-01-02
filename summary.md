@@ -13,7 +13,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 |---|---|
 | Repo | github.com/HassaanShabbir28/Pak-Qurtuba-Travels-Web, branch `main` (never force push) |
 | WordPress theme | `wordpress-theme/pakqurtubatravels/` (ACF Pro, CF7, Yoast) |
-| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.6.4 on live and staging, own login at /crm/login/, not WordPress users) |
+| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.6.5 on live and staging, own login at /crm/login/, not WordPress users) |
 | CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v07.php` (run on staging only) |
 | Static approved design | `static-frontend/` (backup, never edit or move) |
 | Live site | https://pakqurtubatravels.com (CRM at /crm/) |
@@ -46,8 +46,8 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 - Cron (system, every minute): staging worker and live worker run `wp-content/plugins/pqt-crm/bin/worker.php`. wp-cron runs every 5 minutes.
 - Staging has Wordfence with "lock out invalid usernames" on. The staging WordPress admin username is `pakqurtubatravels` (CRM usernames do not work on wp-login). A lockout is cleared by deleting type 7 rows from the `wfblocks7` table.
 
-### Live CRM state (end of 31 Dec 2026)
-- CRM **0.6.4 is LIVE**, the same code as staging. Backups taken before the deploy: `~/backups/live-db-20261231.sql` (full DB) and `~/backups/live-pqt-crm-0.6.1-20261231.tar`.
+### Live CRM state (2 Jan 2027)
+- CRM **0.6.5 is LIVE**, the same code as staging (checksums equal). To undo 0.6.5: extract `~/backups/pre065-live.tgz` into live `wp-content` (staging: `pre065-staging.tgz`) and purge the cache. Older backups: `~/backups/live-db-20261231.sql` (full DB) and `~/backups/live-pqt-crm-0.6.1-20261231.tar`.
 - Accounts: Supervisor (owner) and one Admin "PQT Admin". New leads go to Admins in turn; fallback owner is PQT Admin.
 - **Outbound discovery runs automatically on LIVE only:**
   - Serper (Google results), every 2 hours, 3 searches per run, at most 36 a day, using the owner's 110 keywords and 69 exclude phrases.
@@ -841,7 +841,7 @@ GitHub sign-in now works on this computer, so pushes go through.
 - Website, live and staging: menus, mobile menu, popup, calculator (10 packages), chatbot (English and Roman Urdu), empty and wrong form entries, FAQ, load more, 404. All 59 internal links return 200. All 49 live pages checked at 320, 768 and 1366 px.
 - Contact form on staging: lead created, source recorded, given to an Admin, a repeat joined the same lead.
 
-**Bugs found, not fixed (waiting for the owner's OK; staging first)**
+**Bugs found (1 to 8 and 11 are now FIXED on staging and live, see the next entry; 9 and 10 wait for the owner)**
 1. CRM: a Team Member can close or cancel another person's task by sending its number with their own lead. **Reproduced on staging**; live runs the same version. `pqt_crm_finish_task()` in `lead-actions.php`.
 2. Website: sideways scroll on tablets, 761 to about 910 px wide, on the calculator, Umrah packages and all 10 dated package pages (4 Ramadan 2027, 6 Umrah 2026). Cause: hidden labels inside the comparison table. Fix tried in the browser and works: `.pqc-compare { position: relative; }` in `assets/wp/calculator.css`, then rebuild the min file.
 3. CRM help still answers some lead and report questions with "the next steps being built". Old duplicate `leads` entry in `crm.js`.
@@ -857,3 +857,31 @@ GitHub sign-in now works on this computer, so pushes go through.
 **Not tested:** live CRM roles and actions, Supervisor-only actions (ownership transfer, keys), photo upload, real emails and reset links, full two-step sign-in, saving most settings tabs, calculator and chat lead forms, `tests/test-v04..v07.php` (needs server access).
 
 **Code reading:** the main CRM page templates, `crm.js`, and the theme core files are now read. Still unread: small CRM sign-in templates, CRM CSS, worker, test files, most theme page templates and sections, ACF JSON and tools.
+
+## 2027-01-02: Bugs fixed, tested on staging and deployed to live (CRM 0.6.5)
+The owner approved staging and live, and gave hosting access for this. Rule from the owner: always use the Chrome signed in with the company Gmail.
+
+**Fixed**
+1. CRM: a task can no longer be closed through another lead (`pqt_crm_finish_task`).
+2. Tablets: no sideways scroll at 761, 768, 820, 900 and 1000 px.
+3. CRM help: old "being built" answer removed, a Reports answer added. Wording "To do" changed to New in Outbound discovery.
+4. Calculator: after Skip, the WhatsApp popup no longer says the details are saved. It also corrects itself if saving fails.
+5. Dashboard preview shows real figures: open, qualified, booked, tasks, overdue.
+6. Blog categories (umrah, visas, flights, hotels): Yoast titles of 57 to 59 characters and descriptions of 151 to 153. Stored in the database by `wordpress-theme/tools/seed-category-seo.php`, editable in wp-admin > Posts > Categories.
+7. Phones and tablets (up to 1023 px): buttons, fields and tabs are at least 48 px. Desktop is unchanged. The footer social icons were off-centre on phones; fixed too.
+8. Desktop menu: the first click after hovering keeps the dropdown open, the second closes it. Keyboard and Esc work.
+9. Messaging (automation stays OFF on live):
+   - The AI's handover message reaches the customer. A person taking over still stops it.
+   - STOP, unsubscribe or "message band karo" on WhatsApp, Messenger or Instagram opts the customer out at once.
+   - WhatsApp outside 24 hours needs an approved template and recorded permission.
+   - Email STOP replies are **not** read by the CRM: staff must mark the opt-out by hand.
+
+**Tests**
+- Staging server tests v04 to v07: 102, 77, 74 and 64 passed, none failed (20 new checks in v06).
+- Browser checks of the website fixes passed on staging and live. CRM screens checked on staging as a temporary Admin.
+- Live CRM: page permissions right for Manager, Team Member and Operator (view only). No test Admin on live, because it would receive real leads. Actions were not run on live; the code is identical to staging.
+- All test accounts, test leads 263 to 269, the 2 test posts, the 2 WordPress form copies and the made-up opt-out number are deleted. Only activity log lines remain. One or two "CLAUDE TEST form" emails may be in the company mailbox.
+
+**Waiting for the owner:** Instagram, YouTube and TikTok links; whether the homepage popup should open on every visit.
+
+**Still not tested:** photo upload, real emails and reset links, full two-step setup in the browser, saving most settings tabs, ownership transfer.

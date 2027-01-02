@@ -140,18 +140,18 @@ function pqt_crm_send($lead_id, $channel, $body, $sender = 'automation', array $
 	if (!$lead || !$ch) return [0, 'Unknown lead or channel.'];
 	$body = trim((string) $body);
 	if ($body === '' && empty($opts['template'])) return [0, 'The message is empty.'];
-	$why = pqt_crm_send_blocker($lead, $channel, $sender, pqt_crm_conversation_for($lead->id, $channel));
+	$why = pqt_crm_send_blocker($lead, $channel, $sender, pqt_crm_conversation_for($lead->id, $channel), $opts);
 	if ($why !== '') return [0, $why];
 	$conv = pqt_crm_conversation_for($lead->id, $channel);
 	$me = $sender === 'human' ? pqt_crm_me() : null;
 	$mid = pqt_crm_add_message($conv, 'out', $sender, $body !== '' ? $body : '[Template: ' . $opts['template'] . ']', 'queued', null, $me ? (int) $me->id : 0);
 	$dedupe = isset($opts['dedupe']) ? 'send:' . $opts['dedupe'] : 'send:msg' . $mid;
-	pqt_crm_queue('send_message', ['message_id' => $mid, 'lead_id' => (int) $lead->id, 'channel' => $channel, 'sender' => $sender, 'opts' => array_intersect_key($opts, array_flip(['template', 'template_lang', 'subject']))], $dedupe, 0, $sender === 'human' ? 1 : 4);
+	pqt_crm_queue('send_message', ['message_id' => $mid, 'lead_id' => (int) $lead->id, 'channel' => $channel, 'sender' => $sender, 'opts' => array_intersect_key($opts, array_flip(['template', 'template_lang', 'subject', 'handover']))], $dedupe, 0, $sender === 'human' ? 1 : 4);
 	return [$mid, ''];
 }
 
 /** Why a message may not be sent now ('' = allowed). Checked when queuing and again right before sending. */
-function pqt_crm_send_blocker($lead, $channel, $sender, $conv) {
+function pqt_crm_send_blocker($lead, $channel, $sender, $conv, array $opts = []) {
 	$g = pqt_crm_settings('general');
 	$c = pqt_crm_settings('channels');
 	if (!empty($g['emergency_stop'])) return 'Emergency stop is on.';
@@ -159,7 +159,9 @@ function pqt_crm_send_blocker($lead, $channel, $sender, $conv) {
 	if (empty($c[$channel . '_enabled'])) return 'This channel is switched off in Automation settings.';
 	if ($sender !== 'human') {
 		if (empty($g['automation_enabled'])) return 'Automation is switched off.';
-		if ($lead->ai_paused || $conv->ai_paused) return 'A team member has taken over this conversation.';
+		// The AI's own goodbye ("a consultant will contact you") still goes out: handing over pauses only this
+		// chat. A person taking over pauses the lead, and that always stops it.
+		if ($lead->ai_paused || ($conv->ai_paused && empty($opts['handover']))) return 'A team member has taken over this conversation.';
 	}
 	$ch = pqt_crm_channel($channel);
 	if ($ch->address($lead, $conv) === '') return 'No address for this customer on ' . pqt_crm_channels()[$channel] . '.';
@@ -167,6 +169,7 @@ function pqt_crm_send_blocker($lead, $channel, $sender, $conv) {
 	$consent = in_array($channel, array_filter(explode(',', (string) $lead->consent_channels)), true);
 	if (in_array($channel, ['messenger', 'instagram'], true) && !$open) return 'The customer has not messaged us in the last 24 hours, so Meta does not allow a message now.';
 	if ($channel === 'whatsapp' && !$open && !$consent) return 'No WhatsApp permission recorded and no open 24-hour window.';
+	if ($channel === 'whatsapp' && !$open && empty($opts['template'])) return 'The customer has not messaged us in the last 24 hours, so WhatsApp only accepts an approved template now.';
 	if ($channel === 'email' && !$consent && $sender !== 'human') return 'No email permission recorded.';
 	return '';
 }
@@ -186,8 +189,7 @@ add_filter('pqt_crm_job_send_message', function ($res, $p) {
 	$conv = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_conversations') . ' WHERE id = %d', $msg->conversation_id));
 	if (!$lead || !$ch || !$conv) { $wpdb->update($mt, ['status' => 'failed', 'error' => 'Lead or channel no longer exists.'], ['id' => $msg->id]); return true; }
 
-	$why = pqt_crm_send_blocker($lead, $ch->key(), (string) $p['sender'], $conv);
-	if (!empty($p['opts']['template']) && $why === 'No WhatsApp permission recorded and no open 24-hour window.') $why = ''; // approved templates may open a conversation when permission exists; checked above
+	$why = pqt_crm_send_blocker($lead, $ch->key(), (string) $p['sender'], $conv, (array) ($p['opts'] ?? []));
 	if ($why !== '') { $wpdb->update($mt, ['status' => 'blocked', 'error' => mb_substr($why, 0, 255)], ['id' => $msg->id]); return true; }
 
 	if (!empty(pqt_crm_settings('general')['test_mode'])) {

@@ -66,3 +66,13 @@
 .wa-pop__msg{margin:0 0 1.25rem;padding:.875rem 1rem;max-height:180px;overflow:auto;border-radius:10px;background:#f3f5f4;font:inherit;font-size:.85rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
 .wa-pop__actions{display:flex;flex-wrap:wrap;gap:.75rem}
 .wa-pop__actions .btn{flex:1 1 160px;min-height:48px;justify-content:center}
+
+/* Tap targets of at least 48px on phones and tablets (SEO rule 9). */
+@media (max-width: 1023px) {
+  .menu-toggle, .icon-btn, .social a { width: 48px; height: 48px; }
+  .social a { justify-content: center; }
+  .btn--sm, .input, .select, .tab { min-height: 48px; }
+  .tab { min-width: 48px; justify-content: center; }
+  .stepper button { flex: 0 0 48px; width: 48px; min-height: 48px; }
+  .stepper input { min-height: 48px; }
+}

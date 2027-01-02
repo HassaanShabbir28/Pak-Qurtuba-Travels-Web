@@ -12,7 +12,7 @@
 .pqc-terms li::before { content: ''; position: absolute; left: .2rem; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--gold-500); }
 
 /* ---------- comparison table ---------- */
-.pqc-compare { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
+.pqc-compare { position: relative; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
 .pqc-compare:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pqc-compare__table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); min-width: 860px; }
 .pqc-compare__table th, .pqc-compare__table td { padding: .85rem 1rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }

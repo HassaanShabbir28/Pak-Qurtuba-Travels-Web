@@ -104,7 +104,7 @@ $total    = array_sum($counts);
           <?php if (strpos($d->source_url, '.example.com/') !== false) : ?><span class="small">Test post, it has no real link</span><?php elseif ($d->source_url !== '') : ?><a href="<?php echo esc_url($d->source_url); ?>" target="_blank" rel="noopener noreferrer nofollow">Open original</a><?php endif; ?>
         </p>
         <?php if ($d->status === 'rejected') : ?>
-          <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="btn-row"><?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>"><input type="hidden" name="do" value="restore"><button class="btn btn--ghost btn--sm" type="submit">Not an advert, put back in To do</button></form>
+          <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="btn-row"><?php echo $csrf; // phpcs:ignore ?><input type="hidden" name="discovery_id" value="<?php echo (int) $d->id; ?>"><input type="hidden" name="do" value="restore"><button class="btn btn--ghost btn--sm" type="submit">Not an advert, put back in New</button></form>
         <?php else : ?>
         <details class="sub" data-viewed="<?php echo $d->viewed_at ? '' : (int) $d->id; ?>">
           <summary class="btn btn--primary btn--sm">Open details</summary>
@@ -202,7 +202,7 @@ $total    = array_sum($counts);
   </nav>
   <?php endif; ?>
   <?php else : ?>
-    <div class="state"><svg class="i state__icon"><use href="#i-search"/></svg><p><?php echo ($f_src || $f_svc) ? 'No post matches these filters.' : ($view === 'new' ? 'No new posts right now. The automatic search adds them by itself. Automatic search adds them by itself; you can also add one by hand below.' : 'Nothing in this tab yet.'); ?></p></div>
+    <div class="state"><svg class="i state__icon"><use href="#i-search"/></svg><p><?php echo ($f_src || $f_svc) ? 'No post matches these filters.' : ($view === 'new' ? 'No new posts right now. The automatic search adds them by itself; you can also add one by hand below.' : 'Nothing in this tab yet.'); ?></p></div>
   <?php endif; ?>
 </section>
 

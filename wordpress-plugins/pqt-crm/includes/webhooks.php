@@ -156,12 +156,21 @@ function pqt_crm_process_meta(array $d) {
  * A customer wrote to us. Find their conversation (or lead by phone), create the lead if new, store
  * the message once, and open the 24-hour reply window.
  */
+/** True when the whole message only asks us to stop writing ("STOP", "unsubscribe", "message band karo"). */
+function pqt_crm_is_stop_message($text) {
+	$t = trim(preg_replace('/[^a-z]+/', ' ', strtolower((string) $text)));
+	$t = trim(preg_replace('/^(please|plz|pls) | (please|plz|pls)$/', '', $t));
+	return (bool) preg_match('/^(stop|stop all|unsubscribe|opt out|optout|stop (the |all |your |sending )*(messages?|messaging|texts?|texting)( me)?|(do not|don t|dont) (message|contact|text) me( again| anymore)?|(mujhe )?(messages?|msgs?) (band|na) (karo|karein|karen|kar do|kar dein|kar den|bhejo|bhejein))$/', $t);
+}
+
 function pqt_crm_inbound_message($channel, $external, $name, $phone, $text, $mid) {
 	global $wpdb;
 	if ($external === '') return 'message without sender ignored';
 	$conv = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_conversations') . ' WHERE channel = %s AND external_id = %s ORDER BY id DESC LIMIT 1', $channel, $external));
 	$lead = $conv ? pqt_crm_lead($conv->lead_id) : null;
-	if (!$lead || in_array($lead->stage, ['booked', 'lost', 'closed'], true)) {
+	$stop = pqt_crm_is_stop_message($text);
+	// A finished lead that writes again starts a new one, except when the customer only says STOP.
+	if (!$lead || (!$stop && in_array($lead->stage, ['booked', 'lost', 'closed'], true))) {
 		$src = ['whatsapp' => 'whatsapp', 'messenger' => 'messenger', 'instagram' => 'instagram_dm'][$channel];
 		[$lid, $how] = pqt_crm_capture_lead(['name' => $name, 'phone' => $phone, 'source' => $src, 'original_enquiry' => $text, 'contact_pref' => $channel === 'instagram' ? 'instagram' : $channel], 'automation');
 		if (!$lid) return 'message not saved: ' . $how;
@@ -171,6 +180,10 @@ function pqt_crm_inbound_message($channel, $external, $name, $phone, $text, $mid
 		$conv = pqt_crm_conversation_for($lid, $channel);
 	}
 	pqt_crm_add_message($conv, 'in', 'customer', $text, 'received', $mid !== '' ? $channel . ':' . $mid : null);
+	if ($stop) { // no reply, no follow-up, no AI
+		if (!$lead->opted_out) pqt_crm_lead_opt_out($lead, 'Customer wrote STOP on ' . (pqt_crm_channels()[$channel] ?? $channel), 'automation');
+		return "$channel message: opted out " . pqt_crm_lead_ref($lead);
+	}
 	if (in_array($lead->stage, ['captured', 'eligibility', 'contacted'], true)) pqt_crm_touch_lead($lead->id, ['stage' => 'responded']);
 	do_action('pqt_crm_customer_message', (int) $lead->id, $channel, (int) $conv->id);
 	return "$channel message → " . pqt_crm_lead_ref($lead);

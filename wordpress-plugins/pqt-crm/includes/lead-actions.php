@@ -195,14 +195,15 @@ function pqt_crm_handle_lead_action() {
 	return ['error', 'Unknown action.'];
 }
 
-function pqt_crm_lead_opt_out($lead, $reason) {
+function pqt_crm_lead_opt_out($lead, $reason, $kind = 'human') {
 	// A customer who already booked keeps the booking (reports count it); they only stop getting messages.
 	$keep = in_array($lead->stage, ['booked'], true);
 	pqt_crm_touch_lead($lead->id, ['opted_out' => 1, 'opted_out_at' => pqt_crm_now(), 'stage' => $keep ? $lead->stage : 'opted_out', 'qualification' => $keep ? $lead->qualification : 'opted_out', 'consent_channels' => '']);
 	pqt_crm_suppress($lead, $reason);
 	pqt_crm_close_tasks($lead->id);
-	pqt_crm_lead_event($lead->id, 'opt_out', 'Opted out: ' . $reason . '. No automatic message will be sent to this phone or email again.');
-	pqt_crm_log('lead_opt_out', pqt_crm_lead_ref($lead));
+	pqt_crm_lead_event($lead->id, 'opt_out', 'Opted out: ' . $reason . '. No automatic message will be sent to this phone or email again.', [], $kind);
+	if ($kind === 'human') pqt_crm_log('lead_opt_out', pqt_crm_lead_ref($lead));
+	else pqt_crm_log('lead_opt_out', pqt_crm_lead_ref($lead), 0, 0, 'Automation');
 	return ['success', 'Opt-out saved. Automation will never contact this phone or email again.'];
 }
 
@@ -216,6 +217,8 @@ function pqt_crm_finish_task($task_id, $status, $lead = null) {
 	global $wpdb;
 	$t = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_tasks') . ' WHERE id = %d', $task_id));
 	if (!$t || $t->status !== 'open') return ['error', 'This item is already closed.'];
+	// From a lead page, only that lead's own tasks: the permission check below is made against $lead.
+	if ($lead && (int) $t->lead_id !== (int) $lead->id) return ['error', 'This task belongs to another lead.'];
 	$me = pqt_crm_me();
 	$l = $lead ?: ($t->lead_id ? pqt_crm_lead($t->lead_id) : null);
 	$mine = (int) $t->owner_id === (int) $me->id;
@@ -288,8 +291,8 @@ function pqt_crm_handle_discovery_action() {
 	if ($do === 'restore') {
 		if ($d->status !== 'rejected') return ['error', 'This post was not filtered out.'];
 		$GLOBALS['wpdb']->update(pqt_crm_table('crm_discoveries'), ['status' => 'discovered', 'intent_reason' => mb_substr('Put back by a team member. ' . $d->intent_reason, 0, 255), 'reviewed_by' => (int) $me->id, 'updated_at' => pqt_crm_now()], ['id' => $d->id]);
-		pqt_crm_log('discovery_status', 'Enquiry #' . $d->id . ' put back in To do (not an advert)');
-		return ['success', 'Put back in To do.'];
+		pqt_crm_log('discovery_status', 'Enquiry #' . $d->id . ' put back in New (not an advert)');
+		return ['success', 'Put back in the New tab.'];
 	}
 
 	if ($do === 'quicklead') {

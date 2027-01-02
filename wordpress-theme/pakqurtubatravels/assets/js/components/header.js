@@ -27,8 +27,12 @@
     for (const btn of triggers) {
       const item = btn.closest('.nav__item');
       let timer;
-      btn.addEventListener('click', () => {
-        const open = btn.getAttribute('aria-expanded') !== 'true';
+      let byHover = false;
+      btn.addEventListener('click', (e) => {
+        // Hovering has just opened it: the first mouse click keeps it open instead of closing it.
+        const keep = byHover && e.detail > 0;
+        byHover = false;
+        const open = keep || btn.getAttribute('aria-expanded') !== 'true';
         closeAll(btn);
         setOpen(btn, open);
       });
@@ -36,10 +40,12 @@
         if (!hoverCapable.matches) return;
         clearTimeout(timer);
         closeAll(btn);
+        if (btn.getAttribute('aria-expanded') !== 'true') byHover = true;
         setOpen(btn, true);
       });
       item.addEventListener('mouseleave', () => {
         if (!hoverCapable.matches) return;
+        byHover = false;
         timer = setTimeout(() => setOpen(btn, false), 140);
       });
       item.addEventListener('focusout', (e) => {

@@ -114,7 +114,7 @@
     if (d.open) {
       $$('details.sub[open]').forEach(function (o) { if (o !== d && $('.drawer', o)) o.open = false; });
       document.body.classList.add('has-drawer');
-      // Opening a post marks it seen: the "New" badge goes, it stays in To do until someone acts on it.
+      // Opening a post marks it seen: the "New" badge goes, it moves to Opened until someone acts on it.
       var id = d.getAttribute('data-viewed'), f = $('#disc-viewed');
       if (id && f) {
         d.setAttribute('data-viewed', '');
@@ -217,7 +217,7 @@
       answer: function () { return 'Open ' + link('leads', 'Leads') + '. "My leads" shows yours, "Unassigned" shows leads nobody has yet: open one and press "Take this lead". To add a phone call or office visit, use "Add lead" at the bottom of that page. If the same phone or email already has an open lead, the enquiry is added to it instead of making a duplicate.'; } },
     { id: 'handover', cap: 'pqt_own_leads', words: ['hand over', 'handover', 'assign', 'reassign', 'give lead', 'transfer lead', 'pass'], chip: 'Hand over a lead',
       answer: function () { return 'Open the lead and use "Hand over" on the right. Choose the person and write a short comment saying why and what they should do next. The comment is saved in the lead\'s history and the activity log.'; } },
-    { id: 'stage', cap: 'pqt_own_leads', words: ['stage', 'pipeline', 'status', 'booked', 'lost', 'quotation', 'qualified'],
+    { id: 'stage', cap: 'pqt_own_leads', words: ['stage', 'pipeline', 'status', 'booked', 'booking', 'lost', 'quotation', 'qualified'],
       answer: function () { return 'On a lead, "Move to stage" updates where it is in the pipeline: contacted, customer replied, requirements collected, qualified, quotation sent, following up, booking pending, booking confirmed. Closing as Lost or Closed asks for a reason. Only mark "Booking confirmed" once the booking is really confirmed.'; } },
     { id: 'tasks', cap: 'pqt_own_leads', words: ['task', 'follow up', 'follow-up', 'callback', 'call back', 'reminder', 'schedule'], chip: 'Schedule a follow-up',
       answer: function () { return 'On a lead, use "Calls and follow-ups" to schedule a call, callback or follow-up. Everything due appears in ' + link('tasks', 'My tasks') + ', overdue items first.'; } },
@@ -249,8 +249,8 @@
       answer: function () { return 'Your password is stored as a one-way hash: nobody, not even the Supervisor, can read it. Every sign-in is logged. Please do not share your account, and sign out on shared computers. If you think someone used your account, tell your admin: they can sign you out of every device at once.'; } },
     { id: 'wpadmin', words: ['website dashboard', 'wp-admin', 'wordpress', 'edit website', 'website pages'],
       answer: function () { return 'The CRM and the website dashboard have separate sign-ins. A CRM account gives no access to the website dashboard, and a website login does not open the CRM.'; } },
-    { id: 'leads', words: ['lead', 'leads', 'enquiry', 'inquiry', 'customer', 'booking', 'follow up', 'follow-up', 'assign', 'report', 'call'], chip: 'Where are the leads?',
-      answer: function () { return 'Leads, assignments, follow-ups and reports are the next steps being built. Until then, website enquiries still arrive by email and are saved under Leads in the website dashboard, so nothing is missed.'; } },
+    { id: 'reports', cap: 'pqt_view_reports', words: ['report', 'reports', 'statistics', 'numbers', 'performance', 'conversion', 'how many'], chip: 'Where are the reports?',
+      answer: function () { return 'Open ' + link('reports', 'Reports') + ' to see inbound and outbound enquiries, the pipeline, bookings, lead sources, website clicks and team performance.'; } },
     { id: 'mobile', words: ['phone', 'mobile', 'tablet', 'menu'],
       answer: function () { return 'The CRM works on phones. Tap the menu button at the top left to see the pages, and the person icon at the top right to sign out.'; } },
     { id: 'hello', words: ['hi', 'hello', 'salam', 'assalam', 'hey', 'thanks', 'thank you', 'shukriya'],

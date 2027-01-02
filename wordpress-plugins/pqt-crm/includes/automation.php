@@ -370,7 +370,7 @@ function pqt_crm_ai_process($conv_id, $dry = false, $text = '') {
 
 	// Reply first, so the handover message still reaches the customer before AI is paused.
 	$mid = $history ? (int) end($history)->id : 0;
-	[$sent, $why] = pqt_crm_send($lead->id, $conv->channel, (string) $out['reply'], 'ai', ['dedupe' => 'ai:' . $conv->id . ':' . $mid]);
+	[$sent, $why] = pqt_crm_send($lead->id, $conv->channel, (string) $out['reply'], 'ai', ['dedupe' => 'ai:' . $conv->id . ':' . $mid, 'handover' => !empty($out['handover'])]);
 	$out['sent'] = $sent;
 	$out['blocked'] = $why;
 	if (!empty($out['handover'])) {

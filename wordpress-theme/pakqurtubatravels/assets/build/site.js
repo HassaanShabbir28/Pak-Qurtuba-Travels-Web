@@ -441,7 +441,7 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
    * Shows a small in-page popup with the WhatsApp link, so the customer stays on the site.
    * WhatsApp opens only when they press the button. Exposed as PQ.waPopup.
    */
-  function waPopup(url, text) {
+  function waPopup(url, text, saved = true) {
     let d = document.getElementById('wa-pop');
     if (!d) {
       d = document.createElement('dialog');
@@ -451,7 +451,7 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
       d.tabIndex = -1;
       d.innerHTML = '<button type="button" class="wa-pop__x" data-wa-close aria-label="Close">&times;</button>'
         + '<p class="wa-pop__title" id="wa-pop-title">Your message is ready</p>'
-        + '<p class="wa-pop__text">Press the button to send it to our team on WhatsApp. Your details are already with us, so you can also just close this.</p>'
+        + '<p class="wa-pop__text"></p>'
         + '<pre class="wa-pop__msg"></pre>'
         + '<div class="wa-pop__actions"><a class="btn btn--primary wa-pop__go" target="_blank" rel="noopener">Send on WhatsApp</a>'
         + '<button type="button" class="btn btn--ghost wa-pop__copy">Copy message</button></div>';
@@ -464,6 +464,8 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
       });
     }
     d.dataset.text = text || '';
+    d.querySelector('.wa-pop__text').textContent = 'Press the button to send it to our team on WhatsApp.'
+      + (saved ? ' Your details are already with us, so you can also just close this.' : '');
     d.querySelector('.wa-pop__msg').textContent = text || '';
     d.querySelector('.wa-pop__msg').hidden = !text;
     d.querySelector('.wa-pop__go').href = url;
@@ -547,8 +549,12 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
     for (const btn of triggers) {
       const item = btn.closest('.nav__item');
       let timer;
-      btn.addEventListener('click', () => {
-        const open = btn.getAttribute('aria-expanded') !== 'true';
+      let byHover = false;
+      btn.addEventListener('click', (e) => {
+        // Hovering has just opened it: the first mouse click keeps it open instead of closing it.
+        const keep = byHover && e.detail > 0;
+        byHover = false;
+        const open = keep || btn.getAttribute('aria-expanded') !== 'true';
         closeAll(btn);
         setOpen(btn, open);
       });
@@ -556,10 +562,12 @@ window.PQ.data.ROWS = ["1e0003c00000003fc7ffffffffffffff8", "1f1000000000003fe03
         if (!hoverCapable.matches) return;
         clearTimeout(timer);
         closeAll(btn);
+        if (btn.getAttribute('aria-expanded') !== 'true') byHover = true;
         setOpen(btn, true);
       });
       item.addEventListener('mouseleave', () => {
         if (!hoverCapable.matches) return;
+        byHover = false;
         timer = setTimeout(() => setOpen(btn, false), 140);
       });
       item.addEventListener('focusout', (e) => {

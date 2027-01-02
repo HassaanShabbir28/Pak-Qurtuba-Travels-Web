@@ -163,6 +163,35 @@ try {
 	pqt_crm_secret_set('wa_phone_number_id', '000000000000000');
 	update_option('pqt_crm_set_general', array_merge(pqt_crm_settings('general'), ['test_mode' => 0]), false);
 	t6_opts_fresh();
+	$CV = pqt_crm_table('crm_conversations');
+	[$mx, $why] = pqt_crm_send($el, 'whatsapp', 'T6 closed window', 'human');
+	ok('WhatsApp text outside 24 hours needs a template', !$mx && strpos($why, 'approved template') !== false, $why);
+	$cw = pqt_crm_conversation_for($el, 'whatsapp');
+	ok('approved template with permission is allowed', pqt_crm_send_blocker(pqt_crm_lead($el), 'whatsapp', 'human', $cw, ['template' => 't6']) === '');
+	$noc = pqt_crm_lead($el);
+	$noc->consent_channels = '';
+	ok('template without permission is refused', strpos(pqt_crm_send_blocker($noc, 'whatsapp', 'human', $cw, ['template' => 't6']), 'permission') !== false);
+	$wpdb->update($CV, ['window_until' => gmdate('Y-m-d H:i:s', time() + 3600), 'ai_paused' => 1], ['id' => $cw->id]);
+	$cw = pqt_crm_conversation_for($el, 'whatsapp');
+	$lw = pqt_crm_lead($el);
+	ok('paused chat stops the AI', pqt_crm_send_blocker($lw, 'whatsapp', 'ai', $cw) !== '');
+	ok('the AI handover message still goes out', pqt_crm_send_blocker($lw, 'whatsapp', 'ai', $cw, ['handover' => 1]) === '', pqt_crm_send_blocker($lw, 'whatsapp', 'ai', $cw, ['handover' => 1]));
+	$lw->ai_paused = 1;
+	ok('a person taking over stops even the handover message', pqt_crm_send_blocker($lw, 'whatsapp', 'ai', $cw, ['handover' => 1]) !== '');
+	$wpdb->update($CV, ['ai_paused' => 0], ['id' => $cw->id]);
+	foreach (['STOP', 'Stop.', 'please stop', 'unsubscribe', 'Stop messages', "don't message me", 'message band karo'] as $w) ok("\"$w\" is an opt-out", pqt_crm_is_stop_message($w));
+	foreach (['We stop in Dubai for 2 days', 'non stop flight', 'Do you stop at Jeddah?', 'hello', ''] as $w) ok("\"$w\" is not an opt-out", !pqt_crm_is_stop_message($w));
+	if ($wid) {
+		pqt_crm_inbound_message('whatsapp', '923016000007', 'T6 WA Person', '923016000007', 'STOP', 'T6-STOP-' . time());
+		$sl = pqt_crm_lead($wid);
+		ok('incoming STOP opts the customer out', $sl->opted_out && $sl->consent_channels === '' && pqt_crm_is_suppressed($sl->phone, ''));
+		$wpdb->query("DELETE FROM " . pqt_crm_table('crm_suppression') . " WHERE reason = 'Customer wrote STOP on WhatsApp' AND created_at >= '" . gmdate('Y-m-d H:i:s', time() - 60) . "'");
+	}
+	$tk = pqt_crm_add_task($el, 0, 'task', pqt_crm_now(), 'T6 task');
+	if ($wid && $tk) {
+		$r = pqt_crm_finish_task($tk, 'done', pqt_crm_lead($wid));
+		ok("another lead's task cannot be closed from this lead", $r[0] === 'error' && strpos($r[1], 'another lead') !== false, $r[1]);
+	}
 	$GLOBALS['t6_http_mode'] = 'timeout';
 	[$m5, $why] = pqt_crm_send($el, 'whatsapp', 'T6 timeout case', 'human');
 	pqt_crm_worker_run(10);

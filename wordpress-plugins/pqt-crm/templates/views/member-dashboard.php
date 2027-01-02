@@ -23,6 +23,9 @@ if (!$m || !pqt_crm_can_preview($m, $me)) {
 if (!pqt_crm_is_post()) pqt_crm_log('member_preview', 'Previewed ' . $m->display_name, $m->id);
 $caps   = pqt_crm_caps();
 $first  = preg_split('/\s+/', trim($m->display_name))[0] ?? $m->display_name;
+$counts = pqt_crm_lead_counts($m->id);
+$tasks  = pqt_crm_tasks_for($m->id);
+$late   = count(array_filter($tasks, fn($t) => strtotime($t->due_at . ' UTC') < time()));
 $recent = pqt_crm_can('pqt_view_reports', $me) ? pqt_crm_recent_activity(8, $m->id) : [];
 ?>
 <section class="preview-head card reveal" aria-labelledby="preview-title">
@@ -65,7 +68,13 @@ $recent = pqt_crm_can('pqt_view_reports', $me) ? pqt_crm_recent_activity(8, $m->
 
   <section class="card reveal">
     <h3 class="card__title"><svg class="i"><use href="#i-users"/></svg> Leads, tasks and follow-ups</h3>
-    <div class="empty"><p>Lead, task and follow-up figures appear here once those modules are added in the next steps. No numbers are shown until there is real data.</p></div>
+    <dl class="dl">
+      <dt>Open leads</dt><dd><?php echo (int) $counts['open']; ?></dd>
+      <dt>Qualified leads</dt><dd><?php echo (int) $counts['qualified']; ?></dd>
+      <dt>Booked</dt><dd><?php echo (int) $counts['booked']; ?></dd>
+      <dt>Open tasks and calls</dt><dd><?php echo count($tasks); ?></dd>
+      <dt>Overdue</dt><dd><?php echo (int) $late; ?></dd>
+    </dl>
   </section>
 
   <?php if (pqt_crm_can('pqt_view_reports', $me)) : ?>
