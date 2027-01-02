@@ -2,7 +2,7 @@
 
 This file records what has been done, the decisions taken and what comes next. It is updated after every task. The project rules are in `claude.md`. This file never changes those rules.
 
-Last updated: 1 January 2027
+Last updated: 2 January 2027
 
 ## START HERE (for a new Claude session on any computer)
 
@@ -17,7 +17,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 | CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v07.php` (run on staging only) |
 | Static approved design | `static-frontend/` (backup, never edit or move) |
 | Live site | https://pakqurtubatravels.com (CRM at /crm/) |
-| Staging | https://staging.pakqurtubatravels.com (noindex; NOT password protected, checked 1 Jan 2027) |
+| Staging | https://staging.pakqurtubatravels.com (noindex; opens without a password by the owner's decision, 2 Jan 2027; wp-admin has its own login) |
 | Hosting | Hostinger shared, account u982826216, plan ends 2027-12-23 |
 | Docs | `docs/architecture/` (CRM-Architecture-Audit.md), `docs/guides/` (PDF guides), `docs/requirements/` (package-calculator.md, Phase-2 plan, CRM fix prompt). `docs/guides/CRM-User-Guide.pdf` is kept OFF GitHub on purpose (screenshots show staff emails and IPs) |
 | Private (not on GitHub) | `private/pqtl-creds.txt` (never read or commit). Copy `private/` and the off-GitHub docs by hand to a new computer |
@@ -72,7 +72,6 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 2. The owner is to test the "Facebook search" button while logged in to Facebook. If it still shows "Not Found", remove that button (the Facebook groups button via Google works).
 3. Open questions:
    - Calculator child and infant prices.
-   - Platinum Sharing (340,000) is lower than Diamond Sharing: is that right?
    - Wordfence "lock out invalid usernames" on staging?
    - Make a company Reddit account for the official API (commercial use needs Reddit approval)?
 4. The owner decided **no paid AI for now**. The 4 GPT extras: Arabic is done, Reddit full text is blocked by Reddit, paid AI is not done, and global markets are done (Pakistan first).
@@ -811,7 +810,7 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
 - Installed Git and Node.js LTS on the new computer. The repo is in sync with GitHub.
 - Checked 21 pages on live and staging in headless Edge at 1366 and 390 px: no JS errors, no broken images, no sideways scroll, one H1 each. Website titles and descriptions are inside the SEO limits.
 - The CRM and theme CSS/JS on both sites match this repo. PHP files and the signed-in CRM screens were not checked (no Hostinger or Chrome connection in this session).
-- **Staging opens without a password.** It is noindex, but the SEO rules ask for a password. Waiting for the owner's decision.
+- **Staging opens without a password.** It is noindex. The owner decided on 2 January that no password is needed.
 - Staging's homepage can show Hostinger's "Checking your browser" page (403) to automated browsers first, then it loads.
 - The live popup opens about a second before its poster image arrives. Preloading the poster would fix it. Not done.
 - The Umrah 2026 packages hide by themselves after 22 January 2027, but check that their popup poster is removed then too.
@@ -826,3 +825,34 @@ Owner reported Step 1 not approved: WP admin was auto "CRM Supervisor", "View th
   2. The last AI reply before a handover is queued, then the chat is paused, so the send check will block it. AI is off now.
   3. Follow-up and thank-you messages say "Reply STOP", but nothing reads STOP automatically. Staff must opt the customer out by hand. Must be fixed before messaging is switched on.
   4. WhatsApp: with permission but outside the 24-hour window, normal text is allowed through; Meta only accepts an approved template there. WhatsApp is off now.
+
+## 2027-01-02: Full browser test of the website and CRM (no code, settings or server files changed)
+GitHub sign-in now works on this computer, so pushes go through.
+
+**How it was tested**
+- Staging CRM: through the owner's Chrome, signed in as Admin, with 4 temporary accounts (Manager, 2 Team Members, Operator). All were deleted for good afterwards. Test leads 263 to 269 were deleted. Staging is back to the owner's 5 accounts and 0 leads.
+- Live CRM: look only, as Supervisor. Every tab loaded. The session then ended, so **role and action tests were not run on live**.
+- Left behind on staging, because the CRM has no delete for them: 2 "CLAUDE TEST post" rows in Outbound discovery, 1 fictional number in the opt-out list, and activity log entries.
+- The Contact form was sent twice on staging, so one or two "CLAUDE TEST form" emails may be in the company mailbox.
+
+**Passed**
+- CRM: menus and page permissions for Admin, Manager, Team Member and Operator; every tab at 1366, and every page at 768 and 390 px; adding, merging, editing, moving, closing, reopening, handing over, taking and deleting leads; notes, calls, messages, tasks; permission and opt-out; the whole Outbound discovery flow; emergency stop on and off; account, password, two-step set-up (not full activation); deactivate, reactivate, role change, Bin. Phone numbers are hidden from people who may not open a lead. Open leads go to an Admin when someone leaves.
+- Website, live and staging: menus, mobile menu, popup, calculator (10 packages), chatbot (English and Roman Urdu), empty and wrong form entries, FAQ, load more, 404. All 59 internal links return 200. All 49 live pages checked at 320, 768 and 1366 px.
+- Contact form on staging: lead created, source recorded, given to an Admin, a repeat joined the same lead.
+
+**Bugs found, not fixed (waiting for the owner's OK; staging first)**
+1. CRM: a Team Member can close or cancel another person's task by sending its number with their own lead. **Reproduced on staging**; live runs the same version. `pqt_crm_finish_task()` in `lead-actions.php`.
+2. Website: sideways scroll on tablets, 761 to about 910 px wide, on the calculator, Umrah packages and all 10 dated package pages (4 Ramadan 2027, 6 Umrah 2026). Cause: hidden labels inside the comparison table. Fix tried in the browser and works: `.pqc-compare { position: relative; }` in `assets/wp/calculator.css`, then rebuild the min file.
+3. CRM help still answers some lead and report questions with "the next steps being built". Old duplicate `leads` entry in `crm.js`.
+4. Calculator: after Skip, the WhatsApp popup still says "Your details are already with us". Text in `forms.js`, also in the built file.
+5. Dashboard preview (`member-dashboard.php`) still says lead figures come "in the next steps".
+6. SEO: the 4 blog category pages have no meta description and short titles, but are indexed and in the sitemap.
+7. SEO: some buttons and fields are 44 px high or less; the SEO rule says 48.
+8. Desktop menu: hovering opens a dropdown and a click then closes it.
+9. Instagram, YouTube and TikTok icons go nowhere ("#"). Needs the owner's links.
+10. The homepage popup is set to "always", so it opens on every homepage visit. Owner's choice in Theme Options.
+11. The 3 automation issues from 1 January (handover reply, STOP replies, WhatsApp 24-hour rule) still stand. They matter only once messaging is switched on.
+
+**Not tested:** live CRM roles and actions, Supervisor-only actions (ownership transfer, keys), photo upload, real emails and reset links, full two-step sign-in, saving most settings tabs, calculator and chat lead forms, `tests/test-v04..v07.php` (needs server access).
+
+**Code reading:** the main CRM page templates, `crm.js`, and the theme core files are now read. Still unread: small CRM sign-in templates, CRM CSS, worker, test files, most theme page templates and sections, ACF JSON and tools.
