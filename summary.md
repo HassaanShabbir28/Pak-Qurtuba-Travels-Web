@@ -919,3 +919,6 @@ The owner approved YCloud and the build on staging. **Live is unchanged (0.6.5).
 
 **To connect, in this order (each step with the owner):** 1) owner checks business.facebook.com (business name, full control, verification, WhatsApp accounts); 2) phone app updated, chats backed up, greeting and away messages off, broadcast lists considered; 3) owner creates the free YCloud account; 4) privacy policy text about YCloud and the AI; 5) owner approves 0.7.0 on live; 6) Supervisor saves the API key and adds the webhook BEFORE the number is connected (the old chats are sent once only); 7) connect the number with history sharing on; 8) trial with the owner's own number, test mode off; 9) open to all new customers.
 **Still undecided:** free built-in AI or paid Claude.
+
+### Update, same day: YCloud account created
+The owner created the YCloud account (Free plan, 1 of 1 users, 0 of 2 channels, $0.50 in the wallet, no top-up). **The WhatsApp number is not connected yet, on purpose.** Next: the owner looks for Developers > API Keys (shows whether the Free plan includes the API), saves a key in the staging CRM and presses "Check WhatsApp connection"; reports the Meta Business details; then privacy policy text and 0.7.0 on live, both waiting for the owner's OK.
