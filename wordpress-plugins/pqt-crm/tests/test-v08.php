@@ -118,7 +118,7 @@ try {
 	/* voice note, reaction, STOP */
 	pqt_crm_process_ycloud($in('+923019990005', 'audio', ['id' => '1', 'link' => 'https://x'])); pqt_crm_worker_run(10);
 	$v = $lead('923019990005');
-	ok('voice note: honest answer, chat passed to a person', $v && strpos($last($v->id, 'in')->body, '[Voice note]') === 0 && strpos((string) $last($v->id, 'out')->body, 'automatic assistant') !== false && $last($v->id, 'out')->status === 'sent' && $wpdb->get_var("SELECT ai_paused FROM $C WHERE lead_id = {$v->id}") === '1', wp_json_encode($v ? $last($v->id, 'out') : null));
+	ok('voice note: honest answer, and the AI stays on until a person writes', $v && strpos($last($v->id, 'in')->body, '[Voice note]') === 0 && strpos((string) $last($v->id, 'out')->body, 'automatic assistant') !== false && $last($v->id, 'out')->status === 'sent' && $wpdb->get_var("SELECT ai_paused FROM $C WHERE lead_id = {$v->id}") === '0' && !$v->ai_paused, wp_json_encode($v ? $last($v->id, 'out') : null));
 	ok('reaction is ignored', strpos(pqt_crm_process_ycloud($in('+923019990006', 'reaction', ['emoji' => 'x'])), 'ignored') !== false && !$lead('923019990006'));
 	pqt_crm_process_ycloud($in('+923019990007', 'text', ['body' => 'Hajj package?'])); pqt_crm_worker_run(10);
 	pqt_crm_process_ycloud($in('+923019990007', 'text', ['body' => 'STOP'])); $b4 = count($calls); pqt_crm_worker_run(10);

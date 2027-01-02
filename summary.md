@@ -991,3 +991,9 @@ The owner tapped the WhatsApp button on the Facebook post from the trial phone. 
 - **To confirm with the owner:** Platinum Sharing is 340,000, lower than Diamond Sharing (405,000), and the next Platinum room is 480,000. It is the same on the owner's poster, so it may be a typing mistake there.
 - Tests on staging: v04 102/102, v05 77/77, v06 74/74, v07 64/64, v08 43/43, v09 30/30, v10 25/25.
 - **0.7.2 is on STAGING only, waiting for the owner's OK for live.** With it on live: store the greeting text in `pqt_crm_wa_auto_texts` and un-pause lead L-5 (the trial lead), which the greeting had stopped.
+
+### Update, 4:00 pm: the trial phone got no answers
+The owner wrote 3 more times from the trial phone and the AI stayed silent: lead L-5 was still paused by the phone app's greeting (the bug above). The pause was removed on live with a note in the lead history; the 3 messages were not answered afterwards. Live still has the old code, so a **new** customer hits the same problem while the app's greeting is on.
+- Added to 0.7.2 on staging: Meta's default ad text ("Hello! Can I get more info on this?") now gets the packages of that ad (the service is read from the ad's own text), "pkg", "info" and "detail" count as a package question, and an old contact who comes from an ad becomes a lead for the team instead of being ignored.
+- **Owner's rule: the AI keeps answering until the team writes.** A question about booking, discount, a call or a voice note used to stop it; now it makes one call task for the team and goes on. Only a reply from the office phone or the CRM, "Take over from AI", STOP or the emergency stop end it. The same assistant answers everybody on WhatsApp: ads, people who reply to the message after a website form, and direct messages.
+- Tests on staging with this rule: v04 102/102, v05 77/77, v06 74/74, v07 64/64, v08 43/43, v09 30/30, v10 31/31.

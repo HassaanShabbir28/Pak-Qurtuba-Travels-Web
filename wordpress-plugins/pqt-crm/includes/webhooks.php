@@ -193,14 +193,15 @@ function pqt_crm_inbound_message($channel, $external, $name, $phone, $text, $mid
 	// the AI, and becomes a lead only when they ask about travel; other chats stay on the phone.
 	$fin = $lead && in_array($lead->stage, ['booked', 'lost', 'closed'], true);
 	$old = $channel === 'whatsapp' && !$stop && (!$lead || $fin) && !empty(pqt_crm_settings('channels')['whatsapp_new_only']) && pqt_crm_wa_is_old($phone, $uid);
-	if ($old && !pqt_crm_wa_is_enquiry($text)) {
+	if ($old && empty($opts['ad']) && !pqt_crm_wa_is_enquiry($text)) {
 		if ($lead) pqt_crm_add_message($conv, 'in', 'customer', $text, 'received', $mid !== '' ? $channel . ':' . $mid : null);
 		return 'existing contact, not an enquiry: left to the phone';
 	}
 	// A finished lead that writes again starts a new one, except when the customer only says STOP.
+	$ad_service = !empty($opts['ad']) && pqt_crm_discovery_analyse($text)['service'] === '' ? pqt_crm_ad_service((string) $opts['ad']) : ''; // "more info on this?" is about the ad
 	if (!$lead || (!$stop && in_array($lead->stage, ['booked', 'lost', 'closed'], true))) {
 		$src = ['whatsapp' => 'whatsapp', 'messenger' => 'messenger', 'instagram' => 'instagram_dm'][$channel];
-		[$lid, $how] = pqt_crm_capture_lead(['name' => $name, 'phone' => $phone, 'source' => $src, 'original_enquiry' => $text, 'contact_pref' => $channel === 'instagram' ? 'instagram' : $channel, 'source_detail' => $opts['detail'] ?? '', 'source_url' => $opts['url'] ?? ''], 'automation');
+		[$lid, $how] = pqt_crm_capture_lead(['name' => $name, 'phone' => $phone, 'source' => $src, 'original_enquiry' => $text, 'service' => $ad_service, 'contact_pref' => $channel === 'instagram' ? 'instagram' : $channel, 'source_detail' => $opts['detail'] ?? '', 'source_url' => $opts['url'] ?? ''], 'automation');
 		if (!$lid) return 'message not saved: ' . $how;
 		$lead = pqt_crm_lead($lid);
 		$conv = pqt_crm_conversation_for($lid, $channel);
@@ -211,6 +212,7 @@ function pqt_crm_inbound_message($channel, $external, $name, $phone, $text, $mid
 			$lead = pqt_crm_lead($lid);
 		}
 	}
+	if ($ad_service !== '' && (string) $lead->service === '') pqt_crm_touch_lead($lead->id, ['service' => $ad_service]);
 	pqt_crm_add_message($conv, 'in', 'customer', $text, 'received', $mid !== '' ? $channel . ':' . $mid : null);
 	if ($uid !== '' && $conv->wa_user !== $uid) $wpdb->update(pqt_crm_table('crm_conversations'), ['wa_user' => $uid], ['id' => $conv->id]);
 	if ($phone !== '' && $lead->phone_norm === '') pqt_crm_touch_lead($lead->id, ['phone' => $phone, 'phone_norm' => pqt_crm_norm_phone($phone)]); // the number was hidden before
@@ -221,6 +223,15 @@ function pqt_crm_inbound_message($channel, $external, $name, $phone, $text, $mid
 	if (in_array($lead->stage, ['captured', 'eligibility', 'contacted'], true)) pqt_crm_touch_lead($lead->id, ['stage' => 'responded']);
 	do_action('pqt_crm_customer_message', (int) $lead->id, $channel, (int) $conv->id);
 	return "$channel message → " . pqt_crm_lead_ref($lead);
+}
+
+/** What an ad or post is about, from its text. Umrah ads often quote Hajj (and the other way round): the word used more wins. */
+function pqt_crm_ad_service($text) {
+	$t = mb_strtolower((string) $text);
+	$u = preg_match_all('/umrah|umra\b|عمرہ/u', $t);
+	$h = preg_match_all('/hajj|حج/u', $t);
+	if ($u && $u >= $h) return preg_match('/rama[dz]an|ramzan|رمضان/u', $t) ? 'ramadan_umrah' : 'umrah';
+	return $h ? 'hajj' : pqt_crm_guess_service($t);
 }
 
 /** Delivery / read receipts from WhatsApp. */

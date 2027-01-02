@@ -259,6 +259,7 @@ function pqt_crm_ai_mock($lead, $text, $first = true) {
 	if (preg_match('/\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(tember)?|oct(ober)?|nov(ember)?|dec(ember)?|ramadan|ramzan)\b/i', $text, $m)) $req['travel_when'] = ucfirst(strtolower($m[1]));
 	if (preg_match('/\b(lahore|karachi|islamabad|peshawar|multan|faisalabad|sialkot|quetta|london|manchester|dubai)\b/i', $text, $m)) $req['departure_city'] = ucfirst(strtolower($m[1]));
 	if (empty($req['service']) && empty($lead->service) && ($named = pqt_crm_reply_named($text))) $req['service'] = stripos($named['season'], 'ramadan') !== false ? 'ramadan_umrah' : 'umrah';
+	if (empty($req['service']) && empty($lead->service) && preg_match('/rama[dz]an|ramzan|رمضان/iu', $text)) $req['service'] = 'ramadan_umrah';
 	$why = pqt_crm_ai_handover_reason($text);
 	$have = array_merge(array_filter(['service' => $lead->service ?? '', 'pax_adults' => (int) ($lead->pax_adults ?? 0), 'travel_when' => $lead->travel_when ?? '', 'departure_city' => $lead->departure_city ?? '']), $req);
 	$ask = [
@@ -276,7 +277,7 @@ function pqt_crm_ai_mock($lead, $text, $first = true) {
 	$missing = array_diff_key($ask, $have);
 	// Greeting, packages when asked for (or on a first message about Umrah), then one question.
 	$service = (string) ($have['service'] ?? '');
-	$ask_price = (bool) preg_match('/price|rate|kitna|kitne|kitni|cost|qeemat|قیمت|package|پیکج/iu', $text);
+	$ask_price = (bool) preg_match('/price|rate|kitna|kitne|kitni|cost|qeemat|قیمت|charges|package|\bpkgs?\b|\binfo|detail|tafseel|maloomat|پیکج|معلومات|تفصیل/iu', $text);
 	$parts = [$hi[$lang], pqt_crm_reply_packages($text, $service, $lang, $ask_price || ($first && in_array($service, ['umrah', 'ramadan_umrah'], true)))];
 	if ($missing) $parts[] = '👉 ' . reset($missing)[$lang];
 	else {
@@ -344,7 +345,7 @@ function pqt_crm_ai_usage($add = 0) {
 /**
  * Work out the AI answer for a conversation. $dry = true only returns it (Test AI response).
  * Otherwise: fills empty lead fields, sets qualification, writes an AI event, hands over when
- * needed (pauses AI, adds a call task) and sends the reply through pqt_crm_send().
+ * needed (adds a call task, the AI goes on) and sends the reply through pqt_crm_send().
  */
 function pqt_crm_ai_process($conv_id, $dry = false, $text = '') {
 	global $wpdb;
@@ -383,19 +384,20 @@ function pqt_crm_ai_process($conv_id, $dry = false, $text = '') {
 	if ($up) pqt_crm_touch_lead($lead->id, $up);
 	pqt_crm_lead_event($lead->id, 'ai', 'AI read the message' . ($up ? ' and updated: ' . implode(', ', array_keys($up)) : '') . '.', ['engine' => $engine], 'ai');
 
-	// Reply first, so the handover message still reaches the customer before AI is paused.
+	// A handover makes a call task for the team. The AI keeps answering until a person writes or presses Take over.
 	$mid = $history ? (int) end($history)->id : 0;
 	[$sent, $why] = pqt_crm_send($lead->id, $conv->channel, (string) $out['reply'], 'ai', ['dedupe' => 'ai:' . $conv->id . ':' . $mid, 'handover' => !empty($out['handover'])]);
 	$out['sent'] = $sent;
 	$out['blocked'] = $why;
 	if (!empty($out['handover'])) {
-		$wpdb->update(pqt_crm_table('crm_conversations'), ['ai_paused' => 1], ['id' => $conv->id]);
 		$owner = (int) $lead->owner_id ?: (int) pqt_crm_settings('assignment')['default_owner'];
 		if (!$lead->owner_id) pqt_crm_auto_assign($lead->id);
 		$lead = pqt_crm_lead($lead->id);
 		$reason = ($out['handover_reason'] ?? '') === 'media' ? 'Customer sent a voice note, picture or file. Open it on the office phone' : pqt_crm_handover_reasons()[$out['handover_reason'] ?? ''] ?? 'Customer needs a person';
-		if ($lead->owner_id ?: $owner) pqt_crm_add_task($lead->id, (int) ($lead->owner_id ?: $owner), 'call', pqt_crm_now(), 'AI handed over: ' . $reason . '. AI replies are paused for this chat.', 'automation');
-		pqt_crm_lead_event($lead->id, 'ai', 'AI handed the chat to a person: ' . $reason . '. AI replies paused.', [], 'ai');
+		$note = 'AI handed over: ' . $reason . '.';
+		$open = (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . pqt_crm_table('crm_tasks') . " WHERE lead_id = %d AND status = 'open' AND note LIKE %s", $lead->id, $wpdb->esc_like($note) . '%'));
+		if (!$open && ($lead->owner_id ?: $owner)) pqt_crm_add_task($lead->id, (int) ($lead->owner_id ?: $owner), 'call', pqt_crm_now(), $note . ' The AI keeps answering until you reply.', 'automation');
+		pqt_crm_lead_event($lead->id, 'ai', 'AI asked for a person: ' . $reason . '. It keeps answering until someone replies.', [], 'ai');
 	}
 	return $out;
 }

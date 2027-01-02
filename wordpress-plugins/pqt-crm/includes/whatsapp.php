@@ -99,7 +99,7 @@ function pqt_crm_wa_is_old($phone, $user_id) {
 
 /** Does this message ask about something we sell? */
 function pqt_crm_wa_is_enquiry($text) {
-	return pqt_crm_discovery_analyse($text)['service'] !== '' || (bool) preg_match('/\b(packages?|tickets?|flights?|quotation|booking|hotels?)\b|پیکج|ٹکٹ/iu', (string) $text);
+	return pqt_crm_discovery_analyse($text)['service'] !== '' || (bool) preg_match('/\b(packages?|pkgs?|tickets?|flights?|quotation|booking|hotels?)\b|پیکج|ٹکٹ/iu', (string) $text);
 }
 
 /** Conversation of this WhatsApp user: by phone number, or by WhatsApp user id when the number is hidden. */
@@ -215,6 +215,7 @@ function pqt_crm_process_ycloud(array $d) {
 			'user_id' => $uid,
 			'detail'  => $ref ? trim('Ad: ' . ($ref['headline'] ?? $ref['source_id'] ?? '')) : '',
 			'url'     => (string) ($ref['source_url'] ?? ''),
+			'ad'      => $ref ? trim(($ref['headline'] ?? '') . ' ' . ($ref['body'] ?? '')) ?: 'ad' : '',
 		]);
 	}
 	$m = (array) ($d['whatsappMessage'] ?? []);

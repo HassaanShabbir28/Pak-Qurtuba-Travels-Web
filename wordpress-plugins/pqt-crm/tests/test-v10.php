@@ -36,6 +36,9 @@ ok('Hajj and flights: no Umrah prices', !preg_match('/\d{3},000/', $say('Hajj pa
 ok('short answers do not repeat the list', !preg_match('/\d{3},000/', $say('4 log, Lahore se', false, (object) (['service' => 'ramadan_umrah'] + (array) $new))['reply']));
 $e = $say('lahore', false, (object) ['service' => 'ramadan_umrah', 'pax_adults' => 4, 'travel_when' => 'Ramadan', 'departure_city' => '']);
 ok('everything known: recap and quotation question', $has($e['reply'], 'quotation', ': 4', 'Lahore') && $e['qualification'] === 'ready_quote', $e['reply']);
+ok('"Ramadan pkg?" gets the Ramadan packages', $has($x = $say('Ramadan pkg?')['reply'], '*Gold*', 'How many passengers') && !$has($x, 'Which service'), $x);
+ok('"more info on this" about a Ramadan ad', $has($say('Hello! Can I get more info on this?', true, (object) (['service' => 'ramadan_umrah'] + (array) $new))['reply'], '*Diamond*', 'How many passengers'));
+ok('the service of an ad', [pqt_crm_ad_service('Performing Umrah in Ramadan is equal to performing Hajj with me. #UmrahPackage'), pqt_crm_ad_service('Umrah is like Hajj. Umrah 2026'), pqt_crm_ad_service('Hajj 2027 booking. Hajj and Umrah'), pqt_crm_ad_service('Cheap airline tickets')] === ['ramadan_umrah', 'umrah', 'hajj', 'flight_intl']);
 ok('Urdu answer', $has($say('رمضان عمرہ پیکج کی قیمت')['reply'], 'السلام', '305,000', 'فی کس'));
 foreach ([$a, $b, $c, $d] as $i => $t) ok('reply ' . ($i + 1) . ' passes the safety check', pqt_crm_ai_validate($t, 3500) === '', pqt_crm_ai_validate($t, 3500));
 $bad = 0; $all = pq_calc_packages(true); $nums = [];
@@ -56,7 +59,7 @@ $hello = "Assalam o Alikum\n\nThank you for contacting TX10. We received your me
 try {
 	$set('general', ['automation_enabled' => 1, 'test_mode' => 0, 'emergency_stop' => 0]);
 	$set('channels', ['whatsapp_enabled' => 1, 'whatsapp_provider' => 'ycloud', 'whatsapp_number' => '+92 300 9990000', 'whatsapp_trial' => '', 'whatsapp_new_only' => 1]);
-	$set('ai', ['enabled' => 1, 'provider' => '']); $set('assignment', ['strategy' => 'manual', 'notify' => 0]);
+	$set('ai', ['enabled' => 1, 'provider' => '']); $set('assignment', ['strategy' => 'manual', 'notify' => 0, 'default_owner' => (int) pqt_crm_owner()->id]);
 	pqt_crm_secret_set('ycloud_key', 'TXKEY'); pqt_crm_secret_set('ycloud_hook_secret', 'x'); delete_option('pqt_crm_wa_auto_texts');
 
 	$in('+923029990031', 'Ramadan umrah package'); $echo('+923029990031', $hello); $go();
@@ -67,6 +70,15 @@ try {
 	ok('greeting arrives before the customer message: still a new customer', $lead('923029990032') && $ai('923029990032') === 1);
 	$o = $wpdb->get_var("SELECT m.body FROM $M m JOIN $C c ON c.id = m.conversation_id WHERE c.external_id = '923029990032' AND m.sender_kind = 'ai'");
 	ok('and the AI still greets', mb_strpos((string) $o, 'Assalamualaikum') === 0);
+	pqt_crm_wa_remember('+923029990033', '', 'history');
+	foreach (['+923029990033', '+923029990034'] as $p) pqt_crm_process_ycloud(['type' => 'whatsapp.inbound_message.received', 'whatsappInboundMessage' => ['id' => uniqid('tx'), 'wamid' => uniqid('tx'), 'from' => $p, 'customerProfile' => ['name' => 'TX10'], 'type' => 'text', 'text' => ['body' => 'Hello! Can I get more info on this?'], 'referral' => ['source_url' => 'https://fb.me/x', 'headline' => 'Pak Qurtuba Travels', 'body' => 'Umrah in Ramadan #umrah']]]);
+	$go();
+	$o = (string) $wpdb->get_var("SELECT m.body FROM $M m JOIN $C c ON c.id = m.conversation_id WHERE c.external_id = '923029990034' AND m.sender_kind = 'ai'");
+	ok('ad click with the default text: lead for the service of the ad, packages sent', $lead('923029990034')->service === 'ramadan_umrah' && strpos($o, '*Gold*') !== false, $o);
+	ok('an old contact from an ad becomes a lead for the team', $lead('923029990033') && $ai('923029990033') === 0);
+	$n = $ai('923029990034');
+	foreach (['discount mil jayega?', 'discount please', 'Gold package ki detail'] as $q) { $in('+923029990034', $q); $go(); }
+	ok('asking for a discount makes one call task and the AI keeps answering', $ai('923029990034') === $n + 3 && (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . pqt_crm_table('crm_tasks') . ' WHERE lead_id = ' . (int) $lead('923029990034')->id . " AND note LIKE 'AI handed over%'") === 1, $n . ' -> ' . $ai('923029990034'));
 	$echo('+923029990031', 'Ji'); 
 	ok('a short quick reply from staff stops the AI', (int) $lead('923029990031')->ai_paused === 1);
 	$wpdb->query("UPDATE $M SET created_at = DATE_SUB(created_at, INTERVAL 60 SECOND) WHERE conversation_id = (SELECT id FROM $C WHERE external_id = '923029990032' LIMIT 1)");
