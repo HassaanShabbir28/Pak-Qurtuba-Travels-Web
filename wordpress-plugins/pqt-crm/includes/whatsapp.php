@@ -119,6 +119,26 @@ function pqt_crm_human_took_over($lead, $how, $kind = 'human') {
 	pqt_crm_lead_event($lead->id, 'takeover', $how . ' Automatic replies are paused for this customer.', [], $kind);
 }
 
+/* The WhatsApp Business app can send its own greeting or away message. It arrives here exactly like a message
+   a person typed on the phone, and must not stop the AI. It is recognised by speed (a long text within seconds
+   of the customer's message) and then remembered by its text. */
+function pqt_crm_wa_auto_hash($text) {
+	return md5(mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', (string) $text))));
+}
+function pqt_crm_wa_is_auto($text) {
+	return in_array(pqt_crm_wa_auto_hash($text), (array) get_option('pqt_crm_wa_auto_texts', []), true);
+}
+function pqt_crm_wa_learn_auto($conv, $text) {
+	global $wpdb;
+	if (!$conv || mb_strlen(trim((string) $text)) < 40) return false;
+	$in = $wpdb->get_var($wpdb->prepare('SELECT MAX(created_at) FROM ' . pqt_crm_table('crm_messages') . " WHERE conversation_id = %d AND direction = 'in'", $conv->id));
+	if (!$in || abs(time() - strtotime($in . ' UTC')) > 10) return false;
+	$all = array_slice((array) get_option('pqt_crm_wa_auto_texts', []), -19);
+	$all[] = pqt_crm_wa_auto_hash($text);
+	update_option('pqt_crm_wa_auto_texts', array_values(array_unique($all)), false);
+	return true;
+}
+
 /** Staff sent a message from the WhatsApp Business app on the phone. */
 function pqt_crm_wa_echo($to, $user_id, $text, $wamid) {
 	global $wpdb;
@@ -127,6 +147,8 @@ function pqt_crm_wa_echo($to, $user_id, $text, $wamid) {
 	if ($external === '') return 'phone message without receiver ignored';
 	$conv = pqt_crm_wa_conversation($external, $user_id);
 	$lead = $conv ? pqt_crm_lead($conv->lead_id) : null;
+	$auto = pqt_crm_wa_is_auto($text) || pqt_crm_wa_learn_auto($conv, $text);
+	if (!$lead && $auto) return 'automatic greeting of the phone app ignored';
 	if (!$lead && ($lead = $phone !== '' ? pqt_crm_find_duplicate($phone, '') : null)) {
 		$conv = pqt_crm_conversation_for($lead->id, 'whatsapp');
 		$wpdb->update(pqt_crm_table('crm_conversations'), ['external_id' => $external, 'wa_user' => $user_id], ['id' => $conv->id]);
@@ -137,7 +159,8 @@ function pqt_crm_wa_echo($to, $user_id, $text, $wamid) {
 	}
 	$key = $wamid !== '' ? 'whatsapp:' . $wamid : null;
 	if ($key && $wpdb->get_var($wpdb->prepare('SELECT id FROM ' . pqt_crm_table('crm_messages') . ' WHERE external_id = %s', $key))) return 'phone message already saved';
-	pqt_crm_add_message($conv, 'out', 'human', $text, 'sent', $key);
+	pqt_crm_add_message($conv, 'out', $auto ? 'automation' : 'human', $text, 'sent', $key);
+	if ($auto) return 'automatic greeting of the phone app saved, the AI continues → ' . pqt_crm_lead_ref($lead);
 	pqt_crm_human_took_over($lead, 'A team member replied from the office phone.', 'automation');
 	if (in_array($lead->stage, ['captured', 'eligibility'], true)) pqt_crm_touch_lead($lead->id, ['stage' => 'contacted']);
 	return 'reply from the phone saved → ' . pqt_crm_lead_ref($lead);

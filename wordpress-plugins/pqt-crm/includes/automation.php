@@ -215,7 +215,7 @@ add_action('pqt_crm_schedule_periodic', function () {
 /** Detect the customer's language: ur (Urdu script), roman_ur or en. */
 function pqt_crm_detect_lang($text) {
 	if (preg_match('/[\x{0600}-\x{06FF}]/u', $text)) return 'ur';
-	return preg_match('/\b(hai|hain|chahiye|chahye|kitna|kitne|kya|kia|mein|mujhe|hum|ap|aap|bata|batao|jana|krna|karna|kab|wala)\b/i', $text) ? 'roman_ur' : 'en';
+	return preg_match('/\b(hai|hain|chahiye|chahye|kitna|kitne|kya|kia|mein|mujhe|hum|ap|aap|bata|jana|krna|karna|kab|wala|ki|ka|ke|liye|batao|log)\b/i', $text) ? 'roman_ur' : 'en';
 }
 
 /** Approved package facts, read from the website calculator. Never typed in twice. */
@@ -258,6 +258,7 @@ function pqt_crm_ai_mock($lead, $text, $first = true) {
 	elseif (preg_match('/\b(four|char)\b/i', $text)) $req['pax_adults'] = 4;
 	if (preg_match('/\b(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(tember)?|oct(ober)?|nov(ember)?|dec(ember)?|ramadan|ramzan)\b/i', $text, $m)) $req['travel_when'] = ucfirst(strtolower($m[1]));
 	if (preg_match('/\b(lahore|karachi|islamabad|peshawar|multan|faisalabad|sialkot|quetta|london|manchester|dubai)\b/i', $text, $m)) $req['departure_city'] = ucfirst(strtolower($m[1]));
+	if (empty($req['service']) && empty($lead->service) && ($named = pqt_crm_reply_named($text))) $req['service'] = stripos($named['season'], 'ramadan') !== false ? 'ramadan_umrah' : 'umrah';
 	$why = pqt_crm_ai_handover_reason($text);
 	$have = array_merge(array_filter(['service' => $lead->service ?? '', 'pax_adults' => (int) ($lead->pax_adults ?? 0), 'travel_when' => $lead->travel_when ?? '', 'departure_city' => $lead->departure_city ?? '']), $req);
 	$ask = [
@@ -273,16 +274,16 @@ function pqt_crm_ai_mock($lead, $text, $first = true) {
 		return ['reply' => trim($hi[$lang] . ' ' . $hand[$lang]), 'language' => $lang, 'requirements' => $req, 'qualification' => 'ready_consult', 'handover' => true, 'handover_reason' => $why];
 	}
 	$missing = array_diff_key($ask, $have);
-	$reply = $hi[$lang];
-	$price = '';
-	if (preg_match('/price|rate|kitna|kitne|cost|qeemat|قیمت|package/i', $text)) {
-		$k = pqt_crm_ai_knowledge();
-		$want = $have['service'] ?? '';
-		foreach ($k as $line) if ($want === '' || stripos($line, str_replace('_', ' ', explode('_', $want)[0])) !== false) { $price = $line; break; }
-		if ($price) $reply .= ' ' . ($lang === 'en' ? 'Current rate: ' : 'Abhi ka rate: ') . $price . '.';
+	// Greeting, packages when asked for (or on a first message about Umrah), then one question.
+	$service = (string) ($have['service'] ?? '');
+	$ask_price = (bool) preg_match('/price|rate|kitna|kitne|kitni|cost|qeemat|قیمت|package|پیکج/iu', $text);
+	$parts = [$hi[$lang], pqt_crm_reply_packages($text, $service, $lang, $ask_price || ($first && in_array($service, ['umrah', 'ramadan_umrah'], true)))];
+	if ($missing) $parts[] = '👉 ' . reset($missing)[$lang];
+	else {
+		$parts[] = pqt_crm_reply_recap($have, $lang);
+		$parts[] = ['en' => 'Thank you, we have your details. Would you like a quotation from our consultant?', 'roman_ur' => 'Shukriya, aap ki details mil gayi hain. Kya aap consultant se quotation lena chahenge?', 'ur' => 'شکریہ، آپ کی تفصیلات مل گئی ہیں۔ کیا آپ کوٹیشن چاہیں گے؟'][$lang];
 	}
-	if ($missing) $reply .= ' ' . reset($missing)[$lang];
-	else $reply .= ' ' . ['en' => 'Thank you, we have your details. Would you like a quotation from our consultant?', 'roman_ur' => 'Shukriya, aap ki details mil gayi hain. Kya aap consultant se quotation lena chahenge?', 'ur' => 'شکریہ، آپ کی تفصیلات مل گئی ہیں۔ کیا آپ کوٹیشن چاہیں گے؟'][$lang];
+	$reply = implode("\n\n", array_filter($parts));
 	$q = $missing ? (count($missing) < 4 ? 'partial' : 'interested') : 'ready_quote';
 	return ['reply' => trim($reply), 'language' => $lang, 'requirements' => $req, 'qualification' => $q, 'handover' => false, 'handover_reason' => ''];
 }
@@ -324,8 +325,8 @@ function pqt_crm_ai_claude($lead, $text, $history) {
 }
 
 /** Safety check on any AI reply. Returns '' when fine, or why it was rejected. */
-function pqt_crm_ai_validate($reply) {
-	if (mb_strlen($reply) > 1200) return 'Reply too long.';
+function pqt_crm_ai_validate($reply, $max = 1200) {
+	if (mb_strlen($reply) > $max) return 'Reply too long.';
 	if (preg_match('/booking (is )?confirmed|your seat is confirmed|booking confirm ho gayi/i', $reply)) return 'Reply confirmed a booking.';
 	$known = implode(' ', pqt_crm_ai_knowledge());
 	if (preg_match_all('/(?:PKR|Rs\.?)\s*([\d,]{4,})/i', $reply, $m)) foreach ($m[1] as $n) if (strpos($known, $n) === false) return 'Reply has a price that is not in the approved data.';
@@ -351,6 +352,7 @@ function pqt_crm_ai_process($conv_id, $dry = false, $text = '') {
 	$conv = $conv_id ? $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_conversations') . ' WHERE id = %d', $conv_id)) : null;
 	$lead = $conv ? pqt_crm_lead($conv->lead_id) : (object) ['service' => '', 'pax_adults' => 0, 'travel_when' => '', 'departure_city' => ''];
 	$history = $conv ? $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_messages') . ' WHERE conversation_id = %d ORDER BY id', $conv->id)) : [];
+	$history = array_values(array_filter($history, fn($m) => $m->direction === 'in' || !pqt_crm_wa_is_auto($m->body))); // the phone app's own greeting is not an answer
 	if ($text === '' && $history) { $last = end($history); if ($last->direction === 'in') $text = (string) $last->body; }
 	if ($text === '') return ['error' => 'No customer message to answer.'];
 	$first = !array_filter($history, fn($m) => $m->direction === 'out');
@@ -362,7 +364,8 @@ function pqt_crm_ai_process($conv_id, $dry = false, $text = '') {
 		else { $out = pqt_crm_ai_claude($lead, $text, $history); pqt_crm_ai_usage(1); if (!$out) $engine = 'mock (AI service failed)'; }
 	}
 	if (!$out) $out = pqt_crm_ai_mock($lead, $text, $first);
-	$bad = pqt_crm_ai_validate((string) $out['reply']);
+	if ($conv && $conv->channel !== 'whatsapp') $out['reply'] = str_replace('*', '', (string) $out['reply']);
+	$bad = pqt_crm_ai_validate((string) $out['reply'], $engine === 'anthropic' ? 1200 : 3500); // WhatsApp allows 4096
 	if ($bad) $out = ['reply' => 'Assalamualaikum! Thank you for your message. A travel consultant from our team will confirm the details and contact you shortly.', 'language' => $out['language'] ?? 'en', 'requirements' => $out['requirements'] ?? [], 'qualification' => 'ready_consult', 'handover' => true, 'handover_reason' => 'missing_price'];
 	$out['engine'] = $engine;
 	$out['rejected'] = $bad;

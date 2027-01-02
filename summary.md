@@ -13,8 +13,8 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 |---|---|
 | Repo | github.com/HassaanShabbir28/Pak-Qurtuba-Travels-Web, branch `main` (never force push) |
 | WordPress theme | `wordpress-theme/pakqurtubatravels/` (ACF Pro, CF7, Yoast) |
-| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.7.1 on live and staging, own login at /crm/login/, not WordPress users) |
-| CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v09.php` (run on staging only) |
+| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.7.1 on live, v0.7.2 on staging, own login at /crm/login/, not WordPress users) |
+| CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v10.php` (run on staging only) |
 | Static approved design | `static-frontend/` (backup, never edit or move) |
 | Live site | https://pakqurtubatravels.com (CRM at /crm/) |
 | Staging | https://staging.pakqurtubatravels.com (noindex; opens without a password by the owner's decision, 2 Jan 2027; wp-admin has its own login) |
@@ -983,3 +983,11 @@ The owner wants every person who fills a website form to become a lead **and** g
 - **Meta ads:** the owner's ads are Facebook posts with a WhatsApp button, so the customer writes first and the AI answers; no template needed. Only a person who sends the message can be answered, not one who only taps. Not confirmed yet which of the two company numbers that button opens.
 - The CRM has received no WhatsApp message since the number was connected (only old-chat hashes, 493). **Next:** the owner taps the WhatsApp button on that post from the trial phone and sends a message. If it reaches the CRM, ask for the OK to empty Trial numbers so everyone gets answers.
 - The Facebook Page links to pakqurtuba.com.pk, which did not open from our checks. Suggested changing it to pakqurtubatravels.com.
+
+## 2027-01-02, 3:33 pm: first real ad message answered, then CRM 0.7.2
+The owner tapped the WhatsApp button on the Facebook post from the trial phone. It opened the official number, the lead was made with the source "Ad", and the AI answered at once. Two things were fixed:
+- **Two messages:** the first one is the greeting of the **WhatsApp Business app** on the office phone (Business tools > Greeting message), not ours. The CRM took it for a reply typed by staff and **stopped the AI for that customer after one answer**. 0.7.2 recognises such an automatic text (long, within 10 seconds of the customer's message), remembers it, and lets the AI continue. A real staff reply still stops the AI. The owner was asked to switch the greeting and the away message off in the app.
+- **Better replies** (`includes/ai-replies.php`): Ramadan questions get all four packages with hotels, distances, all room prices, dates and inclusions; January questions get the six January packages; "Gold" or "package 3" gets that package in full with its page link. English, Roman Urdu and Urdu. All data comes from the website calculator.
+- **To confirm with the owner:** Platinum Sharing is 340,000, lower than Diamond Sharing (405,000), and the next Platinum room is 480,000. It is the same on the owner's poster, so it may be a typing mistake there.
+- Tests on staging: v04 102/102, v05 77/77, v06 74/74, v07 64/64, v08 43/43, v09 30/30, v10 25/25.
+- **0.7.2 is on STAGING only, waiting for the owner's OK for live.** With it on live: store the greeting text in `pqt_crm_wa_auto_texts` and un-pause lead L-5 (the trial lead), which the greeting had stopped.

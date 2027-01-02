@@ -46,7 +46,7 @@ select.input{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .input-wrap__btn{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--navy-600);font:600 .8rem var(--sans);padding:.5rem;cursor:pointer;min-height:36px}
 .check{display:inline-flex;gap:.5rem;align-items:center;font-size:.88rem}
 .hint{font-size:.82rem;color:var(--ink-500);margin:.2rem 0 1rem}
-.notice{padding:.8rem 1rem;border-radius:var(--r-sm);margin:0 0 1.1rem;font-size:.9rem;border:1px solid}
+.notice{padding:.8rem 1rem;border-radius:var(--r-sm);margin:0 0 1.1rem;font-size:.9rem;border:1px solid;white-space:pre-line}
 .notice--error{background:#fdecec;border-color:#f4c2c4;color:#8a1419}
 .notice--success{background:#e7f5ef;border-color:#b6e0cd;color:#0b5a40}
 
