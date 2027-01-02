@@ -962,3 +962,4 @@ The owner approved it: the "WhatsApp messages and our automatic assistant" part 
 - **Trial is running on live:** automation on, test mode off, free built-in AI on. Automatic WhatsApp replies go only to the one trial number. Other customers' messages become leads but get no automatic reply. Email, Messenger, Instagram and follow-ups to customers stay off.
 - To stop everything: Automation settings > Stop all automation.
 - **Next:** test from the trial phone (Umrah question, voice note, staff reply from the phone, reply from the CRM, STOP last). Before opening to everyone: a way to import older customers' numbers (history covers 6 months only), a new YCloud key, Meta business verification, and the owner's OK to empty Trial numbers.
+- YCloud shows "Your business is not verified yet". Not needed for answering customers in the trial. To do after the trial, in Meta, with the company registration documents.
