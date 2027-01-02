@@ -886,3 +886,12 @@ The owner approved staging and live, and gave hosting access for this. Rule from
 **Owner decided (2 Jan 2027):** there are no Instagram, YouTube or TikTok links yet, so the icons stay as `#`. The homepage popup stays on every visit. Do not ask about either again.
 
 **Still not tested:** photo upload, real emails and reset links, full two-step setup in the browser, saving most settings tabs, ownership transfer.
+
+## 2027-01-02: WhatsApp first (owner's choice), plan and findings
+The owner wants WhatsApp connected first, with the CRM's AI answering. Checked against Meta's own pages and our code. Nothing was changed.
+- **Coexistence** (same number in the WhatsApp Business app and the API) needs a Solution Partner or Tech Provider. A business that owns its own Meta app is refused in the forum reports, with no official answer. Advice: use a **new SIM number** for the API and keep the current number in the app.
+- **Pricing since 1 Oct 2026:** replies inside 24 hours (service messages) are free only for the first 1,000 a month per number, then charged. Templates are always charged, except within the free window after a Click-to-WhatsApp ad. Third-party sources give Pakistan about $0.015 per service message and $0.047 per marketing message.
+- **To build before go-live:** staff replies from the CRM (today the lead page only logs a message, it does not send), voice notes and images (today saved as "[audio]" and so on), customers with a WhatsApp username and no phone number, a newer Graph API version (now v21.0).
+- **AI:** the free engine is rule-based. Real AI (Claude, already coded) needs a paid API key and the owner's OK.
+- Posts found by Outbound discovery have no phone number, so they cannot be messaged on WhatsApp first. Staff reply on the post with our WhatsApp link.
+- **Waiting for the owner:** a new SIM, Meta Business account status, which document is available, the free or paid AI choice, the OK to build the missing parts on staging.
