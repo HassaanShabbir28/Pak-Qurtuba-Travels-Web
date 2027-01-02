@@ -146,7 +146,7 @@ $faq = (array) pq_calc('calc_faq', []);
         <label class="pqc-lead__field"><span>Your name</span><input type="text" name="lead_name" autocomplete="name" maxlength="120"></label>
         <label class="pqc-lead__field"><span>Phone or WhatsApp number</span><input type="tel" name="lead_phone" autocomplete="tel" maxlength="40" inputmode="tel"></label>
         <input type="text" name="lead_website" tabindex="-1" autocomplete="off" hidden>
-        <label class="pqc-lead__consent"><input type="checkbox" name="lead_consent" value="1" checked> Pak Qurtuba Travels may contact me about this estimate.</label>
+        <p class="pqc-lead__consent">By sending your number you agree that we contact you by WhatsApp or phone about this estimate.</p>
         <p class="pqc-lead__err" role="alert"></p>
         <div class="wa-pop__actions"><button class="btn btn--gold" type="button" value="send">Continue</button><button class="btn btn--ghost" type="button" value="skip">Skip</button></div>
       </form>

@@ -13,8 +13,8 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 |---|---|
 | Repo | github.com/HassaanShabbir28/Pak-Qurtuba-Travels-Web, branch `main` (never force push) |
 | WordPress theme | `wordpress-theme/pakqurtubatravels/` (ACF Pro, CF7, Yoast) |
-| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.7.0 on live and staging, own login at /crm/login/, not WordPress users) |
-| CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v08.php` (run on staging only) |
+| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.7.0 on live, v0.7.1 on staging, own login at /crm/login/, not WordPress users) |
+| CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v09.php` (run on staging only) |
 | Static approved design | `static-frontend/` (backup, never edit or move) |
 | Live site | https://pakqurtubatravels.com (CRM at /crm/) |
 | Staging | https://staging.pakqurtubatravels.com (noindex; opens without a password by the owner's decision, 2 Jan 2027; wp-admin has its own login) |
@@ -964,3 +964,14 @@ The owner approved it: the "WhatsApp messages and our automatic assistant" part 
 - **Next:** test from the trial phone (Umrah question, voice note, staff reply from the phone, reply from the CRM, STOP last). Before opening to everyone: a way to import older customers' numbers (history covers 6 months only), a new YCloud key, Meta business verification, and the owner's OK to empty Trial numbers.
 - YCloud shows "Your business is not verified yet". Not needed for answering customers in the trial. To do after the trial, in Meta, with the company registration documents.
 - Website forms, explained to the owner: a form always makes a CRM lead, but sends no automatic WhatsApp message by itself (none is built; WhatsApp needs an approved template for a first message, about $0.015 each, and thank-you emails are off). If the visitor presses "Send on WhatsApp" in the popup after the form, that message reaches the CRM and the AI answers (trial number only for now). Offered to the owner: an automatic WhatsApp template after the form.
+
+## 2027-01-02: CRM 0.7.1 on STAGING, a WhatsApp message after every enquiry form
+The owner wants every person who fills a website form to become a lead **and** get a WhatsApp message from us, whether or not they press "Send on WhatsApp". Built on staging; live is still 0.7.0.
+- **How it works** (`includes/form-message.php`): enquiry, lead, 2 minutes, one approved WhatsApp template to the number entered, then the AI answers the reply in the same lead. Skipped when the customer already wrote to us, opted out, or left no usable mobile number. Limits: one message per lead, 50 a day (setting), 5 people per visitor per day. Trial numbers, emergency stop and test mode apply. Every send and skip is in the lead history.
+- **Settings > Inbound sources:** "WhatsApp message after a form" (off by default), the text with its approval status, "Send the message for approval", "Check approval", daily limit, "Also after Facebook, Instagram and Google lead forms" (only when the ad form mentions WhatsApp).
+- **Template `enquiry_received_v1` has NOT been sent to Meta.** The owner must approve the text first. Cost about 1.5 US cents each, up to about 4.7 if Meta calls it marketing.
+- **Permission:** the chat and calculator forms now show a sentence instead of an optional tick box. The Contact, Home (top) and Services forms had no consent text at all, so the same sentence was added there (form backup in post meta `_claude_backup_form_071`; script `~/backups/forms71.php`, run with `live` on live). Staging privacy policy has one more paragraph (backup `_claude_backup_policy_071`; script `~/backups/policy71.php`, same way). The feedback form and My bookings send no message.
+- **Bug fixed:** the Home page form always became a "Hajj" lead, also for Umrah, flights, visa, hotels and holidays, because its name contains both words. The service now comes from what the customer chose. **This bug is still on live until 0.7.1 goes there.**
+- **Tests on staging:** v04 102/102, v05 77/77, v06 74/74, v07 64/64, v08 43/43, v09 30/30. Browser: Contact, Home, chat and calculator forms made leads and a simulated message; settings page on desktop and mobile. Test leads and the test account were deleted, settings restored.
+- **To put 0.7.1 on live (needs the owner's OK):** back up, copy the plugin and the 4 theme files from staging, run the two scripts with `live`, purge the cache, send the template for approval, switch the message on (trial number only at first).
+- **Meta ads:** a click gives no name or number, so nobody can message a person who only clicked. Click-to-WhatsApp ads: the customer writes first and the AI answers (works through the official number). Lead form ads: needs the Meta app connection. Messenger ads: needs the Messenger connection. To ask the owner: which type of ads is running now.

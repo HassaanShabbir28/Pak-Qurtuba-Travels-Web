@@ -264,7 +264,7 @@
     var sum = function (k) { return state.groups.reduce(function (s, g) { return s + (g[k] || 0); }, 0); };
     var fd = new FormData();
     fd.set('name', f.lead_name.value.trim()); fd.set('phone', ph);
-    fd.set('consent', f.lead_consent.checked ? '1' : ''); fd.set('website', f.lead_website.value);
+    fd.set('consent', '1'); fd.set('website', f.lead_website.value);
     fd.set('package', p ? (p.title || state.pkg) : ''); fd.set('estimate', crmText(e));
     fd.set('adults', sum('adult')); fd.set('children', sum('child_bed') + sum('child_nobed')); fd.set('infants', sum('infant'));
     fd.set('page', location.href); fd.set('booking', book ? '1' : '');

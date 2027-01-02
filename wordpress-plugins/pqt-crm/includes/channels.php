@@ -87,6 +87,7 @@ class PQT_CRM_Channel_WhatsApp extends PQT_CRM_Channel {
 		if (!empty($opts['template'])) {
 			$msg['type'] = 'template';
 			$msg['template'] = ['name' => $opts['template'], 'language' => ['code' => $opts['template_lang'] ?? 'en']];
+			if (!empty($opts['template_params'])) $msg['template']['components'] = [['type' => 'body', 'parameters' => array_map(fn($v) => ['type' => 'text', 'text' => (string) $v], array_values((array) $opts['template_params']))]];
 		} else {
 			$msg['type'] = 'text';
 			$msg['text'] = ['body' => $body, 'preview_url' => true];
@@ -159,7 +160,7 @@ function pqt_crm_send($lead_id, $channel, $body, $sender = 'automation', array $
 	$me = $sender === 'human' ? pqt_crm_me() : null;
 	$mid = pqt_crm_add_message($conv, 'out', $sender, $body !== '' ? $body : '[Template: ' . $opts['template'] . ']', 'queued', null, $me ? (int) $me->id : 0);
 	$dedupe = isset($opts['dedupe']) ? 'send:' . $opts['dedupe'] : 'send:msg' . $mid;
-	$job = pqt_crm_queue('send_message', ['message_id' => $mid, 'lead_id' => (int) $lead->id, 'channel' => $channel, 'sender' => $sender, 'opts' => array_intersect_key($opts, array_flip(['template', 'template_lang', 'subject', 'handover']))], $dedupe, 0, $sender === 'human' ? 1 : 4);
+	$job = pqt_crm_queue('send_message', ['message_id' => $mid, 'lead_id' => (int) $lead->id, 'channel' => $channel, 'sender' => $sender, 'opts' => array_intersect_key($opts, array_flip(['template', 'template_lang', 'template_params', 'subject', 'handover']))], $dedupe, 0, $sender === 'human' ? 1 : 4);
 	if ($job && in_array($sender, ['human', 'ai'], true)) pqt_crm_run_after_response($job); // a live chat should not wait for the next minute
 	return [$mid, ''];
 }

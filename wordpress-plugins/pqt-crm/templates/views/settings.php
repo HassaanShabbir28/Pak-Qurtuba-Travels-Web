@@ -104,11 +104,17 @@ $sw = function ($name, $label, $help, $on) {
         <label class="field"><span class="field__label">Default language</span><select class="input" name="language"><?php foreach (['auto' => 'Reply in the customer\'s language', 'en' => 'English', 'ur' => 'Urdu', 'roman_ur' => 'Roman Urdu'] as $k => $l) : ?><option value="<?php echo esc_attr($k); ?>"<?php selected($s['language'], $k); ?>><?php echo esc_html($l); ?></option><?php endforeach; ?></select></label>
 
       <?php elseif ($tab === 'inbound') : ?>
-        <?php $sw('website_enabled', 'Website forms', 'Contact, package, Umrah, Hajj, ticket and callback forms create leads automatically. (Connected in the next step.)', (bool) $s['website_enabled']); ?>
+        <?php $sw('website_enabled', 'Website forms', 'Contact, package, Umrah, Hajj, ticket and callback forms create leads automatically.', (bool) $s['website_enabled']); ?>
         <?php $sw('chatbot_enabled', 'Website chatbot', 'Visitors who leave their details in the chat become leads.', (bool) $s['chatbot_enabled']); ?>
         <?php $sw('google_ads_enabled', 'Google Ads lead forms', 'Needs the lead form webhook key (Messaging channels › keys).', (bool) $s['google_ads_enabled']); ?>
         <?php $sw('meta_ads_enabled', 'Facebook & Instagram Lead Ads', 'Needs the Meta app keys and Meta approval.', (bool) $s['meta_ads_enabled']); ?>
         <?php $sw('acknowledge', 'Send a thank-you on eligible channels', 'When someone enquires and agreed to be contacted, send one acknowledgement automatically (only when automation is on).', (bool) $s['acknowledge']); ?>
+
+        <?php $sw('form_whatsapp', 'WhatsApp message after a form', 'About 2 minutes after someone sends a website form, the chat form or the calculator form, they get one WhatsApp message from the company number. If they already wrote to us on WhatsApp, it is skipped. Each message costs about 1.5 US cents.', (bool) $s['form_whatsapp']); ?>
+        <?php $tst = pqt_crm_form_tpl_status(); ?>
+        <div class="field"><span class="field__label">The message <span class="pill pill--<?php echo $tst === 'APPROVED' ? 'on' : ($tst === 'PENDING' ? 'warn' : 'off'); ?>"><?php echo esc_html($tst === '' ? 'Not sent for approval' : ucfirst(strtolower($tst))); ?></span></span><p class="small"><?php echo nl2br(esc_html(pqt_crm_form_wa_text('Ahmed', 'Umrah'))); ?></p><span class="hint">WhatsApp must approve this text before it can be sent. The name and the service change for each customer.</span></div>
+        <label class="field"><span class="field__label">Most form messages per day</span><input class="input" type="number" name="form_wa_daily" min="1" max="500" value="<?php echo (int) $s['form_wa_daily']; ?>"><span class="hint">Protects the number and the cost if someone fills the forms with fake numbers.</span></label>
+        <?php $sw('ads_wa_optin', 'Also after Facebook, Instagram and Google lead forms', 'Switch on only when your ad form tells people you will contact them on WhatsApp.', (bool) $s['ads_wa_optin']); ?>
 
       <?php elseif ($tab === 'outbound') : ?>
         <?php $sw('enabled', 'Automatic search on', 'The CRM searches the internet by itself for people asking for Umrah, Hajj or tickets (forums, Reddit, Quora, public pages). Found posts go to Outbound discovery, where your team replies. Private Facebook groups cannot be searched: add those posts by hand.', (bool) $s['enabled']); ?>
@@ -236,6 +242,11 @@ $sw = function ($name, $label, $help, $on) {
         <label class="field"><span class="field__label">Customer message</span><textarea class="input" name="ai_test" rows="2" maxlength="1000" placeholder="March mein 4 log Lahore se Umrah jana hai, price kya hai?"></textarea><span class="hint">Type a message as if you were a customer, then press the button. You will see the reply at the top of the page. Nothing is sent to anyone.</span></label>
         <div class="form-actions"><button class="btn btn--ghost" type="submit">Test AI response</button></div>
       </form>
+    <?php elseif ($tab === 'inbound') : ?>
+    <form method="post" style="margin-top:16px" action="<?php echo $self; // phpcs:ignore ?>"><?php echo $csrf . $hid; // phpcs:ignore ?>
+      <button class="btn btn--ghost btn--sm" type="submit" name="form_tpl" value="submit">Send the message for approval</button>
+      <button class="btn btn--ghost btn--sm" type="submit" name="form_tpl" value="check">Check approval</button>
+    </form>
     <?php endif; ?>
     <?php endif; ?>
   </section>

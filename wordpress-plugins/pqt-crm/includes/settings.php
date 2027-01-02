@@ -46,6 +46,9 @@ function pqt_crm_settings_defaults() {
 			'google_ads_enabled'=> 0,
 			'meta_ads_enabled'  => 0,
 			'acknowledge'       => 1,
+			'form_whatsapp'     => 0,
+			'form_wa_daily'     => 50,
+			'ads_wa_optin'      => 0,
 		],
 		'outbound' => [
 			'enabled'        => 0,
@@ -258,6 +261,17 @@ function pqt_crm_handle_settings_action() {
 		return [$ok ? 'success' : 'error', $msg];
 	}
 
+	// Automatic message after a form: approval of its text by WhatsApp.
+	if (isset($p['form_tpl'])) {
+		if ($p['form_tpl'] === 'submit') {
+			[$ok, $msg] = pqt_crm_form_tpl_submit();
+			if ($ok) pqt_crm_log('settings_change', 'Sent the form message text to WhatsApp for approval');
+			return [$ok ? 'success' : 'error', $msg];
+		}
+		$st = pqt_crm_form_tpl_status(false, true);
+		return [$st === 'APPROVED' ? 'success' : 'error', $st === '' ? 'The text was not sent for approval yet.' : 'WhatsApp says: ' . strtolower($st) . '.'];
+	}
+
 	// AI: try a customer message without sending anything.
 	if (isset($p['ai_test'])) {
 		$q = $txt('ai_test', 1000);
@@ -304,7 +318,8 @@ function pqt_crm_handle_settings_action() {
 				'language' => in_array($p['language'] ?? '', ['auto', 'en', 'ur', 'roman_ur'], true) ? $p['language'] : 'auto'];
 			break;
 		case 'inbound':
-			$new = ['website_enabled' => $on('website_enabled'), 'chatbot_enabled' => $on('chatbot_enabled'), 'google_ads_enabled' => $on('google_ads_enabled'), 'meta_ads_enabled' => $on('meta_ads_enabled'), 'acknowledge' => $on('acknowledge')];
+			$new = ['website_enabled' => $on('website_enabled'), 'chatbot_enabled' => $on('chatbot_enabled'), 'google_ads_enabled' => $on('google_ads_enabled'), 'meta_ads_enabled' => $on('meta_ads_enabled'), 'acknowledge' => $on('acknowledge'),
+				'form_whatsapp' => $on('form_whatsapp'), 'form_wa_daily' => $int('form_wa_daily', 1, 500), 'ads_wa_optin' => $on('ads_wa_optin')];
 			break;
 		case 'outbound':
 			$new = ['enabled' => $on('enabled'), 'keywords' => $txt('keywords', 12000), 'exclude' => $txt('exclude', 6000), 'areas' => $line('areas', 300),

@@ -35,6 +35,26 @@ function pqt_crm_guess_service($text) {
 	return '';
 }
 
+/**
+ * The service of a form: what the customer chose, else the fields of the home page form's tabs, else the
+ * form and page name. Form titles end with the page title in brackets ("Hero (Hajj and Umrah ...)"), which
+ * names several services, so that part is not used.
+ */
+function pqt_crm_form_service(array $data, $choice, $title, $url) {
+	$s = pqt_crm_guess_service($choice);
+	if ($s === '' && strpos($title, 'Hero') === 0) {
+		if (isset($data['nationality'])) $s = 'visa';
+		elseif (isset($data['checkin'])) $s = 'hotel';
+		elseif (isset($data['depart'])) $s = 'flight_intl';
+		elseif (isset($data['nights'])) $s = 'tour';
+		elseif (isset($data['year'])) $s = 'hajj';
+		elseif (isset($data['hotel'])) $s = 'umrah';
+	}
+	$form = trim((string) preg_replace('/\s*\(.*$/s', '', $title)) . ' ' . (string) wp_parse_url($url, PHP_URL_PATH);
+	if ($s === '') $s = pqt_crm_guess_service($form);
+	return $s === 'umrah' && pqt_crm_guess_service($form) === 'ramadan_umrah' ? 'ramadan_umrah' : $s;
+}
+
 /** Attribution read from the cookie written by pqt_crm_attr_script(). */
 function pqt_crm_attr_from_cookie() {
 	$raw = isset($_COOKIE['pqt_attr']) ? wp_unslash($_COOKIE['pqt_attr']) : ''; // phpcs:ignore
@@ -87,7 +107,6 @@ function pqt_crm_intake_form(array $data, array $meta, array $attr) {
 	$consent = $v('consent') !== '';
 	$pref = strtolower($v('contact'));
 	$pref = strpos($pref, 'whatsapp') !== false ? 'whatsapp' : (strpos($pref, 'email') !== false ? 'email' : (strpos($pref, 'call') !== false || strpos($pref, 'phone') !== false ? 'phone' : ''));
-	$service_text = $v('service', 'hajj', 'visa', 'package', 'trip') . ' ' . ($meta['title'] ?? '') . ' ' . ($meta['url'] ?? '');
 	$when = $v('month', 'date', 'depart', 'checkin', 'year');
 	if (preg_match('/^\d{4}-\d{2}$/', $when)) $when = date('F Y', strtotime($when . '-01'));
 	$d = [
@@ -96,7 +115,7 @@ function pqt_crm_intake_form(array $data, array $meta, array $attr) {
 		'email'            => $email,
 		'city'             => $v('city'),
 		'country'          => $v('country', 'residence'),
-		'service'          => pqt_crm_guess_service($service_text),
+		'service'          => pqt_crm_form_service($data, $v('service', 'package', 'trip'), (string) ($meta['title'] ?? ''), (string) ($meta['url'] ?? '')),
 		'package_ref'      => $v('package'),
 		'travel_when'      => $when,
 		'departure_city'   => $v('from', 'departure', 'city'),
@@ -107,7 +126,7 @@ function pqt_crm_intake_form(array $data, array $meta, array $attr) {
 		'source_detail'    => mb_substr((string) ($meta['title'] ?? 'Website form'), 0, 120),
 		'contact_pref'     => $pref,
 		'consent_channels' => $consent ? array_filter([$phone !== '' ? 'whatsapp' : '', $phone !== '' ? 'phone' : '', $email !== '' ? 'email' : '']) : [],
-		'consent_note'     => $consent ? 'Ticked the consent box on the website form "' . ($meta['title'] ?? '') . '".' : '',
+		'consent_note'     => !$consent ? '' : ($v('consent') === 'notice' ? 'Sent the website form "' . ($meta['title'] ?? '') . '", which says we will contact them by WhatsApp or phone.' : 'Ticked the consent box on the website form "' . ($meta['title'] ?? '') . '".'),
 		'event_key'        => 'cf7:' . md5(($meta['id'] ?? '') . '|' . wp_json_encode($data) . '|' . gmdate('YmdHi')),
 	] + pqt_crm_attr_fields($attr, (string) ($meta['url'] ?? ''));
 	if (pqt_crm_is_booking_form($meta)) return pqt_crm_booking_status_request($d, $lines);
@@ -180,8 +199,20 @@ function pqt_crm_intake_finish(array $d) {
 		]);
 		if ($bits) pqt_crm_lead_event($id, 'system', implode("\n", $bits), [], 'automation');
 	}
+	if ($status === 'merged') pqt_crm_intake_consent($id, $d);
 	if ($status === 'created') pqt_crm_intake_ack($id);
+	if ($status !== 'exists' && in_array('whatsapp', (array) ($d['consent_channels'] ?? []), true) && ($d['source_detail'] ?? '') !== 'Booking status request') pqt_crm_form_wa_queue($id, pqt_crm_ip());
 	return [$id, $status];
+}
+
+/** The same person enquired again and agreed to be contacted: add that permission to the lead. */
+function pqt_crm_intake_consent($lead_id, array $d) {
+	$lead = pqt_crm_lead($lead_id);
+	$new = array_filter((array) ($d['consent_channels'] ?? []));
+	if (!$lead || $lead->opted_out || !$new) return;
+	$have = array_filter(explode(',', (string) $lead->consent_channels));
+	$all = array_values(array_unique(array_merge($have, $new)));
+	if (count($all) > count($have)) pqt_crm_touch_lead($lead->id, ['consent_channels' => implode(',', $all), 'consent_note' => mb_substr((string) ($d['consent_note'] ?? ''), 0, 255), 'consent_at' => pqt_crm_now()]);
 }
 
 /** Thank-you email for a new website or chat lead (only with consent and the channel switched on). */
@@ -238,7 +269,7 @@ function pqt_crm_chat_lead(WP_REST_Request $r) {
 		'source' => 'chatbot', 'source_detail' => 'Asked to talk to a person',
 		'contact_pref' => $phone !== '' ? 'whatsapp' : 'email',
 		'consent_channels' => $consent ? array_filter([$phone !== '' ? 'whatsapp' : '', $phone !== '' ? 'phone' : '', $email !== '' ? 'email' : '']) : [],
-		'consent_note' => $consent ? 'Agreed in the website chat to be contacted.' : '',
+		'consent_note' => $consent ? 'Left their number in the website chat, which says we will contact them by WhatsApp or phone.' : '',
 		'priority' => 'high',
 	] + pqt_crm_attr_fields(pqt_crm_attr_from_cookie(), $page);
 	[$id, $status] = pqt_crm_intake_finish($d);
@@ -333,7 +364,7 @@ function pqt_crm_calc_lead(WP_REST_Request $r) {
 		'source' => 'website_form', 'source_detail' => $r->get_param('booking') ? 'Package calculator: booking request' : 'Package calculator',
 		'contact_pref' => 'whatsapp',
 		'consent_channels' => $consent ? ['whatsapp', 'phone'] : [],
-		'consent_note' => $consent ? 'Agreed in the package calculator to be contacted.' : '',
+		'consent_note' => $consent ? 'Left their number in the package calculator, which says we will contact them by WhatsApp or phone.' : '',
 		'priority' => 'high',
 	] + pqt_crm_attr_fields(pqt_crm_attr_from_cookie(), $page);
 	[$id] = pqt_crm_intake_finish($d);

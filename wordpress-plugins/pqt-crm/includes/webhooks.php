@@ -94,6 +94,18 @@ add_filter('pqt_crm_job_process_webhook', function ($res, $p) {
 	return true;
 }, 10, 2);
 
+/** Channels an ad lead agreed to. WhatsApp only when Settings says the ad forms mention it. */
+function pqt_crm_ad_consent($email, $phone) {
+	return array_values(array_filter([$email !== '' ? 'email' : '', $phone !== '' && !empty(pqt_crm_settings('inbound')['ads_wa_optin']) ? 'whatsapp' : '']));
+}
+
+/** One WhatsApp message to someone who sent an ad lead form. */
+function pqt_crm_ad_message($lead_id, $email, $phone) {
+	$ch = pqt_crm_ad_consent($email, $phone);
+	pqt_crm_intake_consent($lead_id, ['consent_channels' => $ch, 'consent_note' => 'Submitted an ad lead form asking to be contacted.']);
+	if (in_array('whatsapp', $ch, true)) pqt_crm_form_wa_queue($lead_id);
+}
+
 /** Google Ads lead form → lead. */
 function pqt_crm_process_google(array $d) {
 	$f = [];
@@ -112,10 +124,11 @@ function pqt_crm_process_google(array $d) {
 		'source_detail'    => 'Lead form ' . ($d['form_id'] ?? ''),
 		'campaign'         => (string) ($d['campaign_id'] ?? ''),
 		'original_enquiry' => implode("\n", $extra),
-		'consent_channels' => ($f['EMAIL'] ?? '') !== '' ? ['email'] : [],
+		'consent_channels' => pqt_crm_ad_consent($f['EMAIL'] ?? '', $f['PHONE_NUMBER'] ?? ''),
 		'consent_note'     => 'Submitted a Google Ads lead form asking to be contacted.',
 		'event_key'        => 'google:' . ($d['lead_id'] ?? ''),
 	], 'automation');
+	if ($id && $how !== 'exists') pqt_crm_ad_message($id, $f['EMAIL'] ?? '', $f['PHONE_NUMBER'] ?? '');
 	return $id ? "Google lead → L-$id ($how)" : 'Google lead not saved: ' . $how;
 }
 
@@ -170,6 +183,11 @@ function pqt_crm_inbound_message($channel, $external, $name, $phone, $text, $mid
 	$uid = (string) ($opts['user_id'] ?? '');
 	$conv = pqt_crm_wa_conversation($external, $uid, $channel);
 	$lead = $conv ? pqt_crm_lead($conv->lead_id) : null;
+	if (!$lead && $channel === 'whatsapp' && $phone !== '' && ($asked = pqt_crm_find_duplicate($phone, '')) && pqt_crm_form_wa_wrote($asked->id)) { // answers our message after a form
+		$lead = $asked;
+		$wpdb->update(pqt_crm_table('crm_conversations'), ['external_id' => $external, 'wa_user' => $uid], ['id' => pqt_crm_conversation_for($lead->id, 'whatsapp')->id]);
+		$conv = pqt_crm_conversation_for($lead->id, 'whatsapp');
+	}
 	$stop = pqt_crm_is_stop_message($text);
 	// The company number also serves old customers and suppliers. Someone already known is not answered by
 	// the AI, and becomes a lead only when they ask about travel; other chats stay on the phone.
@@ -241,9 +259,10 @@ function pqt_crm_fetch_meta_lead($leadgen_id, $source) {
 		'source_detail'    => (string) ($j['ad_name'] ?? ''),
 		'campaign'         => (string) ($j['campaign_name'] ?? ''),
 		'original_enquiry' => implode("\n", $extra),
-		'consent_channels' => ($f['email'] ?? '') !== '' ? ['email'] : [],
+		'consent_channels' => pqt_crm_ad_consent($f['email'] ?? '', $f['phone_number'] ?? ''),
 		'consent_note'     => 'Submitted a ' . ($source === 'instagram_ads' ? 'Instagram' : 'Facebook') . ' lead form asking to be contacted.',
 		'event_key'        => 'meta:' . $leadgen_id,
 	], 'automation');
+	if ($id && $how !== 'exists') pqt_crm_ad_message($id, $f['email'] ?? '', $f['phone_number'] ?? '');
 	return $id ? "Meta lead → L-$id ($how)" : 'Meta lead not saved: ' . $how;
 }

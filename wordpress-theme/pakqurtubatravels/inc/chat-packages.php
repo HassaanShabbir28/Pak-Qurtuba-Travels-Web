@@ -266,7 +266,7 @@ add_action('wp_footer', function () {
 		. '<label><span class="visually-hidden">Your name</span><input name="name" autocomplete="name" placeholder="Your name" maxlength="120"></label>'
 		. '<label><span class="visually-hidden">Phone or WhatsApp number</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Phone or WhatsApp number" maxlength="40" required></label>'
 		. '<label class="visually-hidden">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>'
-		. '<label class="chat-lead__consent"><input type="checkbox" name="consent" value="1" checked> Pak Qurtuba Travels may contact me about this enquiry.</label>'
+		. '<p class="chat-lead__consent">By sending your number you agree that we contact you by WhatsApp or phone about this enquiry.</p>'
 		. '<button type="submit" class="btn btn--gold btn--sm">Request a call back</button><p class="chat-lead__note" role="status"></p></form>';
 	$cfg = wp_json_encode(['url' => rest_url('pqt-crm/v1/chat-lead'), 'form' => $form], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
 	?>
@@ -277,7 +277,7 @@ document.addEventListener("submit",function(e){var f=e.target;if(!f.classList||!
 if(ph.replace(/\D/g,"").length<7){note.textContent="Please enter a phone or WhatsApp number.";f.phone.focus();return;}
 var log=f.closest(".chat__log"),tr=[];if(log)log.querySelectorAll(".msg").forEach(function(m){if(m.classList.contains("msg--typing")||m.contains(f)||m.querySelector(".chat-lead"))return;var t=(m.innerText||"").trim();if(t)tr.push({w:m.classList.contains("msg--user")?"user":"bot",t:t.slice(0,1500)});});
 btn.disabled=true;note.textContent="Sending…";
-fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.name.value.trim(),phone:ph,consent:f.consent.checked,website:f.website.value,page:location.href,transcript:tr.slice(-30)})})
+fetch(cfg.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.name.value.trim(),phone:ph,consent:true,website:f.website.value,page:location.href,transcript:tr.slice(-30)})})
 .then(function(r){return r.json().then(function(j){return{ok:r.ok&&j.ok,j:j}})}).then(function(x){if(x.ok){f.innerHTML='<p class="chat-lead__done">Thank you. Our team will contact you during office hours (Monday to Saturday, 10:00 to 21:00). For anything urgent, message us on WhatsApp.</p>';}else{btn.disabled=false;note.textContent=(x.j&&x.j.message)||"Sorry, that did not work. Please message us on WhatsApp.";}})
 .catch(function(){btn.disabled=false;note.textContent="Sorry, that did not work. Please message us on WhatsApp.";});});});</script>
 	<?php
