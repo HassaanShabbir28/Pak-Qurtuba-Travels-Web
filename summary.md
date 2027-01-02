@@ -833,6 +833,7 @@ GitHub sign-in now works on this computer, so pushes go through.
 - Staging CRM: through the owner's Chrome, signed in as Admin, with 4 temporary accounts (Manager, 2 Team Members, Operator). All were deleted for good afterwards. Test leads 263 to 269 were deleted. Staging is back to the owner's 5 accounts and 0 leads.
 - Live CRM: look only, as Supervisor. Every tab loaded. The session then ended, so **role and action tests were not run on live**.
 - Left behind on staging, because the CRM has no delete for them: 2 "CLAUDE TEST post" rows in Outbound discovery, 1 fictional number in the opt-out list, and activity log entries.
+- **Still to delete:** the WordPress copies of the "CLAUDE TEST form" enquiries (staging wp-admin > Leads, one or two entries). wp-admin was signed out, so they could not be removed.
 - The Contact form was sent twice on staging, so one or two "CLAUDE TEST form" emails may be in the company mailbox.
 
 **Passed**
