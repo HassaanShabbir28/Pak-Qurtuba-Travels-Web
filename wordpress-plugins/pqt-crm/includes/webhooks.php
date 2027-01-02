@@ -88,7 +88,7 @@ add_filter('pqt_crm_job_process_webhook', function ($res, $p) {
 	if (!$ev || $ev->status === 'processed') return true;
 	$data = json_decode((string) $ev->payload, true);
 	if (!is_array($data)) { $wpdb->update($t, ['status' => 'invalid', 'processed_at' => pqt_crm_now()], ['id' => $ev->id]); return true; }
-	$note = $ev->provider === 'google' ? pqt_crm_process_google($data) : pqt_crm_process_meta($data);
+	$note = $ev->provider === 'google' ? pqt_crm_process_google($data) : ($ev->provider === 'ycloud' ? pqt_crm_process_ycloud($data) : pqt_crm_process_meta($data));
 	$wpdb->update($t, ['status' => 'processed', 'note' => mb_substr($note, 0, 255), 'processed_at' => pqt_crm_now()], ['id' => $ev->id]);
 	pqt_crm_ilog($ev->provider, 'webhook_processed', true, 200, '', mb_substr($note, 0, 190));
 	return true;
@@ -132,7 +132,8 @@ function pqt_crm_process_meta(array $d) {
 				foreach ((array) ($v['contacts'] ?? []) as $c) $names[(string) ($c['wa_id'] ?? '')] = (string) ($c['profile']['name'] ?? '');
 				foreach ((array) ($v['messages'] ?? []) as $m) {
 					$from = (string) ($m['from'] ?? '');
-					$text = (string) ($m['text']['body'] ?? $m['button']['text'] ?? $m['interactive']['button_reply']['title'] ?? ('[' . ($m['type'] ?? 'message') . ']'));
+					$text = pqt_crm_wa_text($m);
+					if ($text === null) continue;
 					$out[] = pqt_crm_inbound_message('whatsapp', $from, $names[$from] ?? '', $from, $text, (string) ($m['id'] ?? ''));
 				}
 				foreach ((array) ($v['statuses'] ?? []) as $st) pqt_crm_message_status((string) ($st['id'] ?? ''), (string) ($st['status'] ?? ''), (string) ($st['errors'][0]['title'] ?? ''));
@@ -163,23 +164,38 @@ function pqt_crm_is_stop_message($text) {
 	return (bool) preg_match('/^(stop|stop all|unsubscribe|opt out|optout|stop (the |all |your |sending )*(messages?|messaging|texts?|texting)( me)?|(do not|don t|dont) (message|contact|text) me( again| anymore)?|(mujhe )?(messages?|msgs?) (band|na) (karo|karein|karen|kar do|kar dein|kar den|bhejo|bhejein))$/', $t);
 }
 
-function pqt_crm_inbound_message($channel, $external, $name, $phone, $text, $mid) {
+function pqt_crm_inbound_message($channel, $external, $name, $phone, $text, $mid, array $opts = []) {
 	global $wpdb;
 	if ($external === '') return 'message without sender ignored';
-	$conv = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_conversations') . ' WHERE channel = %s AND external_id = %s ORDER BY id DESC LIMIT 1', $channel, $external));
+	$uid = (string) ($opts['user_id'] ?? '');
+	$conv = pqt_crm_wa_conversation($external, $uid, $channel);
 	$lead = $conv ? pqt_crm_lead($conv->lead_id) : null;
 	$stop = pqt_crm_is_stop_message($text);
+	// The company number also serves old customers and suppliers. Someone already known is not answered by
+	// the AI, and becomes a lead only when they ask about travel; other chats stay on the phone.
+	$fin = $lead && in_array($lead->stage, ['booked', 'lost', 'closed'], true);
+	$old = $channel === 'whatsapp' && !$stop && (!$lead || $fin) && !empty(pqt_crm_settings('channels')['whatsapp_new_only']) && pqt_crm_wa_is_old($phone, $uid);
+	if ($old && !pqt_crm_wa_is_enquiry($text)) {
+		if ($lead) pqt_crm_add_message($conv, 'in', 'customer', $text, 'received', $mid !== '' ? $channel . ':' . $mid : null);
+		return 'existing contact, not an enquiry: left to the phone';
+	}
 	// A finished lead that writes again starts a new one, except when the customer only says STOP.
 	if (!$lead || (!$stop && in_array($lead->stage, ['booked', 'lost', 'closed'], true))) {
 		$src = ['whatsapp' => 'whatsapp', 'messenger' => 'messenger', 'instagram' => 'instagram_dm'][$channel];
-		[$lid, $how] = pqt_crm_capture_lead(['name' => $name, 'phone' => $phone, 'source' => $src, 'original_enquiry' => $text, 'contact_pref' => $channel === 'instagram' ? 'instagram' : $channel], 'automation');
+		[$lid, $how] = pqt_crm_capture_lead(['name' => $name, 'phone' => $phone, 'source' => $src, 'original_enquiry' => $text, 'contact_pref' => $channel === 'instagram' ? 'instagram' : $channel, 'source_detail' => $opts['detail'] ?? '', 'source_url' => $opts['url'] ?? ''], 'automation');
 		if (!$lid) return 'message not saved: ' . $how;
 		$lead = pqt_crm_lead($lid);
 		$conv = pqt_crm_conversation_for($lid, $channel);
-		if ($conv->external_id === '') $wpdb->update(pqt_crm_table('crm_conversations'), ['external_id' => $external], ['id' => $conv->id]);
+		if ($conv->external_id === '') $wpdb->update(pqt_crm_table('crm_conversations'), ['external_id' => $external, 'wa_user' => $uid], ['id' => $conv->id]);
 		$conv = pqt_crm_conversation_for($lid, $channel);
+		if ($old && !$lead->ai_paused) {
+			pqt_crm_human_took_over($lead, 'This person was already in contact with us on the company number, so a team member should answer.', 'automation');
+			$lead = pqt_crm_lead($lid);
+		}
 	}
 	pqt_crm_add_message($conv, 'in', 'customer', $text, 'received', $mid !== '' ? $channel . ':' . $mid : null);
+	if ($uid !== '' && $conv->wa_user !== $uid) $wpdb->update(pqt_crm_table('crm_conversations'), ['wa_user' => $uid], ['id' => $conv->id]);
+	if ($phone !== '' && $lead->phone_norm === '') pqt_crm_touch_lead($lead->id, ['phone' => $phone, 'phone_norm' => pqt_crm_norm_phone($phone)]); // the number was hidden before
 	if ($stop) { // no reply, no follow-up, no AI
 		if (!$lead->opted_out) pqt_crm_lead_opt_out($lead, 'Customer wrote STOP on ' . (pqt_crm_channels()[$channel] ?? $channel), 'automation');
 		return "$channel message: opted out " . pqt_crm_lead_ref($lead);
@@ -193,6 +209,10 @@ function pqt_crm_inbound_message($channel, $external, $name, $phone, $text, $mid
 function pqt_crm_message_status($provider_id, $status, $error) {
 	global $wpdb;
 	if ($provider_id === '' || !in_array($status, ['sent', 'delivered', 'read', 'failed'], true)) return;
+	// Receipts can arrive out of order: never go back from read to delivered, or from delivered to failed.
+	$rank = ['sent' => 1, 'failed' => 2, 'delivered' => 3, 'read' => 4];
+	$now = (string) $wpdb->get_var($wpdb->prepare('SELECT status FROM ' . pqt_crm_table('crm_messages') . ' WHERE external_id = %s', $provider_id));
+	if (($rank[$now] ?? 0) >= $rank[$status]) return;
 	$wpdb->update(pqt_crm_table('crm_messages'), array_filter(['status' => $status, 'error' => $error !== '' ? mb_substr($error, 0, 255) : null]), ['external_id' => $provider_id]);
 	if ($status === 'failed') pqt_crm_ilog('whatsapp', 'delivery_failed', false, 0, $error, $provider_id);
 }

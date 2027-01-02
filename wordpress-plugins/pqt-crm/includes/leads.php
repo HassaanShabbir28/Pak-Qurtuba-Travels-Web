@@ -129,6 +129,7 @@ function pqt_crm_install_lead_tables() {
 		lead_id bigint(20) unsigned NOT NULL DEFAULT 0,
 		channel varchar(20) NOT NULL,
 		external_id varchar(190) NOT NULL DEFAULT '',
+		wa_user varchar(190) NOT NULL DEFAULT '',
 		status varchar(20) NOT NULL DEFAULT 'open',
 		ai_paused tinyint(1) NOT NULL DEFAULT 0,
 		window_until datetime NULL,
@@ -139,7 +140,15 @@ function pqt_crm_install_lead_tables() {
 		created_at datetime NOT NULL,
 		PRIMARY KEY  (id),
 		KEY lead_id (lead_id),
-		KEY channel_ext (channel,external_id)
+		KEY channel_ext (channel,external_id),
+		KEY channel_wa_user (channel,wa_user)
+	) $c;");
+
+	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_wa_known') . " (
+		who char(64) NOT NULL,
+		source varchar(20) NOT NULL DEFAULT '',
+		created_at datetime NOT NULL,
+		PRIMARY KEY  (who)
 	) $c;");
 
 	dbDelta('CREATE TABLE ' . pqt_crm_table('crm_messages') . " (

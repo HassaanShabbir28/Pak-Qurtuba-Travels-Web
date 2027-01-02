@@ -130,7 +130,7 @@ try {
 	[$el] = pqt_crm_capture_lead(['name' => 'T6 Email Person', 'email' => 't6mail@example.test', 'service' => 'umrah', 'source' => 'website_form', 'consent_channels' => ['email', 'whatsapp'], 'phone' => '0301 6000008'], 'automation');
 	$lids[] = $el;
 	update_option('pqt_crm_set_general', array_merge(pqt_crm_settings('general'), ['automation_enabled' => 0, 'test_mode' => 1, 'emergency_stop' => 0]), false);
-	update_option('pqt_crm_set_channels', array_merge(pqt_crm_settings('channels'), ['email_enabled' => 1, 'whatsapp_enabled' => 1]), false);
+	update_option('pqt_crm_set_channels', array_merge(pqt_crm_settings('channels'), ['email_enabled' => 1, 'whatsapp_enabled' => 1, 'whatsapp_provider' => 'meta']), false);
 	t6_opts_fresh();
 	[$m0, $why] = pqt_crm_send($el, 'email', 'T6 hello', 'automation');
 	ok('automation switched off blocks automatic messages', !$m0 && strpos($why, 'Automation is switched off') !== false, $why);

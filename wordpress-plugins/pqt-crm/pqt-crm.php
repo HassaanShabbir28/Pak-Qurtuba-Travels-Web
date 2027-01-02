@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Pak Qurtuba CRM
  * Description: Private lead and customer management for Pak Qurtuba Travels. Dashboards live at /crm/, separate from the public website and from wp-admin.
- * Version: 0.6.5
+ * Version: 0.7.0
  * Author: Pak Qurtuba Travels
  * Requires PHP: 7.4
  * Text Domain: pqt-crm
@@ -20,7 +20,7 @@
 
 defined('ABSPATH') || exit;
 
-define('PQT_CRM_VERSION', '0.6.5');
+define('PQT_CRM_VERSION', '0.7.0');
 define('PQT_CRM_DIR', plugin_dir_path(__FILE__));
 define('PQT_CRM_URL', plugin_dir_url(__FILE__));
 define('PQT_CRM_SLUG', 'crm'); // dashboards are served at /crm/
@@ -31,7 +31,7 @@ function pqt_crm_load() {
 	static $loaded = null;
 	if ($loaded !== null) return $loaded;
 	$loaded = false;
-	foreach (['helpers', 'accounts', 'roles', 'mfa', 'session', 'tokens', 'activity', 'team', 'self', 'settings', 'queue', 'channels', 'leads', 'lead-actions', 'intake', 'webhooks', 'automation', 'router', 'cli'] as $m) {
+	foreach (['helpers', 'accounts', 'roles', 'mfa', 'session', 'tokens', 'activity', 'team', 'self', 'settings', 'queue', 'channels', 'leads', 'lead-actions', 'intake', 'webhooks', 'whatsapp', 'automation', 'router', 'cli'] as $m) {
 		require_once PQT_CRM_DIR . 'includes/' . $m . '.php';
 	}
 	return $loaded = true;

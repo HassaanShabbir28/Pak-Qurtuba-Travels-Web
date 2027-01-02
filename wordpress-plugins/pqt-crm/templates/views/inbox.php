@@ -15,7 +15,7 @@ $senders = ['customer' => 'Customer', 'ai' => 'AI assistant', 'human' => 'Team',
 <section class="card card--soft reveal">
   <h2 class="card__title"><svg class="i"><use href="#i-chat"/></svg> Channel status</h2>
   <ul class="chan">
-    <?php foreach (['whatsapp' => 'whatsapp', 'messenger' => 'meta', 'instagram' => 'meta', 'email' => ''] as $k => $grp) :
+    <?php foreach (['whatsapp' => pqt_crm_wa_provider() === 'ycloud' ? 'ycloud' : 'whatsapp', 'messenger' => 'meta', 'instagram' => 'meta', 'email' => ''] as $k => $grp) :
       $on = !empty($chan[$k . '_enabled']);
       [$st, $cls] = $grp ? pqt_crm_connection_status($grp) : [$on ? 'Uses the company mailbox' : 'Off', $on ? 'on' : 'off']; ?>
       <li><strong><?php echo esc_html($channels[$k]); ?></strong><span class="pill pill--<?php echo esc_attr($on ? $cls : 'off'); ?>"><?php echo esc_html($on ? $st : 'Switched off'); ?></span></li>

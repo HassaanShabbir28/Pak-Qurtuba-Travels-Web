@@ -71,6 +71,9 @@ function pqt_crm_settings_defaults() {
 			'comments_enabled'  => 0,
 			'email_from'        => '',
 			'whatsapp_number'   => '',
+			'whatsapp_provider' => 'ycloud',
+			'whatsapp_trial'    => '',
+			'whatsapp_new_only' => 1,
 		],
 		'ai' => [
 			'enabled'      => 0,
@@ -125,7 +128,11 @@ function pqt_crm_save_settings($tab, array $values) {
 /** Credential fields per connection: key => [label, help]. Values are never shown after saving. */
 function pqt_crm_secret_fields() {
 	return [
-		'whatsapp' => ['WhatsApp Business Platform (Cloud API)', [
+		'ycloud' => ['WhatsApp (YCloud)', [
+			'ycloud_key'         => ['API key', 'From YCloud › Developers › API Keys.'],
+			'ycloud_hook_secret' => ['Webhook secret', 'From YCloud › Developers › Webhook, after adding our webhook address (Security & health tab).'],
+		]],
+		'whatsapp' => ['WhatsApp (Meta direct)', [
 			'wa_phone_number_id' => ['Phone number ID', 'From Meta WhatsApp Manager > API setup.'],
 			'wa_business_id'     => ['WhatsApp Business account ID', 'From Meta Business settings.'],
 			'wa_token'           => ['Permanent access token', 'A system user token with whatsapp_business_messaging permission.'],
@@ -245,6 +252,12 @@ function pqt_crm_handle_settings_action() {
 		return [$r['error'] && !$r['searched'] ? 'error' : 'success', $msg . ($r['error'] ? ' Note: ' . $r['error'] : '')];
 	}
 
+	// WhatsApp: read-only connection check.
+	if (isset($p['wa_check'])) {
+		[$ok, $msg] = pqt_crm_ycloud_check();
+		return [$ok ? 'success' : 'error', $msg];
+	}
+
 	// AI: try a customer message without sending anything.
 	if (isset($p['ai_test'])) {
 		$q = $txt('ai_test', 1000);
@@ -302,7 +315,8 @@ function pqt_crm_handle_settings_action() {
 		case 'channels':
 			$new = ['whatsapp_enabled' => $on('whatsapp_enabled'), 'messenger_enabled' => $on('messenger_enabled'), 'instagram_enabled' => $on('instagram_enabled'),
 				'email_enabled' => $on('email_enabled'), 'comments_enabled' => $on('comments_enabled'), 'email_from' => sanitize_email((string) ($p['email_from'] ?? '')),
-				'whatsapp_number' => preg_replace('/[^0-9+ ]/', '', (string) ($p['whatsapp_number'] ?? ''))];
+				'whatsapp_number' => preg_replace('/[^0-9+ ]/', '', (string) ($p['whatsapp_number'] ?? '')),
+				'whatsapp_provider' => ($p['whatsapp_provider'] ?? '') === 'meta' ? 'meta' : 'ycloud', 'whatsapp_trial' => preg_replace('/[^0-9+ ,\n]/', '', $txt('whatsapp_trial', 500)), 'whatsapp_new_only' => $on('whatsapp_new_only')];
 			break;
 		case 'ai':
 			$new = ['enabled' => $on('enabled'), 'provider' => in_array($p['provider'] ?? '', ['', 'anthropic', 'openai', 'google'], true) ? $p['provider'] : '',

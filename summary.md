@@ -13,8 +13,8 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 |---|---|
 | Repo | github.com/HassaanShabbir28/Pak-Qurtuba-Travels-Web, branch `main` (never force push) |
 | WordPress theme | `wordpress-theme/pakqurtubatravels/` (ACF Pro, CF7, Yoast) |
-| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.6.5 on live and staging, own login at /crm/login/, not WordPress users) |
-| CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v07.php` (run on staging only) |
+| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.6.5 on live, v0.7.0 on staging only, own login at /crm/login/, not WordPress users) |
+| CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v08.php` (run on staging only) |
 | Static approved design | `static-frontend/` (backup, never edit or move) |
 | Live site | https://pakqurtubatravels.com (CRM at /crm/) |
 | Staging | https://staging.pakqurtubatravels.com (noindex; opens without a password by the owner's decision, 2 Jan 2027; wp-admin has its own login) |
@@ -905,4 +905,17 @@ The number on the live site is a WhatsApp Business app number, and the owner wan
 - Not confirmed: Pakistan is not named in any source. Meta's sign-up screen shows it for certain.
 - Customer chats would pass through YCloud: the owner must agree, and the privacy policy should mention it.
 - **CRM work before connecting (staging first):** a YCloud adapter (send and webhook), staff replies from the CRM, AI pauses when staff reply from the phone, AI answers only new enquiries (not old customers or suppliers), voice notes and images, customers without a phone number.
-- The owner thinks the company already has a Meta Business account, because ads are run from it. To check at business.facebook.com: who has full control, the verification status, and whether a WhatsApp account is listed. The owner asked why not Meta directly: Meta allows app plus API on one number only through a partner or Tech Provider; going direct with this number means removing it from the phone app. **The YCloud OK is still pending.**
+- The owner thinks the company already has a Meta Business account, because ads are run from it. To check at business.facebook.com: who has full control, the verification status, and whether a WhatsApp account is listed. The owner asked why not Meta directly: Meta allows app plus API on one number only through a partner or Tech Provider; going direct with this number means removing it from the phone app. The owner then approved YCloud (see below).
+
+## 2027-01-02: CRM 0.7.0, WhatsApp through YCloud, on STAGING ONLY
+The owner approved YCloud and the build on staging. **Live is unchanged (0.6.5). No number is connected, no YCloud account exists yet, and no real WhatsApp message was sent.**
+- **Built:** new `includes/whatsapp.php` and the webhook `/hook/ycloud` (signature checked, each event stored once); sending through YCloud; "Send reply" on the lead page; "Check WhatsApp connection" button, provider choice, "AI answers new customers only" switch and "Trial numbers" box in Settings > Messaging channels.
+- **Rules:** a staff reply from the phone or the CRM pauses the AI for that customer. People from old chats, people staff wrote to first and booked customers get no AI reply: ordinary chat stays on the phone, a travel question becomes a lead for the team. Voice notes and pictures get a short honest answer and go to a person. Customers with a hidden number are kept by their WhatsApp user id. Reactions are ignored. STOP still opts out.
+- **Limits:** voice notes and pictures are not stored or played in the CRM: staff open them on the phone. Greeting and away messages in the phone app may look like a staff reply and stop the AI, so they must be off. If the history is not shared when connecting, old contacts are not recognised and the AI would answer them: use the trial numbers first.
+- **Data:** new table `crm_wa_known` (keyed hashes only, old chat text is never stored) and column `crm_conversations.wa_user`. Do not name a column `user_id`: WordPress forces it to a number (this bug was found by the tests and fixed).
+- **Tests on staging:** v04 102/102, v05 77/77, v06 74/74, v07 64/64 (run just before the column rename), v08 39/39 after it, with YCloud's answers imitated. Browser check of settings, inbox, lead and reply form on desktop, settings and lead on mobile: passed. The key entry form is Supervisor-only and was not checked in the browser. The test account and leads were deleted and the staging settings restored.
+- **Backup:** `~/backups/staging-pqt-crm-before-070.tar`.
+- **Security answer given to the owner:** encrypted in transit, but not end-to-end between only the company and the customer: Meta's Cloud API and YCloud process the messages.
+
+**To connect, in this order (each step with the owner):** 1) owner checks business.facebook.com (business name, full control, verification, WhatsApp accounts); 2) phone app updated, chats backed up, greeting and away messages off, broadcast lists considered; 3) owner creates the free YCloud account; 4) privacy policy text about YCloud and the AI; 5) owner approves 0.7.0 on live; 6) Supervisor saves the API key and adds the webhook BEFORE the number is connected (the old chats are sent once only); 7) connect the number with history sharing on; 8) trial with the owner's own number, test mode off; 9) open to all new customers.
+**Still undecided:** free built-in AI or paid Claude.

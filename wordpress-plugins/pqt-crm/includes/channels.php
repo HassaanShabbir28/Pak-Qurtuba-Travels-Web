@@ -50,8 +50,8 @@ abstract class PQT_CRM_Channel {
 	abstract public function deliver($to, $body, array $opts);
 
 	/** Shared HTTP helper: JSON POST, never logs the token. */
-	protected function post_json($url, array $body, $token) {
-		$r = wp_remote_post($url, ['timeout' => 20, 'headers' => ['Authorization' => 'Bearer ' . $token, 'Content-Type' => 'application/json'], 'body' => wp_json_encode($body)]);
+	protected function post_json($url, array $body, $token, array $auth = []) {
+		$r = wp_remote_post($url, ['timeout' => 20, 'headers' => ($auth ?: ['Authorization' => 'Bearer ' . $token]) + ['Content-Type' => 'application/json'], 'body' => wp_json_encode($body)]);
 		if (is_wp_error($r)) {
 			$e = $r->get_error_message();
 			// Never reached the provider (DNS / refused / TLS): safe to try again. Anything else (timeout,
@@ -71,17 +71,30 @@ abstract class PQT_CRM_Channel {
 
 class PQT_CRM_Channel_WhatsApp extends PQT_CRM_Channel {
 	public function key() { return 'whatsapp'; }
-	public function secret_group() { return 'whatsapp'; }
+	public function secret_group() { return pqt_crm_wa_provider() === 'ycloud' ? 'ycloud' : 'whatsapp'; }
 	protected function needs($f) { return $f !== 'wa_business_id'; }
-	public function address($lead, $conv) { return $lead->phone_norm; }
+	public function configured() { return parent::configured() && (pqt_crm_wa_provider() !== 'ycloud' || pqt_crm_norm_phone(pqt_crm_settings('channels')['whatsapp_number']) !== ''); }
+	/** The phone number, or the WhatsApp user id ("PK.123") of customers who hide their number. */
+	public function address($lead, $conv) {
+		if ($lead->phone_norm !== '') return $lead->phone_norm;
+		return pqt_crm_wa_provider() === 'ycloud' ? ($conv->wa_user ?: $conv->external_id) : '';
+	}
 	public function deliver($to, $body, array $opts) {
-		$msg = ['messaging_product' => 'whatsapp', 'to' => $to];
+		$ycloud = pqt_crm_wa_provider() === 'ycloud';
+		$msg = $ycloud
+			? ['from' => '+' . pqt_crm_norm_phone(pqt_crm_settings('channels')['whatsapp_number'])] + (strpos($to, '.') !== false ? ['recipient' => $to] : ['to' => '+' . $to]) + (!empty($opts['msg_id']) ? ['externalId' => 'pqt-' . (int) $opts['msg_id']] : [])
+			: ['messaging_product' => 'whatsapp', 'to' => $to];
 		if (!empty($opts['template'])) {
 			$msg['type'] = 'template';
 			$msg['template'] = ['name' => $opts['template'], 'language' => ['code' => $opts['template_lang'] ?? 'en']];
 		} else {
 			$msg['type'] = 'text';
 			$msg['text'] = ['body' => $body, 'preview_url' => true];
+		}
+		if ($ycloud) {
+			$r = $this->post_json(PQT_CRM_YCLOUD . 'whatsapp/messages', $msg, '', ['X-API-Key' => pqt_crm_secret('ycloud_key')]);
+			if ($r['ok']) $r['id'] = (string) ($r['json']['id'] ?? '');
+			return $r;
 		}
 		$r = $this->post_json(PQT_CRM_GRAPH . rawurlencode(pqt_crm_secret('wa_phone_number_id')) . '/messages', $msg, pqt_crm_secret('wa_token'));
 		if ($r['ok']) $r['id'] = $r['json']['messages'][0]['id'] ?? '';
@@ -146,7 +159,8 @@ function pqt_crm_send($lead_id, $channel, $body, $sender = 'automation', array $
 	$me = $sender === 'human' ? pqt_crm_me() : null;
 	$mid = pqt_crm_add_message($conv, 'out', $sender, $body !== '' ? $body : '[Template: ' . $opts['template'] . ']', 'queued', null, $me ? (int) $me->id : 0);
 	$dedupe = isset($opts['dedupe']) ? 'send:' . $opts['dedupe'] : 'send:msg' . $mid;
-	pqt_crm_queue('send_message', ['message_id' => $mid, 'lead_id' => (int) $lead->id, 'channel' => $channel, 'sender' => $sender, 'opts' => array_intersect_key($opts, array_flip(['template', 'template_lang', 'subject', 'handover']))], $dedupe, 0, $sender === 'human' ? 1 : 4);
+	$job = pqt_crm_queue('send_message', ['message_id' => $mid, 'lead_id' => (int) $lead->id, 'channel' => $channel, 'sender' => $sender, 'opts' => array_intersect_key($opts, array_flip(['template', 'template_lang', 'subject', 'handover']))], $dedupe, 0, $sender === 'human' ? 1 : 4);
+	if ($job && in_array($sender, ['human', 'ai'], true)) pqt_crm_run_after_response($job); // a live chat should not wait for the next minute
 	return [$mid, ''];
 }
 
@@ -162,6 +176,11 @@ function pqt_crm_send_blocker($lead, $channel, $sender, $conv, array $opts = [])
 		// The AI's own goodbye ("a consultant will contact you") still goes out: handing over pauses only this
 		// chat. A person taking over pauses the lead, and that always stops it.
 		if ($lead->ai_paused || ($conv->ai_paused && empty($opts['handover']))) return 'A team member has taken over this conversation.';
+	}
+	// Trial: automatic WhatsApp messages go only to the numbers listed in Settings.
+	if ($sender !== 'human' && $channel === 'whatsapp' && trim((string) ($c['whatsapp_trial'] ?? '')) !== '') {
+		$trial = array_filter(array_map('pqt_crm_norm_phone', preg_split('/[,\n]+/', $c['whatsapp_trial'])));
+		if (!in_array($lead->phone_norm, $trial, true)) return 'Trial: automatic WhatsApp messages go only to the trial numbers in Settings.';
 	}
 	$ch = pqt_crm_channel($channel);
 	if ($ch->address($lead, $conv) === '') return 'No address for this customer on ' . pqt_crm_channels()[$channel] . '.';
@@ -201,7 +220,7 @@ add_filter('pqt_crm_job_send_message', function ($res, $p) {
 
 	// Claim the message for this one attempt (atomic), so two workers can never both send it.
 	if (!$wpdb->query($wpdb->prepare("UPDATE $mt SET status = 'sending' WHERE id = %d AND status = 'queued'", $msg->id))) return true;
-	$r = $ch->deliver($ch->address($lead, $conv), (string) $msg->body, (array) ($p['opts'] ?? []));
+	$r = $ch->deliver($ch->address($lead, $conv), (string) $msg->body, ['msg_id' => (int) $msg->id] + (array) ($p['opts'] ?? []));
 	pqt_crm_ilog($ch->key(), 'send', !empty($r['ok']), (int) ($r['http'] ?? 0), (string) ($r['error'] ?? ''), 'msg#' . $msg->id);
 	if (!empty($r['ok'])) {
 		$wpdb->update($mt, ['status' => 'sent', 'external_id' => ($r['id'] ?? '') !== '' ? $r['id'] : null], ['id' => $msg->id]);

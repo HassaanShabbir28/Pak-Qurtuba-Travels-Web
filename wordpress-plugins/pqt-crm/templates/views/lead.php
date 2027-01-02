@@ -113,7 +113,7 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
             $who = $m->sender_kind === 'customer' ? 'Customer' : ($m->sender_kind === 'ai' ? 'AI assistant' : ($m->sender_kind === 'automation' ? 'Automation' : (($x = pqt_crm_account($m->sender_id)) ? $x->display_name : 'Team'))); ?>
             <li class="thread__msg thread__msg--<?php echo esc_attr($m->direction); ?> thread__msg--<?php echo esc_attr($m->sender_kind); ?>">
               <span class="thread__meta"><?php echo esc_html($who); ?> · <?php echo esc_html($channels[$m->channel] ?? $m->channel); ?> · <?php echo esc_html(pqt_crm_when($m->created_at)); ?>
-                <?php if ($m->status === 'logged') : ?> · <em>written down by staff</em><?php elseif ($m->status === 'simulated') : ?> · <em>test mode, not sent</em><?php elseif ($m->status === 'failed') : ?> · <strong class="danger">failed</strong><?php elseif ($m->status === 'unknown') : ?> · <strong class="danger">not confirmed, check before sending again</strong><?php elseif (!in_array($m->status, ['received'], true)) : ?> · <?php echo esc_html($m->status); ?><?php endif; ?></span>
+                <?php if ($m->status === 'logged') : ?> · <em>written down by staff</em><?php elseif ($m->status === 'simulated') : ?> · <em>test mode, not sent</em><?php elseif ($m->status === 'failed') : ?> · <strong class="danger">failed</strong><?php elseif ($m->status === 'unknown') : ?> · <strong class="danger">not confirmed, check before sending again</strong><?php elseif (!in_array($m->status, ['received'], true)) : ?> · <?php echo esc_html($m->status); ?><?php endif; ?><?php if ($m->error !== '' && in_array($m->status, ['failed', 'blocked', 'queued'], true)) : ?> · <?php echo esc_html($m->error); ?><?php endif; ?></span>
               <p><?php echo nl2br(esc_html($m->body)); ?></p>
             </li>
           <?php endforeach; ?>
@@ -121,6 +121,19 @@ $local    = fn($gmt) => $gmt ? wp_date('j M Y, g:i a', strtotime($gmt . ' UTC'))
       <?php else : ?>
         <div class="empty"><p>No messages yet. When WhatsApp, Messenger, Instagram and email are connected, conversations appear here automatically. Until then, write down messages you send or receive by phone below.</p></div>
       <?php endif; ?>
+      <?php
+      $reply = [];
+      foreach (['whatsapp', 'messenger', 'instagram'] as $k) if (!empty(pqt_crm_settings('channels')[$k . '_enabled']) && pqt_crm_has_thread($lead->id, $k)) $reply[$k] = pqt_crm_send_blocker($lead, $k, 'human', pqt_crm_conversation_for($lead->id, $k));
+      $can_reply = array_keys(array_filter($reply, fn($why) => $why === ''));
+      if ($can_reply) : ?>
+        <form method="post" action="<?php echo $self; // phpcs:ignore ?>#conversation" class="form" novalidate data-validate>
+          <?php echo $csrf . $hid; // phpcs:ignore ?><input type="hidden" name="do" value="reply">
+          <?php if (count($can_reply) > 1) : ?><label class="field"><span class="field__label">Reply on</span><select class="input input--sm" name="channel"><?php foreach ($can_reply as $k) : ?><option value="<?php echo esc_attr($k); ?>"><?php echo esc_html($channels[$k]); ?></option><?php endforeach; ?></select></label><?php else : ?><input type="hidden" name="channel" value="<?php echo esc_attr($can_reply[0]); ?>"><?php endif; ?>
+          <label class="field"><span class="field__label">Reply to the customer<?php echo count($can_reply) === 1 ? ' on ' . esc_html($channels[$can_reply[0]]) : ''; ?></span><textarea class="input" name="body" rows="3" required maxlength="4000"></textarea><span class="field__error">Please type the message.</span></label>
+          <p class="hint"><?php echo $test ? 'Test mode is on: the reply is saved here but not sent.' : 'The customer receives this message. The AI then stops answering this customer until you resume it.'; ?></p>
+          <button class="btn btn--primary btn--sm" type="submit">Send reply</button>
+        </form>
+      <?php elseif ($reply) : ?><p class="hint">You cannot reply from here now. <?php echo esc_html(reset($reply)); ?></p><?php endif; ?>
       <details class="sub">
         <summary>Write down a message sent or received outside the CRM</summary>
         <form method="post" action="<?php echo $self; // phpcs:ignore ?>#conversation" class="form" novalidate data-validate>

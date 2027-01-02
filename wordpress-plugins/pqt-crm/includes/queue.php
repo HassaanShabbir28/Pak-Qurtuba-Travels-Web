@@ -353,7 +353,8 @@ function pqt_crm_run_after_response($job_id) {
 		elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
 		global $wpdb;
 		$t = pqt_crm_table('crm_jobs');
-		foreach ($ids as $id) {
+		for ($i = 0; $i < count($ids) && $i < 20; $i++) { // a job may add the next one: message → AI answer → send
+			$id = $ids[$i];
 			$token = bin2hex(random_bytes(16));
 			$wpdb->query($wpdb->prepare("UPDATE $t SET status = 'running', lock_token = %s, locked_until = %s, attempts = attempts + 1 WHERE id = %d AND status = 'queued' AND run_after <= %s", $token, gmdate('Y-m-d H:i:s', time() + 120), $id, gmdate('Y-m-d H:i:s')));
 			$job = $wpdb->get_row($wpdb->prepare("SELECT * FROM $t WHERE lock_token = %s", $token));

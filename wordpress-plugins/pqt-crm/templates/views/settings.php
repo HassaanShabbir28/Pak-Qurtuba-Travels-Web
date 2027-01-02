@@ -79,7 +79,7 @@ $sw = function ($name, $label, $help, $on) {
 
       <h3 class="form-sec">Webhook addresses</h3>
       <p class="small">Give these to Meta (WhatsApp, Messenger, Instagram, Lead Ads) and Google Ads lead forms when the accounts are approved. Requests without the correct signature or key are refused.</p>
-      <dl class="dl small"><dt>Meta</dt><dd><code><?php echo esc_html(rest_url(PQT_CRM_REST_NS . '/hook/meta')); ?></code></dd><dt>Google Ads</dt><dd><code><?php echo esc_html(rest_url(PQT_CRM_REST_NS . '/hook/google')); ?></code></dd></dl>
+      <dl class="dl small"><dt>WhatsApp (YCloud)</dt><dd><code><?php echo esc_html(rest_url(PQT_CRM_REST_NS . '/hook/ycloud')); ?></code></dd><dt>Meta</dt><dd><code><?php echo esc_html(rest_url(PQT_CRM_REST_NS . '/hook/meta')); ?></code></dd><dt>Google Ads</dt><dd><code><?php echo esc_html(rest_url(PQT_CRM_REST_NS . '/hook/google')); ?></code></dd></dl>
 
       <form method="post" action="<?php echo $self; // phpcs:ignore ?>" class="form">
         <?php echo $csrf . $hid; // phpcs:ignore ?>
@@ -132,7 +132,10 @@ $sw = function ($name, $label, $help, $on) {
 
       <?php elseif ($tab === 'channels') : ?>
         <?php $sw('whatsapp_enabled', 'WhatsApp', 'Official WhatsApp Business Platform on the company number. Never WhatsApp Web bots.', (bool) $s['whatsapp_enabled']); ?>
-        <label class="field"><span class="field__label">Company WhatsApp number</span><input class="input" name="whatsapp_number" maxlength="20" value="<?php echo esc_attr($s['whatsapp_number']); ?>" placeholder="+92 311 1276454"></label>
+        <label class="field"><span class="field__label">Connected through</span><select class="input" name="whatsapp_provider"><option value="ycloud"<?php selected($s['whatsapp_provider'], 'ycloud'); ?>>YCloud (the number also stays on the office phone)</option><option value="meta"<?php selected($s['whatsapp_provider'], 'meta'); ?>>Meta directly (the number leaves the phone app)</option></select></label>
+        <label class="field"><span class="field__label">Company WhatsApp number</span><input class="input" name="whatsapp_number" maxlength="20" value="<?php echo esc_attr($s['whatsapp_number']); ?>" placeholder="+92 300 1234567"></label>
+        <?php $sw('whatsapp_new_only', 'AI answers new customers only', 'People you already chat with on the office phone (old customers, suppliers) get no automatic reply. If they ask about travel, they become a lead for your team. Switch off the greeting and away messages in the phone app: they look like a staff reply and stop the AI.', (bool) $s['whatsapp_new_only']); ?>
+        <label class="field"><span class="field__label">Trial numbers (optional)</span><textarea class="input" name="whatsapp_trial" rows="2" maxlength="500" placeholder="One number per line"><?php echo esc_textarea($s['whatsapp_trial']); ?></textarea><span class="hint">While you are testing, automatic WhatsApp messages go only to these numbers. Empty it when you are ready for all new customers.</span></label>
         <?php $sw('messenger_enabled', 'Facebook Messenger', 'Replies to people who message the company Page.', (bool) $s['messenger_enabled']); ?>
         <?php $sw('instagram_enabled', 'Instagram messages', 'Replies to people who message the company Instagram account.', (bool) $s['instagram_enabled']); ?>
         <?php $sw('comments_enabled', 'Comment replies', 'Public and private replies to comments on the company\'s own posts and ads.', (bool) $s['comments_enabled']); ?>
@@ -140,6 +143,8 @@ $sw = function ($name, $label, $help, $on) {
         <label class="field"><span class="field__label">Send emails from</span><input class="input" type="email" name="email_from" maxlength="190" value="<?php echo esc_attr($s['email_from']); ?>" placeholder="info@pakqurtubatravels.com"></label>
         <button class="btn btn--primary btn--sm" type="submit">Save channels</button>
     </form>
+
+    <form method="post" style="margin-top:16px" action="<?php echo $self; // phpcs:ignore ?>"><?php echo $csrf . $hid; // phpcs:ignore ?><button class="btn btn--ghost btn--sm" type="submit" name="wa_check" value="1">Check WhatsApp connection</button> <span class="hint">Only reads the status. No message is sent.</span></form>
 
     <h3 class="form-sec">Connection keys</h3>
     <?php if (!$owner) : ?>

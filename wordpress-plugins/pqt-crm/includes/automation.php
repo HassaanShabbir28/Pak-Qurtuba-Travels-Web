@@ -249,7 +249,7 @@ function pqt_crm_ai_handover_reason($text) {
 }
 
 /** Free rule-based engine. Same output shape as the Claude engine. */
-function pqt_crm_ai_mock($lead, $text) {
+function pqt_crm_ai_mock($lead, $text, $first = true) {
 	$lang = pqt_crm_detect_lang($text);
 	$a = pqt_crm_discovery_analyse($text);
 	$req = [];
@@ -267,9 +267,10 @@ function pqt_crm_ai_mock($lead, $text) {
 		'departure_city' => ['en' => 'Which city will you depart from?', 'roman_ur' => 'Aap kis shehar se jayenge?', 'ur' => 'آپ کس شہر سے روانہ ہوں گے؟'],
 	];
 	$hi = ['en' => 'Assalamualaikum! Thank you for contacting Pak Qurtuba Travels.', 'roman_ur' => 'Assalamualaikum! Pak Qurtuba Travels se rabta karne ka shukriya.', 'ur' => 'السلام علیکم! پاک قرطبہ ٹریولز سے رابطہ کرنے کا شکریہ۔'];
+	if (!$first) $hi = ['en' => '', 'roman_ur' => '', 'ur' => '']; // greet once, not in every message
 	if ($why) {
 		$hand = ['en' => 'A travel consultant from our team will contact you shortly to help with this.', 'roman_ur' => 'Hamari team ka travel consultant jald aap se rabta karega.', 'ur' => 'ہماری ٹیم کا ٹریول کنسلٹنٹ جلد آپ سے رابطہ کرے گا۔'];
-		return ['reply' => $hi[$lang] . ' ' . $hand[$lang], 'language' => $lang, 'requirements' => $req, 'qualification' => 'ready_consult', 'handover' => true, 'handover_reason' => $why];
+		return ['reply' => trim($hi[$lang] . ' ' . $hand[$lang]), 'language' => $lang, 'requirements' => $req, 'qualification' => 'ready_consult', 'handover' => true, 'handover_reason' => $why];
 	}
 	$missing = array_diff_key($ask, $have);
 	$reply = $hi[$lang];
@@ -283,7 +284,16 @@ function pqt_crm_ai_mock($lead, $text) {
 	if ($missing) $reply .= ' ' . reset($missing)[$lang];
 	else $reply .= ' ' . ['en' => 'Thank you, we have your details. Would you like a quotation from our consultant?', 'roman_ur' => 'Shukriya, aap ki details mil gayi hain. Kya aap consultant se quotation lena chahenge?', 'ur' => 'شکریہ، آپ کی تفصیلات مل گئی ہیں۔ کیا آپ کوٹیشن چاہیں گے؟'][$lang];
 	$q = $missing ? (count($missing) < 4 ? 'partial' : 'interested') : 'ready_quote';
-	return ['reply' => $reply, 'language' => $lang, 'requirements' => $req, 'qualification' => $q, 'handover' => false, 'handover_reason' => ''];
+	return ['reply' => trim($reply), 'language' => $lang, 'requirements' => $req, 'qualification' => $q, 'handover' => false, 'handover_reason' => ''];
+}
+
+/** The AI cannot open voice notes, pictures or files: say so and pass the chat to a person. */
+function pqt_crm_ai_media_reply($history, $first) {
+	$lang = 'roman_ur';
+	foreach (array_reverse($history) as $m) if ($m->direction === 'in' && !pqt_crm_wa_is_media($m->body)) { $lang = pqt_crm_detect_lang($m->body); break; }
+	$hi = $first ? ($lang === 'ur' ? 'السلام علیکم! ' : 'Assalamualaikum! ') : '';
+	$t = ['en' => 'Thank you, we received it. I am the automatic assistant and cannot open it, so a team member will check it and reply to you.', 'roman_ur' => 'Shukriya, aap ka message mil gaya. Main automatic assistant hun aur isay khol nahi sakta, is liye hamari team isay dekh kar aap ko jawab degi.', 'ur' => 'شکریہ، آپ کا پیغام مل گیا۔ میں خودکار اسسٹنٹ ہوں اور اسے کھول نہیں سکتا، اس لیے ہماری ٹیم اسے دیکھ کر آپ کو جواب دے گی۔'];
+	return ['reply' => $hi . $t[$lang], 'language' => $lang, 'requirements' => [], 'qualification' => '', 'handover' => true, 'handover_reason' => 'media'];
 }
 
 /** Claude engine. Returns the same shape, or null on any failure (the caller then uses the safe reply). */
@@ -343,13 +353,15 @@ function pqt_crm_ai_process($conv_id, $dry = false, $text = '') {
 	$history = $conv ? $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . pqt_crm_table('crm_messages') . ' WHERE conversation_id = %d ORDER BY id', $conv->id)) : [];
 	if ($text === '' && $history) { $last = end($history); if ($last->direction === 'in') $text = (string) $last->body; }
 	if ($text === '') return ['error' => 'No customer message to answer.'];
+	$first = !array_filter($history, fn($m) => $m->direction === 'out');
 	$engine = $set['provider'] === 'anthropic' ? 'anthropic' : 'mock';
 	$out = null;
-	if ($engine === 'anthropic') {
+	if (pqt_crm_wa_is_media($text)) { $engine = 'built-in'; $out = pqt_crm_ai_media_reply($history, $first); }
+	elseif ($engine === 'anthropic') {
 		if (pqt_crm_ai_usage() >= max(1, (int) ($set['daily_limit'] ?? 200))) $engine = 'mock (daily AI limit reached)';
 		else { $out = pqt_crm_ai_claude($lead, $text, $history); pqt_crm_ai_usage(1); if (!$out) $engine = 'mock (AI service failed)'; }
 	}
-	if (!$out) $out = pqt_crm_ai_mock($lead, $text);
+	if (!$out) $out = pqt_crm_ai_mock($lead, $text, $first);
 	$bad = pqt_crm_ai_validate((string) $out['reply']);
 	if ($bad) $out = ['reply' => 'Assalamualaikum! Thank you for your message. A travel consultant from our team will confirm the details and contact you shortly.', 'language' => $out['language'] ?? 'en', 'requirements' => $out['requirements'] ?? [], 'qualification' => 'ready_consult', 'handover' => true, 'handover_reason' => 'missing_price'];
 	$out['engine'] = $engine;
@@ -378,7 +390,7 @@ function pqt_crm_ai_process($conv_id, $dry = false, $text = '') {
 		$owner = (int) $lead->owner_id ?: (int) pqt_crm_settings('assignment')['default_owner'];
 		if (!$lead->owner_id) pqt_crm_auto_assign($lead->id);
 		$lead = pqt_crm_lead($lead->id);
-		$reason = pqt_crm_handover_reasons()[$out['handover_reason'] ?? ''] ?? 'Customer needs a person';
+		$reason = ($out['handover_reason'] ?? '') === 'media' ? 'Customer sent a voice note, picture or file. Open it on the office phone' : pqt_crm_handover_reasons()[$out['handover_reason'] ?? ''] ?? 'Customer needs a person';
 		if ($lead->owner_id ?: $owner) pqt_crm_add_task($lead->id, (int) ($lead->owner_id ?: $owner), 'call', pqt_crm_now(), 'AI handed over: ' . $reason . '. AI replies are paused for this chat.', 'automation');
 		pqt_crm_lead_event($lead->id, 'ai', 'AI handed the chat to a person: ' . $reason . '. AI replies paused.', [], 'ai');
 	}

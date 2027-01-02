@@ -145,6 +145,18 @@ function pqt_crm_handle_lead_action() {
 			if ($type === 'call' && in_array($lead->stage, ['captured', 'eligibility'], true)) pqt_crm_touch_lead($lead->id, ['stage' => 'contacted']);
 			return ['success', $type === 'call' ? 'Call saved.' : 'Note saved.'];
 
+		case 'reply':
+			// Sent to the customer for real (or simulated in test mode), from the company account.
+			$ch = sanitize_key($p['channel'] ?? '');
+			if (!in_array($ch, ['whatsapp', 'messenger', 'instagram'], true) || !pqt_crm_has_thread($lead->id, $ch)) return ['error', 'The customer has not written to us on this channel yet.'];
+			$body = mb_substr(sanitize_textarea_field((string) ($p['body'] ?? '')), 0, 4000);
+			if ($body === '') return ['error', 'Please type the message.'];
+			[$mid, $why] = pqt_crm_send($lead->id, $ch, $body, 'human');
+			if (!$mid) return ['error', 'Not sent. ' . $why];
+			pqt_crm_human_took_over($lead, $me->display_name . ' replied from the CRM.');
+			if (in_array($lead->stage, ['captured', 'eligibility'], true)) pqt_crm_touch_lead($lead->id, ['stage' => 'contacted']);
+			return ['success', !empty(pqt_crm_settings('general')['test_mode']) ? 'Saved. Test mode is on, so nothing was sent to the customer.' : 'Your reply is being sent. The AI will not answer this customer until you resume it.'];
+
 		case 'message':
 			// Staff write down a message sent or received outside the CRM (e.g. from the office phone),
 			// so the conversation history is complete. Nothing is sent from here.
