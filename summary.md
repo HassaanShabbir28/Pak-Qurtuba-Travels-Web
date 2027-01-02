@@ -13,7 +13,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 |---|---|
 | Repo | github.com/HassaanShabbir28/Pak-Qurtuba-Travels-Web, branch `main` (never force push) |
 | WordPress theme | `wordpress-theme/pakqurtubatravels/` (ACF Pro, CF7, Yoast) |
-| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.7.0 on live, v0.7.1 on staging, own login at /crm/login/, not WordPress users) |
+| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.7.1 on live and staging, own login at /crm/login/, not WordPress users) |
 | CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v09.php` (run on staging only) |
 | Static approved design | `static-frontend/` (backup, never edit or move) |
 | Live site | https://pakqurtubatravels.com (CRM at /crm/) |
@@ -975,3 +975,11 @@ The owner wants every person who fills a website form to become a lead **and** g
 - **Tests on staging:** v04 102/102, v05 77/77, v06 74/74, v07 64/64, v08 43/43, v09 30/30. Browser: Contact, Home, chat and calculator forms made leads and a simulated message; settings page on desktop and mobile. Test leads and the test account were deleted, settings restored.
 - **To put 0.7.1 on live (needs the owner's OK):** back up, copy the plugin and the 4 theme files from staging, run the two scripts with `live`, purge the cache, send the template for approval, switch the message on (trial number only at first).
 - **Meta ads:** a click gives no name or number, so nobody can message a person who only clicked. Click-to-WhatsApp ads: the customer writes first and the AI answers (works through the official number). Lead form ads: needs the Meta app connection. Messenger ads: needs the Messenger connection. To ask the owner: which type of ads is running now.
+
+### Update, same day: CRM 0.7.1 LIVE, message text sent to Meta
+- The owner approved the text and the live deploy. Live has the same plugin code as staging (backup `~/backups/live-before-071.tar`), the consent sentence on the Contact, Home and Services forms, and the privacy policy paragraph. The Home form "always Hajj" bug is fixed on live too.
+- Template `enquiry_received_v1` was sent to Meta: **PENDING**, category utility. Until it is approved, a form makes a lead and the history says why no message went. The CRM notices the approval by itself.
+- "WhatsApp message after a form" is ON on live, still only for the trial number.
+- **Meta ads:** the owner's ads are Facebook posts with a WhatsApp button, so the customer writes first and the AI answers; no template needed. Only a person who sends the message can be answered, not one who only taps. Not confirmed yet which of the two company numbers that button opens.
+- The CRM has received no WhatsApp message since the number was connected (only old-chat hashes, 493). **Next:** the owner taps the WhatsApp button on that post from the trial phone and sends a message. If it reaches the CRM, ask for the OK to empty Trial numbers so everyone gets answers.
+- The Facebook Page links to pakqurtuba.com.pk, which did not open from our checks. Suggested changing it to pakqurtubatravels.com.
