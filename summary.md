@@ -13,7 +13,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 |---|---|
 | Repo | github.com/HassaanShabbir28/Pak-Qurtuba-Travels-Web, branch `main` (never force push) |
 | WordPress theme | `wordpress-theme/pakqurtubatravels/` (ACF Pro, CF7, Yoast) |
-| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.6.5 on live, v0.7.0 on staging only, own login at /crm/login/, not WordPress users) |
+| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.7.0 on live and staging, own login at /crm/login/, not WordPress users) |
 | CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v08.php` (run on staging only) |
 | Static approved design | `static-frontend/` (backup, never edit or move) |
 | Live site | https://pakqurtubatravels.com (CRM at /crm/) |
@@ -133,7 +133,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 - All 19 images are from Unsplash. Credits are in `static-frontend/assets-src/images/CREDITS.md`. Nothing was taken from competitor sites.
 - Contact details are the owner's **testing** details:
   - email: mhshabbir19@gmail.com
-  - phone and WhatsApp: +92 3701449631
+  - phone and WhatsApp: (the old test number)
   - address: 89 Tulip Commercial Plaza, Near 3rd Round About, Park View City, Lahore
   - Facebook: facebook.com/pqtlhe
   - Instagram, YouTube and TikTok links are "#" for now
@@ -407,7 +407,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
   - **LiteSpeed Cache** (free): page cache on; its minify, combine and lazy-load are off because the theme already handles them.
   - **Wordfence** (free): alerts go to the official email, locks out after 5 failed logins.
   - Security headers added: HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy.
-  - Official agency number from the domain WHOIS: **+92 311 1276454**. The site keeps the test number +92 3701449631 for now, at the owner's request.
+  - Official agency number from the domain WHOIS: **+92 311 1276454**. The site keeps the test number (the old test number) for now, at the owner's request.
   - The owner says the site is approved. Noindex mu-plugin still in place pending the launch decision.
   - SMTP: not configured. Claude does not create or share passwords; the owner sets the mailbox password or Gmail App Password.
 - **Launch (24 December 2026, owner: "official site live"):**
@@ -937,3 +937,11 @@ The owner added a personal number to Trial numbers on staging and wants no test 
 - **Before the official number is connected to live:** remove the staging webhook, or the official chats may also reach staging.
 - Next: the owner connects the test number in YCloud.
 - YCloud's documented path: WhatsApp accounts > Create Channel > WhatsApp Business APP Coexistence, then "Connect by QR code" (no Facebook login; for the test number) or "Connect with Facebook" (own Meta portfolio; for the official number). Meta's business verification still applies. For the test number, old chats are not shared.
+
+## 2027-01-02: CRM 0.7.0 on LIVE, official number next
+The owner changed the plan: no trial on the private test number, go straight to the official number on live, with one private number as the trial customer.
+- **Live:** 0.7.0 deployed (backup `~/backups/live-pqt-crm-065-before-070.tar`), code identical to staging, database upgrade done. WhatsApp switched on with the official number, trial customer number saved, "new customers only" on, YCloud key and webhook secret saved encrypted. The live webhook exists in YCloud and was checked with a signed and a wrongly signed probe. **Automation off, AI off, test mode on: nothing is sent yet.** The number is not connected yet.
+- **Staging:** same numbers saved, WhatsApp off. The staging webhook was deleted, so the official chats reach live only. The old test number was also removed from the staging website contact settings.
+- **Privacy policy:** new part "WhatsApp messages and our automatic assistant" (Meta, YCloud, automatic replies, STOP) on STAGING only, waiting for the owner's OK for live. The earlier text is kept in post meta `_claude_backup_policy` on staging.
+- The live key is the one sent in chat: replace it with a new one after the trial.
+- **Next:** the owner connects the official number in YCloud with "Connect with Facebook" and shares the chat history. Then check the connection and that old contacts were remembered, switch on automation and the AI, switch off test mode, and test from the trial number. Empty Trial numbers only when the owner says so.
