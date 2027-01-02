@@ -922,3 +922,6 @@ The owner approved YCloud and the build on staging. **Live is unchanged (0.6.5).
 
 ### Update, same day: YCloud account created
 The owner created the YCloud account (Free plan, 1 of 1 users, 0 of 2 channels, $0.50 in the wallet, no top-up). **The WhatsApp number is not connected yet, on purpose.** Next: the owner looks for Developers > API Keys (shows whether the Free plan includes the API), saves a key in the staging CRM and presses "Check WhatsApp connection"; reports the Meta Business details; then privacy policy text and 0.7.0 on live, both waiting for the owner's OK.
+
+### Update, same day: YCloud key works on staging
+The owner sent the API key in chat and asked Claude to add it. It is saved encrypted in the **staging** CRM only, with the official number from the live site; the WhatsApp channel is off and test mode is on. Read-only check: the key is accepted on the Free plan (phone numbers, webhooks and balance all answer 200); no number and no webhook exist in YCloud yet. Sending on the Free plan is still unproven. **Because the key was sent in chat, make a new key for live and delete this one.** Owner's rule: the number must never get banned. Waiting for the owner: OK to put 0.7.0 and the privacy text on live, and the Meta Business details. The number is connected to the LIVE CRM, not staging, because old chats are shared only once.
