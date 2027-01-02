@@ -895,3 +895,13 @@ The owner wants WhatsApp connected first, with the CRM's AI answering. Checked a
 - **AI:** the free engine is rule-based. Real AI (Claude, already coded) needs a paid API key and the owner's OK.
 - Posts found by Outbound discovery have no phone number, so they cannot be messaged on WhatsApp first. Staff reply on the post with our WhatsApp link.
 - **Waiting for the owner:** a new SIM, Meta Business account status, which document is available, the free or paid AI choice, the OK to build the missing parts on staging.
+
+### Update, same day: the owner wants the existing official number
+The number on the live site is a WhatsApp Business app number, and the owner wants the CRM on that same number (no new SIM). So the plan is **coexistence through a partner**.
+- **Suggested partner: YCloud, Free plan** ($0 a month, 1 team member, 2 channels, no card needed to start, no markup). Its docs list coexistence, an API, webhooks, and a webhook for messages sent from the phone app. That the API works on the Free plan comes from a third-party page: confirm it after sign-up.
+- Rates for Pakistan, from YCloud's page: service $0.015 after the first 1,000 a month per number, utility $0.015, marketing $0.0473. Messages sent by hand from the phone app stay free.
+- Connect with "Connect with Facebook" (the number stays in the company's own Meta portfolio). Needs app version 2.24.17 or later, a chat backup, a Facebook login, a company document and the website.
+- After connecting: broadcast lists stop working; disappearing and view-once messages and live location are off in 1-to-1 chats; WhatsApp for Windows is not supported. To disconnect fully, the number is moved to normal WhatsApp and back.
+- Not confirmed: Pakistan is not named in any source. Meta's sign-up screen shows it for certain.
+- Customer chats would pass through YCloud: the owner must agree, and the privacy policy should mention it.
+- **CRM work before connecting (staging first):** a YCloud adapter (send and webhook), staff replies from the CRM, AI pauses when staff reply from the phone, AI answers only new enquiries (not old customers or suppliers), voice notes and images, customers without a phone number.
