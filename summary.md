@@ -13,7 +13,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 |---|---|
 | Repo | github.com/HassaanShabbir28/Pak-Qurtuba-Travels-Web, branch `main` (never force push) |
 | WordPress theme | `wordpress-theme/pakqurtubatravels/` (ACF Pro, CF7, Yoast) |
-| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.7.1 on live, v0.7.2 on staging, own login at /crm/login/, not WordPress users) |
+| CRM plugin | `wordpress-plugins/pqt-crm/` (v0.7.2 on live and staging, own login at /crm/login/, not WordPress users) |
 | CRM tests | `wordpress-plugins/pqt-crm/tests/test-v04..v10.php` (run on staging only) |
 | Static approved design | `static-frontend/` (backup, never edit or move) |
 | Live site | https://pakqurtubatravels.com (CRM at /crm/) |
@@ -997,3 +997,9 @@ The owner wrote 3 more times from the trial phone and the AI stayed silent: lead
 - Added to 0.7.2 on staging: Meta's default ad text ("Hello! Can I get more info on this?") now gets the packages of that ad (the service is read from the ad's own text), "pkg", "info" and "detail" count as a package question, and an old contact who comes from an ad becomes a lead for the team instead of being ignored.
 - **Owner's rule: the AI keeps answering until the team writes.** A question about booking, discount, a call or a voice note used to stop it; now it makes one call task for the team and goes on. Only a reply from the office phone or the CRM, "Take over from AI", STOP or the emergency stop end it. The same assistant answers everybody on WhatsApp: ads, people who reply to the message after a website form, and direct messages.
 - Tests on staging with this rule: v04 102/102, v05 77/77, v06 74/74, v07 64/64, v08 43/43, v09 30/30, v10 31/31.
+
+### Update, same day: CRM 0.7.2 LIVE
+- The owner said yes. Live and staging have identical plugin files. Backup: `~/backups/live-before-072.tar`. The greeting text is stored as automatic, lead L-5 is not paused, and the live pages load.
+- The owner switched off the greeting message in the WhatsApp Business app.
+- The template `enquiry_received_v1` is still PENDING at Meta (utility). The owner asked how it was sent: through YCloud's official template API with the company's key, text only, no customer data.
+- **Next:** the owner tests from the trial phone (several messages in a row, "Gold", "discount", then a staff reply from the office phone, which must stop the AI). Then the owner's OK to empty Trial numbers, and the right Platinum Sharing rate.
