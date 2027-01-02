@@ -179,8 +179,7 @@ function pqt_crm_send_blocker($lead, $channel, $sender, $conv, array $opts = [])
 	}
 	// Trial: automatic WhatsApp messages go only to the numbers listed in Settings.
 	if ($sender !== 'human' && $channel === 'whatsapp' && trim((string) ($c['whatsapp_trial'] ?? '')) !== '') {
-		$trial = array_filter(array_map('pqt_crm_norm_phone', preg_split('/[,\n]+/', $c['whatsapp_trial'])));
-		if (!in_array($lead->phone_norm, $trial, true)) return 'Trial: automatic WhatsApp messages go only to the trial numbers in Settings.';
+		if (!in_array($lead->phone_norm, pqt_crm_wa_trial(), true)) return 'Trial: automatic WhatsApp messages go only to the trial numbers in Settings.';
 	}
 	$ch = pqt_crm_channel($channel);
 	if ($ch->address($lead, $conv) === '') return 'No address for this customer on ' . pqt_crm_channels()[$channel] . '.';

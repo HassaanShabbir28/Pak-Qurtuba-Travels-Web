@@ -928,3 +928,12 @@ The owner sent the API key in chat and asked Claude to add it. It is saved encry
 
 ### Update, same day: trial on a separate number
 The owner added a personal number to Trial numbers on staging and wants no test data on the official number. Plan: connect that **test number** (not the official one) to YCloud and the staging CRM, and write to it from a second phone; the second phone's number then goes in Trial numbers. YCloud Free has 2 channels, so the official number still fits later. Providers say a number needs about 7 days of use in the WhatsApp Business app before coexistence (third-party sources). Waiting for the owner: is the test number on WhatsApp Business or normal WhatsApp, since when, and which second number will act as the customer. Nothing is connected yet; WhatsApp is off on staging.
+
+### Update, same day: staging ready for the WhatsApp trial
+- Two numbers are used, neither is the official one: a test number already on the WhatsApp Business app acts as the company, a second one acts as the customer. Both are private, so they are only in the staging CRM settings, not in this file.
+- **Privacy rule added** (0.7.0, staging host only): while Trial numbers is filled, webhook events about anyone else are dropped before anything is stored. Trial numbers are treated as new customers even if they have an old chat. v08 is now 43/43.
+- One YCloud webhook now points to staging (4 events). A signed probe was accepted, a wrongly signed one refused.
+- Staging: WhatsApp on, AI on (free engine), **test mode still on**, so nothing is sent yet. Switch it off only after the test number is connected.
+- **Before the official number is connected to live:** remove the staging webhook, or the official chats may also reach staging.
+- Next: the owner connects the test number in YCloud.
+- YCloud's documented path: WhatsApp accounts > Create Channel > WhatsApp Business APP Coexistence, then "Connect by QR code" (no Facebook login; for the test number) or "Connect with Facebook" (own Meta portfolio; for the official number). Meta's business verification still applies. For the test number, old chats are not shared.

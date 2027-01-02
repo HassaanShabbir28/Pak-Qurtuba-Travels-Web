@@ -135,6 +135,16 @@ try {
 	pqt_crm_process_ycloud($in('+923019990011', 'text', ['body' => 'Umrah package?'])); pqt_crm_worker_run(10);
 	ok('trial: the listed number is answered', count($calls) === $b4 + 1);
 
+	$e = $in('+923019990012', 'text', ['body' => 'PRIVATE PERSONAL CHAT']);
+	ok('trial on staging: other people are not stored at all', $hook($e, $sec) === 200 && !$wpdb->get_var("SELECT id FROM $W WHERE event_id = '{$e['id']}'"));
+	$e = $echo('+923019990012', 'PRIVATE PERSONAL REPLY');
+	ok('trial on staging: my replies to other people are not stored', $hook($e, $sec) === 200 && !$wpdb->get_var("SELECT id FROM $W WHERE event_id = '{$e['id']}'") && !pqt_crm_wa_is_old('+923019990012', ''));
+	$e = $in('+923019990010', 'text', ['body' => 'Salam']);
+	pqt_crm_wa_remember('+923019990010', '', 'history');
+	ok('trial number with an old chat is still answered', $hook($e, $sec) === 200 && (bool) $wpdb->get_var("SELECT id FROM $W WHERE event_id = '{$e['id']}'") && !pqt_crm_wa_is_old('+923019990010', ''));
+	pqt_crm_worker_run(10);
+	ok('trial number with an old chat becomes a lead', ($x = $lead('923019990010')) && !(int) $x->ai_paused);
+
 	/* staff reply and failures */
 	[$m1, $why] = pqt_crm_send($lead('923019990009')->id, 'whatsapp', 'T8 staff reply', 'human'); pqt_crm_worker_run(10);
 	ok('staff can reply from the CRM inside 24 hours', $m1 && $wpdb->get_var("SELECT status FROM $M WHERE id = $m1") === 'sent', $why);

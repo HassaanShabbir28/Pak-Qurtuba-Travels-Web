@@ -71,9 +71,26 @@ function pqt_crm_wa_remember($phone, $user_id, $source) {
 	foreach (pqt_crm_wa_hashes($phone, $user_id) as $h) $wpdb->query($wpdb->prepare('INSERT IGNORE INTO ' . pqt_crm_table('crm_wa_known') . ' (who, source, created_at) VALUES (%s, %s, %s)', $h, $source, pqt_crm_now()));
 }
 
+/** Numbers in Settings › Trial numbers. */
+function pqt_crm_wa_trial() {
+	return array_values(array_filter(array_map('pqt_crm_norm_phone', preg_split('/[,\n]+/', (string) (pqt_crm_settings('channels')['whatsapp_trial'] ?? '')))));
+}
+
+/**
+ * Staging trial on a number that also has private chats: events about anyone outside the trial list are
+ * dropped before anything is stored. The live site never drops a customer.
+ */
+function pqt_crm_wa_outside_trial(array $d) {
+	$trial = pqt_crm_wa_trial();
+	if (!$trial || strpos((string) wp_parse_url(home_url(), PHP_URL_HOST), 'staging.') !== 0) return false;
+	$who = $d['whatsappInboundMessage']['from'] ?? $d['whatsappMessage']['to'] ?? '';
+	return !in_array(pqt_crm_norm_phone($who), $trial, true);
+}
+
 /** Someone the company already knew before this chat (old chat on the phone, or a booked customer). */
 function pqt_crm_wa_is_old($phone, $user_id) {
 	global $wpdb;
+	if ($phone !== '' && in_array(pqt_crm_norm_phone($phone), pqt_crm_wa_trial(), true)) return false; // a trial number is tested as a new customer
 	$h = pqt_crm_wa_hashes($phone, $user_id);
 	if ($h && $wpdb->get_var($wpdb->prepare('SELECT who FROM ' . pqt_crm_table('crm_wa_known') . ' WHERE who IN (' . implode(',', array_fill(0, count($h), '%s')) . ') LIMIT 1', $h))) return true;
 	$pn = pqt_crm_norm_phone($phone);
@@ -149,6 +166,7 @@ function pqt_crm_hook_ycloud(WP_REST_Request $r) {
 	if (!pqt_crm_ycloud_signature_ok($raw, (string) $r->get_header('ycloud_signature'), $secret)) return pqt_crm_hook_reject('ycloud', 401, 'Bad signature');
 	$d = json_decode($raw, true);
 	if (!is_array($d) || empty($d['id']) || empty($d['type'])) return pqt_crm_hook_reject('ycloud', 400, 'Not an event');
+	if (pqt_crm_wa_outside_trial($d)) return new WP_REST_Response(['ok' => true, 'ignored' => true], 200);
 	if ($d['type'] === 'whatsapp.smb.history') { // old chats: remember who, never what was said
 		$in = (array) ($d['whatsappInboundMessage'] ?? []);
 		$out = (array) ($d['whatsappMessage'] ?? []);
