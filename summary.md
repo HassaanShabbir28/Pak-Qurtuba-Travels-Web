@@ -64,6 +64,7 @@ If you are a new Claude session: read this section, then `claude.md`, then the l
 - The staging dummy data was removed on 31 Dec (backup at `~/backups/staging-db-before-cleanup-20261231.sql`). Only the owner's accounts 1, 36, 37, 38 and 39 remain.
 
 ### Next (waiting on the owner)
+0. **Checked on live, 2 Jan 2027:** 0 leads in the CRM; 168 found posts waiting, only 3 opened; no WhatsApp, Meta, Google Ads or AI keys saved. Advice given: (a) staff work the found posts daily, (b) connect Meta and WhatsApp, (c) then ads, (d) Phase 3 customer portal only after the owner approves it.
 1. **Company access:** Google Business Profile Gmail, Meta (Business Suite, Page, Instagram), the WhatsApp Business phone for one setup session, one Meta verification document. The owner logs in himself; Claude never types passwords.
    - Order: Google Business Profile, then Facebook and Instagram, then the WhatsApp API.
    - Then it becomes automatic: own-page comment replies, Messenger, Instagram DM, WhatsApp AI replies, Lead Ads into the CRM.
@@ -882,6 +883,6 @@ The owner approved staging and live, and gave hosting access for this. Rule from
 - Live CRM: page permissions right for Manager, Team Member and Operator (view only). No test Admin on live, because it would receive real leads. Actions were not run on live; the code is identical to staging.
 - All test accounts, test leads 263 to 269, the 2 test posts, the 2 WordPress form copies and the made-up opt-out number are deleted. Only activity log lines remain. One or two "CLAUDE TEST form" emails may be in the company mailbox.
 
-**Waiting for the owner:** Instagram, YouTube and TikTok links; whether the homepage popup should open on every visit.
+**Owner decided (2 Jan 2027):** there are no Instagram, YouTube or TikTok links yet, so the icons stay as `#`. The homepage popup stays on every visit. Do not ask about either again.
 
 **Still not tested:** photo upload, real emails and reset links, full two-step setup in the browser, saving most settings tabs, ownership transfer.
